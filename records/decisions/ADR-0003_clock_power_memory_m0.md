@@ -61,3 +61,9 @@ M0 使用 **CubeMX 板级默认时钟**（生成代码可核对，`Src/main.c` �
 - 实物通电后（M0 硬件验收）：实测电压与 MCO/时钟；
 - M1/M2：事件记录需要吞吐或精确时间戳时，评估 HSE 8 MHz PLL 与更高主频；
 - M3：DMA + Cache 开启时，重新设计内存放置与 MPU 配置。
+
+## 附注（2026-11-23 工程改名后）
+
+本文引用的 `firmware/M0_Bringup/Src/main.c` 等路径，在工程改名为 `firmware/h723_event_recorder`
+之后对应 `firmware/h723_event_recorder/Src/main.c`（ADR-0005）。改名是纯命名重构：
+同一份时钟/供电/内存配置，hex 哈希不变，因此本文结论不受影响。

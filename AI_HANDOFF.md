@@ -16,11 +16,13 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 ## 当前状态（2026-11-23）
 **M0 软件部分通过，硬件待验证。**
 - H7 固件包与 Keil H7 DFP 已补齐（见下“环境事实”）。
-- 最小工程 `firmware/M0_Bringup`：CubeMX 6.16.1 从 NUCLEO-H723ZG 板配置生成，
+- 最小工程 `firmware/h723_event_recorder`：CubeMX 6.16.1 从 NUCLEO-H723ZG 板配置生成，
   手改 `.ioc` 加 USART3（PD8/PD9，115200）与 LD1（PB0）GPIO 输出。
+  （2026-11-23 由 `firmware/M0_Bringup` 改名而来，改名前后 hex 哈希一致，见 ADR-0005；
+  历史日志/归档里的旧名是当时事实，不要当当前路径用）
 - **AC6.23 编译链接通过**：0 error 0 warning；Code 13,298 B / RO 822 B / RW 16 B / ZI 1,792 B；
   hex SHA256 `368D438349E9955DCEDF813A901702FB1286F87D6BCBDC79FAE8C4845E1FD811`。
-- **可重复构建**：`tools\build_m0.cmd` 连续两次 clean rebuild，hex 哈希一致。
+- **可重复构建**：`tools\build_firmware.cmd` 连续两次 clean rebuild，hex 哈希一致。
 - **未烧录、未断点、未看 LED/串口**：本机未检测到 ST-LINK（`VID_0483` 为空，只有蓝牙 COM3/COM4）。
 - 项目根已有标准 git 仓库与基线提交；但本机**没有 git 命令行**（用 dulwich 创建，见 ISSUE-0001）。
 
@@ -30,7 +32,7 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
   `project toolchain` 合法值是 `EWARM`/`MDK-ARM`。
 - Keil MDK 5.42（MDK Plus）：`D:\Keil_v5\UV4\UV4.exe`，命令行 `-r/-b ... -j0 -o <log>` 可构建。
 - AC6.23：`D:\Keil_v5\ARM\ARMCLANG\bin\armclang.exe`。**AC5 无许可**（`C9555E … compiler5`），
-  所以 uvprojx 必须带 `<uAC6>1</uAC6>`：`tools/set_ac6.ps1`（UTF-8 无 BOM），`tools/build_m0.cmd` 自动调用。
+  所以 uvprojx 必须带 `<uAC6>1</uAC6>`：`tools/set_ac6.ps1`（UTF-8 无 BOM），`tools/build_firmware.cmd` 自动调用。
 - Keil 包根：`D:\Local\Arm\Packs`（TOOLS.INI 的 RTEPATH）。已装 `Keil.STM32H7xx_DFP 4.1.3`
   （设备 `STM32H723ZGTx`、Flash 算法 `STM32H72x-73x_1024.FLM`）；F1 包保持原样。
 - STM32Cube H7 固件：`D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1`（ST 官方 GitHub tag v1.12.1 +
@@ -59,7 +61,7 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 
 ## 必须保持的习惯
 - 区分“代码已生成 / 编译通过 / 链接通过 / 烧录成功 / 实物功能通过”，未验证就写未验证。
-- CubeMX 重新生成工程后会丢掉 AC6 补丁：构建一律走 `tools\build_m0.cmd`。
+- CubeMX 重新生成工程后会丢掉 AC6 补丁：构建一律走 `tools\build_firmware.cmd`。
 - 不把 `references/cubemx` 的板数据库 `.ioc` 当已生成应用工程；不套用 F1/H743 的内存/时钟配置。
 - 每个会话结束更新 `records/STATUS.md` 和 `records/sessions/YYYY-MM-DD_NN.md`。
 - 版本管理：**单工程演进 + 里程碑 annotated tag + `records/releases/` 归档**，不按里程碑复制工程目录；

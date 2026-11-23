@@ -4,7 +4,7 @@
 
 ## 环境
 
-- Windows 11，2026-11-23；Keil MDK 5.42 + AC6.23；固件 `firmware/M0_Bringup`
+- Windows 11，2026-11-23；Keil MDK 5.42 + AC6.23；固件 `firmware/h723_event_recorder`
   （hex SHA256 `368D438349E9955DCEDF813A901702FB1286F87D6BCBDC79FAE8C4845E1FD811`，
   见 `records/build/2026-11-23_M0_evidence.md`）
 
@@ -47,7 +47,7 @@
 
 ## 烧录/调试前还要核对（Keil 工程内已发现的风险）
 
-- `MDK-ARM/M0_Bringup.uvoptx` 里调试配置自带了 ST-LINK 序列号 `-D00(5BA02477)`（CubeMX 模板值，
+- `MDK-ARM/h723_event_recorder.uvoptx` 里调试配置自带了 ST-LINK 序列号 `-D00(5BA02477)`（CubeMX 模板值，
   不是本机实测设备）。第一次进 `Options for Target → Debug → ST-Link Debugger → Settings` 时，
   若找不到该序列号，请改为任意 ST-LINK（不要升级固件）。
 - Flash 算法：`STM32H72x-73x_1024.FLM`，基址 0x08000000、大小 0x100000，与 H723ZG 的 1 MB 匹配。

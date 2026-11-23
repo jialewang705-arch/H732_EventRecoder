@@ -1,7 +1,7 @@
 # M0 构建说明（可重复构建）
 
 日期：2026-11-23
-适用：`firmware/M0_Bringup`（NUCLEO-H723ZG 最小固件）
+适用：`firmware/h723_event_recorder`（NUCLEO-H723ZG 最小固件）
 状态：**主机侧构建/链接已通过；烧录与实物功能未验证**（无 ST-LINK 连接）。
 
 本文件只回答一件事：**换一台有同样依赖的电脑，怎样得到与本轮完全相同的 hex，以及失败时先查哪里。**
@@ -70,11 +70,11 @@ CubeMX 的命令行模式：`jre\bin\java.exe -jar STM32CubeMX.exe -q <脚本文
    `PD9.Mode=Asynchronous`**，否则 CubeMX 加载后会把 USART3 整个丢掉（本会话实测：加之前生成不出
    `MX_USART3_UART_Init`，加之后正常）。
 
-生成脚本模板：`tools/cubemx_gen_m0.txt`（日常重建用，直接加载项目自己的 `.ioc`）：
+生成脚本模板：`tools/cubemx_gen.txt`（日常重建用，直接加载项目自己的 `.ioc`）：
 
 ```text
-config load "D:\Embedded\Projects\H723_EventRecorder\firmware\M0_Bringup\M0_Bringup.ioc"
-project name M0_Bringup
+config load "D:\Embedded\Projects\H723_EventRecorder\firmware\h723_event_recorder\h723_event_recorder.ioc"
+project name h723_event_recorder
 project path D:\Embedded\Projects\H723_EventRecorder\firmware
 project toolchain MDK-ARM
 project generate
@@ -91,17 +91,17 @@ config load "D:\STM32CubeMX\db\plugins\boardmanager\boards\G75_Nucleo_NUCLEO-H72
 
 ```bat
 cd /d D:\STM32CubeMX
-jre\bin\java.exe -jar STM32CubeMX.exe -q D:\Embedded\Projects\H723_EventRecorder\tools\cubemx_gen_m0.txt
+jre\bin\java.exe -jar STM32CubeMX.exe -q D:\Embedded\Projects\H723_EventRecorder\tools\cubemx_gen.txt
 ```
 
 注意：**本项目的 `.ioc` 已经被手改过**（加了 USART3 + PB0 LED）。日常重建必须加载
-`firmware\M0_Bringup\M0_Bringup.ioc`，否则改动会被板级模板覆盖。
+`firmware\h723_event_recorder\h723_event_recorder.ioc`，否则改动会被板级模板覆盖。
 `references/cubemx/` 里的板级 `.ioc` 只是 CubeMX 的板数据库模板，不是本项目的应用工程。
 
-生成的工程结构（`firmware/M0_Bringup/`）：
+生成的工程结构（`firmware/h723_event_recorder/`）：
 
 ```text
-M0_Bringup.ioc            工程配置（要提交到 git）
+h723_event_recorder.ioc            工程配置（要提交到 git）
 .mxproject                CubeMX 内部记录
 Src/main.c                main + 时钟/外设初始化 + USER CODE 区
 Src/stm32h7xx_hal_msp.c   HAL 外设底层初始化（USART3 时钟/引脚在这里）
@@ -122,10 +122,12 @@ Drivers/                  CubeMX 从固件包复制进来的 HAL+CMSIS（不进 
 脚本：`tools/set_ac6.ps1`（幂等、UTF-8 无 BOM 写回）。
 
 ```bat
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\set_ac6.ps1 -Project firmware\M0_Bringup\MDK-ARM\M0_Bringup.uvprojx
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\set_ac6.ps1 -Project firmware\h723_event_recorder\MDK-ARM\h723_event_recorder.uvprojx
 ```
 
-**每次 CubeMX 重新生成工程后都要重跑一次**（生成会覆盖 uvprojx）。
+**什么时候要跑**：全新生成的工程一定需要（板级模板生成时没有 `<uAC6>`）；2026-11-23 实测
+"重新生成现有工程"会保留已打补丁的 uvprojx，但**不要依赖这一点**——`tools\build_firmware.cmd`
+每次都幂等检查/补上，所以正常构建不需要人记这一步。
 写回必须是**无 BOM UTF-8**：带 BOM 时 uVision 读工程失败，实测返回码 15 且不产生构建日志。
 
 ---
@@ -133,13 +135,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\set_ac6.ps1 -Project f
 ## 5. 一条命令构建
 
 ```bat
-tools\build_m0.cmd
+tools\build_firmware.cmd
 ```
 
-内部做三件事：跑 `set_ac6.ps1` → `UV4.exe -r <uvprojx> -j0 -o records\build\m0_build.log` → 打印日志。
+内部做三件事：跑 `set_ac6.ps1` → `UV4.exe -r <uvprojx> -j0 -o records\build\firmware_build.log` → 打印日志。
 `-r` 是 rebuild all（clean build），保证每次都是全量编译，便于对比。
 
-**本轮实测结果（2026-11-23，AC6.23，0 error 0 warning）**：
+**本轮实测结果（2026-11-23，AC6.23，0 error 0 warning；工程改名后复验一致）**：
 
 | 项目 | 值 |
 |---|---|
@@ -150,17 +152,21 @@ tools\build_m0.cmd
 | 占用 Flash（Code+RO+RW） | 14,160 B / 1,048,576 B（≈1.35%） |
 | 占用 RAM（RW+ZI） | 1,808 B |
 | `.hex` 大小 / SHA256 | 39,815 B / `368D438349E9955DCEDF813A901702FB1286F87D6BCBDC79FAE8C4845E1FD811` |
-| `.axf` SHA256 | `6C4C1077B9627098C98A1878192D3ABC27EFD58F09979AFDF2D59769AA49D97D` |
-| `.map` SHA256 | `C28077716BF19980D2375DFD54EC0DEEA44CB4DDCDE1CE3A95AD868638468DB0` |
+| `.axf` SHA256（改名后） | `845DE04BB909461E72A24855FA8D371BFB23357AF4EC2D4EF38BCF98B02E9EE2` |
+| `.map` SHA256（改名后） | `FAA631E666C6030628A00851D8EEE2B647CBF12CE90470885D066616CB5EDB21` |
 
-**可重复性**：连续两次 `tools\build_m0.cmd`（都是全量 rebuild）生成的 hex SHA256 完全一致。
+> 改名说明（ADR-0005）：工程 2026-11-23 由 `firmware/M0_Bringup` 改名为 `firmware/h723_event_recorder`。
+> **hex 哈希改名前后完全一致**（纯命名重构）。`.map`/`.axf` 哈希会变，因为两者包含工程/源文件路径名
+> 与 DWARF 调试信息（大小 +152 B），不是功能变化；以当前构建值为准。
+
+**可重复性**：连续两次 `tools\build_firmware.cmd`（都是全量 rebuild）生成的 hex SHA256 完全一致。
 为此 `main.c` 里刻意没有用 `__DATE__`/`__TIME__`（否则二进制每次都不同，无法用哈希比对）。
 
 ---
 
 ## 6. 烧录与调试前要核对（未验证项）
 
-工程里已有的调试配置（`MDK-ARM\M0_Bringup.uvoptx`，CubeMX 生成）：
+工程里已有的调试配置（`MDK-ARM\h723_event_recorder.uvoptx`，CubeMX 生成）：
 
 - 调试器：ST-LINK（`STLink\ST-LINKIII-KEIL_SWO.dll`，`nTsel=6`）
 - Flash 算法：`STM32H72x-73x_1024.FLM`，`0x08000000`，大小 `0x100000`
@@ -194,3 +200,5 @@ ST-LINK 连接，这是 CubeMX 模板自带的）。接上板子后第一次进
 - 烧录、断点、复位、LED 心跳、USART3 日志：**未接板，全部未验证**（详见 `records/STATUS.md`）。
 - 固件包完整性（缺 `Projects/`、`Middlewares/`）：M0 用不到，但不算与官网 ZIP 完全一致。
 - 更高速时钟（HSE 8 MHz 来自 ST-LINK MCO、550 MHz VOS0）：本轮刻意不做，见 `records/decisions/ADR-0003`。
+- 工程改名（`M0_Bringup` → `h723_event_recorder`，ADR-0005）只验证了"固件二进制不变"；
+  改名后 Keil 调试器/Flash 配置未在实物上复测（本来也没有 ST-LINK）。

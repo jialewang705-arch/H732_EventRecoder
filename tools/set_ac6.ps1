@@ -9,7 +9,7 @@ CubeMX 6.16.1 的 MDK-ARM 生成器只会写 AC5 配置（uvprojx 中没有 <uAC
 
 用法（Windows PowerShell 5.1）
 ----
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\set_ac6.ps1 -Project firmware\M0_Bringup\MDK-ARM\M0_Bringup.uvprojx
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\set_ac6.ps1 -Project firmware\h723_event_recorder\MDK-ARM\h723_event_recorder.uvprojx
 
 特性
 ----
@@ -49,4 +49,4 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 $after = ([regex]::Matches($text, '<uAC6>1</uAC6>')).Count
 Write-Output "Patched AC6 in $after target(s): $path"
-Write-Output "Now rebuild the project in uVision (or run tools\build_m0.cmd)."
+Write-Output "Now rebuild the project in uVision (or run tools\build_firmware.cmd)."

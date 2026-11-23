@@ -16,3 +16,15 @@
   `BOOT H723_EventRecorder M0 fw=0.1.0` 和每 500 ms 的 `tick=N`
 
 未验证项清单见 `records/issues/ISSUE-0002_board_not_connected.md`。
+
+---
+
+## 附注（2026-11-23 同日改名）
+
+本归档是**改名之前**（工程名 `M0_Bringup`）的构建产物，保留原名不改写。同日已把工程改名为
+`firmware/h723_event_recorder`（ADR-0005）：
+
+- **`M0_Bringup.hex` 的 SHA256 与改名后重建的 `h723_event_recorder.hex` 完全相同**
+  （`368D4383…F811`），即改名没有改变固件；
+- 改名后 `.map`/`.axf` 的哈希会因路径/调试信息变化而不同，属预期；
+- 重建命令现在是 `tools\build_firmware.cmd`，证据目录 `records/build/`。

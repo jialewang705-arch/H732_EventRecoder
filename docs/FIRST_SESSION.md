@@ -15,7 +15,7 @@
 - [~] 在本项目根建立独立Git仓库，跟踪md、.ioc、工程配置和自写代码；忽略构建缓存。
       （已建标准 git 仓库并基线提交；但本机无 git 命令行，用 dulwich 创建，见 ISSUE-0001）
 - [x] 以NUCLEO-H723ZG板选择器创建工程，优先生成MDK-ARM/AC6配置。初始不启用网络、RTOS、传感器。
-      （`firmware/M0_Bringup`；生成器只给 AC5，用 `tools/set_ac6.ps1` 切 AC6，ADR-0002）
+      （`firmware/h723_event_recorder`；生成器只给 AC5，用 `tools/set_ac6.ps1` 切 AC6，ADR-0002）
 - [x] 将实际生成工程放firmware下，记录CubeMX输出结构；保留USER CODE区域。
       （`firmware/README.md` 写明边界；`Drivers/` 不进 git，可由固件包重生成）
 - [x] 使用可靠时钟/电源初始配置，不先追最高主频，核对H723型号/封装、启动文件、链接布局、堆栈。
@@ -23,7 +23,8 @@
       IROM 1 MB @0x08000000；栈 1 KB/堆 512 B 在 AXI SRAM；ADR-0003）
 - [x] 构建并链接，保存完整构建日志、map和固件大小。失败就记录失败。
       （`records/build/2026-11-23_m0_build.log`、`M0_Bringup.map`、`2026-11-23_M0_evidence.md`；
-      0 error 0 warning；两次 clean rebuild hex 哈希一致）
+      0 error 0 warning；两次 clean rebuild hex 哈希一致；工程次日改名为 `h723_event_recorder`，
+      改名前后 hex 哈希不变，见 ADR-0005）
 
 ## B. 连接实物后
 - [ ] 记录板型号、PCB修订、正反面照片，确认ST-LINK部分未断开，跳帽/供电状态与手册对应。

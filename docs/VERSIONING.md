@@ -13,11 +13,11 @@
 | **tag（标签）** | 给某个 commit 起的**永久别名**，用来标里程碑闸门 | `m0-build-only`、`m0`、`m1` |
 | branch（分支） | 一条开发线；只给**有风险的实验**开 | `exp/550mhz` |
 | 构建归档目录 | 冻结的 hex/map/证据文件，脱离 git 也能看 | `records/releases/M0_2026-11-23/` |
-| 工程目录 | 真正能构建的 CubeMX 工程 | `firmware/M0_Bringup/` |
+| 工程目录 | 真正能构建的 CubeMX 工程 | `firmware/h723_event_recorder/` |
 
 ## 2. 决定：一个工程目录持续演进，里程碑靠 tag 标记
 
-**不**为每个里程碑复制一份工程（不建 `M0_Bringup/`、`M1_EventWindow/`、`M2_RTOS/`…）。
+**不**为每个里程碑复制一份工程（不建 `M0_Bringup/`、`M1_EventWindow/`、`M2_RTOS/` 这类里程碑目录）。
 
 理由（按重要性）：
 1. CubeMX 工程是"重"的：`Drivers/` 约 61 MB、`.ioc` + `MDK-ARM` 一套文件。复制一次就多一份
@@ -61,12 +61,14 @@ git log --oneline --decorate -10    :: 看提交与 tag 对应关系
 git tag -a m0 -m "M0 hardware verified: LED 1Hz, USART3 boot banner + tick, reset x3, 10min; hex <sha256>"
 git show m0                         :: 看该里程碑的说明与改动
 git checkout m0-build-only          :: 回到 M0 只构建的状态（detached HEAD）
-tools\build_m0.cmd                  :: 重新构建该里程碑做对照
+tools\build_firmware.cmd                  :: 重新构建该里程碑做对照
 git switch -                        :: 回到主线
 ```
 
 注意：
-- 回到旧 tag 后 `firmware/M0_Bringup/Drivers/` 不在 git 里（可重生成），需要按 `docs/BUILD.md` 重新生成。
+- 回到旧 tag（例如 `m0-build-only`）后，工程路径是**当时的** `firmware/M0_Bringup`（2026-11-23 改名前），
+  `Drivers/` 不在 git 里（可重生成），需要按 `docs/BUILD.md` 重新生成。
+- 工程已在 2026-11-23 改名为 `firmware/h723_event_recorder`（ADR-0005）；改名前后固件二进制哈希一致。
 - 本机当前没有 git 命令行：现有 tag 由 Python `dulwich` 写成标准 git tag，装 Git 后 `git tag -l` 可见。
 
 ## 6. 与 STATUS / session 记录的关系

@@ -6,9 +6,10 @@ STM32H723 多传感器事件记录与故障诊断终端。
 **从这里开始：[START_HERE.md](START_HERE.md)。新AI窗口先读 [AI_HANDOFF.md](AI_HANDOFF.md) 和 [AGENTS.md](AGENTS.md)。**
 
 ## 当前能做什么
-最小固件 `firmware/M0_Bringup`（NUCLEO-H723ZG）已用 CubeMX 生成、Arm Compiler 6 编译链接通过：
+最小固件 `firmware/h723_event_recorder`（NUCLEO-H723ZG）已用 CubeMX 生成、Arm Compiler 6 编译链接通过：
 LD1(PB0) 1 Hz 心跳 + USART3 115200 日志（复位打印启动横幅、之后递增计数）。
 两次 clean rebuild 的 hex 哈希一致，说明主机侧构建可重复。
+（工程原名 `M0_Bringup`，2026-11-23 改名为 `h723_event_recorder`；改名前后 hex 哈希一致，见 ADR-0005。）
 **尚未烧录、未调试、未做 LED/串口实物观测**（本机未检测到 ST-LINK）。
 H7 固件包（V1.12.1）与 Keil H7 DFP（4.1.3）已补齐；AC5 无许可，工程固定用 AC6（脚本自动切换）。
 
@@ -38,14 +39,14 @@ H723_EventRecorder/
   README.md / START_HERE.md / AI_HANDOFF.md / AGENTS.md
   docs/                    需求、架构、环境、里程碑、首次任务、BUILD.md
   firmware/
-    M0_Bringup/            CubeMX 生成的最小工程（.ioc / Src / Inc / MDK-ARM）
+    h723_event_recorder/            CubeMX 生成的最小工程（.ioc / Src / Inc / MDK-ARM）
       Drivers/             固件包复制件，可由固件包重生成，不进 git
     app/ bsp/ drivers_adapter/ protocol/   后续模块边界预留（暂无代码）
   host_tools/              P1最小接收/解析辅助工具，非完整P2
   tests/host/              主机侧纯逻辑测试
   tests/target/            板端测试
   tests/scenarios/         场景、输入和预期结果
-  tools/                   set_ac6.ps1 / build_m0.cmd / cubemx_gen_m0.txt
+  tools/                   set_ac6.ps1 / build_firmware.cmd / cubemx_gen.txt
   hardware/                板号、接线、跳帽和照片
     photos/ wiring/
   references/

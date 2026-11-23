@@ -46,3 +46,9 @@
 
 - CubeMX 新版本原生支持 MDK-ARM + AC6 时，删掉补丁步骤。
 - 团队/环境统一到 CMake + GCC 或 CubeIDE 时，另立 ADR 评估，不在 M0 阶段并行维护两套工程。
+
+## 附注（2026-11-23 工程改名后）
+
+本文正文里的 `M0_Bringup.uvprojx` / `tools/build_m0.cmd` 是当时的名字。同日工程改名为
+`firmware/h723_event_recorder`，构建脚本改名为 `tools/build_firmware.cmd`（见 ADR-0005）。
+AC6 补丁的机制、验证证据和结论**不变**；改名后 rebuild 仍显示 `Using Compiler 'V6.23'`。

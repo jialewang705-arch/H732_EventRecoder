@@ -13,11 +13,13 @@
   （ST 官方 GitHub tag v1.12.1 + 固定子模块 commit；596 文件/62 MB）→ 见 ADR-0001。
 - **Keil H7 DFP 已安装**：`D:\Local\Arm\Packs\Keil\STM32H7xx_DFP\4.1.3`
   （含设备 `STM32H723ZGTx` 与 Flash 算法 `STM32H72x-73x_1024.FLM`）。
-- **最小工程已生成**：`firmware/M0_Bringup`（NUCLEO-H723ZG 板配置；USART3 VCP PD8/PD9 115200；
+- **最小工程已生成**：`firmware/h723_event_recorder`（NUCLEO-H723ZG 板配置；USART3 VCP PD8/PD9 115200；
   LD1 PB0 GPIO 输出；HSI PLL 192 MHz；LDO/VOS2）→ ADR-0003。
+- **工程已改名**：`firmware/M0_Bringup` → `firmware/h723_event_recorder`（ADR-0005）；
+  改名前后 `Src/Inc/startup` 与 **hex 二进制哈希完全一致**，属纯命名重构；历史日志/M0 归档保留旧名。
 - **编译/链接通过**：AC6.23，0 error 0 warning；Code 13,298 B / RO 822 B / RW 16 B / ZI 1,792 B；
   Flash 占用 14,160 B（1.35%）；hex SHA256 `368D4383…F811`。
-- **可重复构建**：`tools\build_m0.cmd` 连续两次 clean rebuild，hex 哈希完全相同。
+- **可重复构建**：`tools\build_firmware.cmd` 连续两次 clean rebuild，hex 哈希完全相同。
 - 文档：`docs/BUILD.md`（依赖/来源/命令/失败定位）；`firmware/README.md`；构建证据
   `records/build/2026-11-23_M0_evidence.md`；固件归档 `records/releases/M0_2026-11-23/`。
 - 版本库：项目根已建立标准 git 仓库并做基线提交（用 dulwich，本机无 git，见 ISSUE-0001）。
@@ -33,7 +35,7 @@
 ## 当前事实（新窗口不要按旧状态猜）
 - ST-LINK：`VID_0483` 设备为空，仍**未连接**；串口只有蓝牙 COM3/COM4。
   快照 `records/environment/2026-11-23_02_stlink_recheck.txt`。
-- 工程必须用 AC6：CubeMX 生成的是 AC5 配置且本机无 AC5 许可；`tools\build_m0.cmd` 会自动补
+- 工程必须用 AC6：CubeMX 生成的是 AC5 配置且本机无 AC5 许可；`tools\build_firmware.cmd` 会自动补
   `uAC6=1`。**CubeMX 每次重新生成后都要重新补**（ADR-0002）。
 - CubeMX 命令行不能用 `loadboard`（会弹 GUI 对话框挂起）；用 `config load <ioc>`。
 - 生成/构建可重复，但“可重复”只到主机侧；目标板行为未知。
