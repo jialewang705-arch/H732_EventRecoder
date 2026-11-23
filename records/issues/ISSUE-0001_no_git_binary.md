@@ -32,8 +32,12 @@
 
 - 用 pip 安装纯 Python 的 `dulwich`（PyPI 可达，1.2.21）到 DSH 运行时 Python，
   在项目根目录初始化 **标准 git 仓库** 并做基线提交（`.git` 与系统 git 完全兼容）。
-- 记录：`.git/config` 里 `user.name/email` 用本地占位值，不作为身份声明；用户装好 Git 后可改。
-- 构建产物、`Drivers/`、厂商 PDF 已加入 `.gitignore`，提交内容见 `records/sessions/2026-11-23_02_m0_bringup.md`。
+  基线 commit：`dbabdd4397c0e59c86f369443b367db3fa07b3cb`（95 个文件，1.2 MiB），
+  `.git` 目录约 258 KiB。
+- 记录：`.git/config` 里 `user.name/email` 用本地占位值（`H723 EventRecorder baseline <baseline@localhost>`），
+  不作为身份声明；用户装好 Git 后可改。
+- 构建产物、`Drivers/`、厂商 PDF 已加入 `.gitignore`，提交内容见
+  `records/sessions/2026-11-23_02_m0_bringup.md`。
 
 ## 当前假设 / 未解决
 
