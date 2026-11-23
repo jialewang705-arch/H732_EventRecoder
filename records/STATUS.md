@@ -48,9 +48,12 @@
 ## 最近记录
 - [2026-11-23 M0 最小固件](sessions/2026-11-23_02_m0_bringup.md)
 - [2026-11-23 环境准备](sessions/2026-11-23_01_setup.md)
+- 版本管理规则：[docs/VERSIONING.md](../docs/VERSIONING.md)；当前里程碑 tag：`m0-build-only`
+  （只完成构建/链接，硬件未验证；硬件验收通过后再打 `m0`，不移动旧 tag，见 ADR-0004）
 - 决策：[ADR-0001 H7 包来源与版本](decisions/ADR-0001_h7_firmware_source_and_version.md)｜
   [ADR-0002 强制 AC6](decisions/ADR-0002_keil_ac6_forced.md)｜
-  [ADR-0003 时钟/供电/内存](decisions/ADR-0003_clock_power_memory_m0.md)
+  [ADR-0003 时钟/供电/内存](decisions/ADR-0003_clock_power_memory_m0.md)｜
+  [ADR-0004 里程碑版本管理](decisions/ADR-0004_milestone_versioning.md)
 - 问题：[ISSUE-0001 无 git](issues/ISSUE-0001_no_git_binary.md)｜
   [ISSUE-0002 板未连接](issues/ISSUE-0002_board_not_connected.md)｜
   [ISSUE-0003 固件包不完整](issues/ISSUE-0003_h7_package_incomplete.md)

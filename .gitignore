@@ -27,3 +27,9 @@ firmware/**/MDK-ARM/RTE/
 # not stored in git.
 references/hardware/*.pdf
 references/hardware/*.png
+
+# Local copies of build artifacts kept next to the build log for inspection.
+# The milestone archive that IS tracked lives in records/releases/<milestone>_<date>/.
+records/build/*.hex
+records/build/*.map
+records/build/*.axf

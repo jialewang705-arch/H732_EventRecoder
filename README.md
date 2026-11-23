@@ -17,6 +17,7 @@ M0 才算真正完成，然后进入 M1（软件数据源 + 有限事件窗口�
 
 ## 导航
 - [构建说明](docs/BUILD.md)：依赖版本/来源、CubeMX 无界面生成、AC6 补丁、构建命令、失败定位。
+- [版本与里程碑管理](docs/VERSIONING.md)：单工程演进、里程碑 tag 命名、release 归档规则。
 - [环境核验](docs/ENVIRONMENT.md)：实际路径、版本、缺项、证据边界。
 - [当前状态](records/STATUS.md)：完成项、阻塞项和唯一下一步。
 - [阶段计划](docs/MILESTONES.md)：先完成M0，不直接实现所有功能。

@@ -61,4 +61,6 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 - 区分“代码已生成 / 编译通过 / 链接通过 / 烧录成功 / 实物功能通过”，未验证就写未验证。
 - CubeMX 重新生成工程后会丢掉 AC6 补丁：构建一律走 `tools\build_m0.cmd`。
 - 不把 `references/cubemx` 的板数据库 `.ioc` 当已生成应用工程；不套用 F1/H743 的内存/时钟配置。
-- 每次会话结束更新 `records/STATUS.md` 和 `records/sessions/YYYY-MM-DD_NN.md`。
+- 每个会话结束更新 `records/STATUS.md` 和 `records/sessions/YYYY-MM-DD_NN.md`。
+- 版本管理：**单工程演进 + 里程碑 annotated tag + `records/releases/` 归档**，不按里程碑复制工程目录；
+  当前 tag `m0-build-only` 只代表构建通过，M0 完整通过后另打 `m0`。规则见 `docs/VERSIONING.md`、ADR-0004。
