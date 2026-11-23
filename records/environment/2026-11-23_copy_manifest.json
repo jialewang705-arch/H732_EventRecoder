@@ -1,0 +1,131 @@
+{
+  "date": "2026-11-23",
+  "copied": [
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\03_硬件资料\\AN4839_cache.pdf",
+      "destination": "references/hardware/AN4839_cache.pdf",
+      "bytes": 154783,
+      "sha256": "01734d24d506926e110f7e43dc993b05ad1a9f11ceeaf06b474e3e585e9f5d93"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\03_硬件资料\\H723_datasheet.pdf",
+      "destination": "references/hardware/H723_datasheet.pdf",
+      "bytes": 3195081,
+      "sha256": "0a5bec4bfab75d44768e917943db1ffc8ebf7f291b6cdd2a17b8d1642e210492"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\03_硬件资料\\H723_MB1364_E01.pdf",
+      "destination": "references/hardware/H723_MB1364_E01.pdf",
+      "bytes": 2590224,
+      "sha256": "b0c3196e2bb3b84ef266dfcd3bc791dc969d6b554a97a449a1d4c5126c433657"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\03_硬件资料\\H723_UM2407.pdf",
+      "destination": "references/hardware/H723_UM2407.pdf",
+      "bytes": 3780817,
+      "sha256": "b493e14fad9b4fe8323e4694bc83eff98ee74c4e10ca14b7cc24a8e22180a4cd"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\03_硬件资料\\IKS4A1_schematic.pdf",
+      "destination": "references/hardware/IKS4A1_schematic.pdf",
+      "bytes": 236936,
+      "sha256": "d9b142d4af6345c44ccab119621529273f1255d211fb49b1adec262caa088a14"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\03_硬件资料\\IKS4A1_UM3239.pdf",
+      "destination": "references/hardware/IKS4A1_UM3239.pdf",
+      "bytes": 2487052,
+      "sha256": "1a8fabc134c53e64a07b177f80104441ac111d6fa59ff3080f8bc8f3e4b0bd0a"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\03_硬件资料\\LSM6DSO16IS_datasheet.pdf",
+      "destination": "references/hardware/LSM6DSO16IS_datasheet.pdf",
+      "bytes": 3570780,
+      "sha256": "30f343bb97cd697de5d1c18a3198a239f05e942a65668406f131660559c8673d"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\03_硬件资料\\LSM6DSV16X_datasheet.pdf",
+      "destination": "references/hardware/LSM6DSV16X_datasheet.pdf",
+      "bytes": 5112242,
+      "sha256": "ec53c0e5952fc0c9587ed32b56d066016c2954bc6e9d18355b13a1c4cda17894"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\03_硬件资料\\H723_MB1364_E01_p5.png",
+      "destination": "references/hardware/H723_MB1364_E01_p5.png",
+      "bytes": 404426,
+      "sha256": "2c3d0d06241d3d641811fa94c15f78eabb1092a3220d855152aafa147601e372"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\03_硬件资料\\H723_MB1364_E01_p6.png",
+      "destination": "references/hardware/H723_MB1364_E01_p6.png",
+      "bytes": 155268,
+      "sha256": "79b1d3fd0bc8096faa3e4a5e855c240a13667eef381c6a23c3349107de9a0ac8"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\03_硬件资料\\IKS4A1_connector_detail.png",
+      "destination": "references/hardware/IKS4A1_connector_detail.png",
+      "bytes": 130711,
+      "sha256": "23c0d00dbeefcd4c8e402c9fca5e8068b7378b94aafa45e9be2d700ba66b7d5c"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\00_方向与项目总报告.md",
+      "destination": "references/planning/direction_plan.md",
+      "bytes": 15018,
+      "sha256": "e2712d3523f8e1994563671d2abc1eaa069db487c5694e64809aff8787d4bfe4"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\02_项目与开源\\项目实施规格与验收.md",
+      "destination": "references/planning/project_specs.md",
+      "bytes": 14655,
+      "sha256": "421c1bd8bc85fc2b6216ee543e6cac148ce18b0f4dd7dbbf26aa58f3fb31316f"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\04_采购核验\\采购清单与免焊接核验.md",
+      "destination": "references/planning/hardware_bom_review.md",
+      "bytes": 9694,
+      "sha256": "315707a2975ad62c4c8a6e1d13aebe4d7b17a00d8c01d41c04ae446047815b8c"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\05_过程记录\\30周路线与简历证据.md",
+      "destination": "references/planning/roadmap_and_resume.md",
+      "bytes": 7980,
+      "sha256": "bee6dc0d4df6547f72c71ea6757a90ce0b3fce9f1734ea9026c5f87c768e86ba"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\02_项目与开源\\开源参考与原创边界.md",
+      "destination": "references/planning/opensource_reuse.md",
+      "bytes": 5933,
+      "sha256": "9b5a708c07e2ef7f40c6e4483bf70f23b288af7e2f7c3911ded6a8a655aaf25e"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\02_项目与开源\\开源版本索引.json",
+      "destination": "references/opensource/开源版本索引.json",
+      "bytes": 1554,
+      "sha256": "c9e03d179695c7a29b459d9d67e7d656b175f5cf9c24edea2cd5d6165dd77829"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\02_项目与开源\\STMicroelectronics__STM32CubeH7_README.md",
+      "destination": "references/opensource/STMicroelectronics__STM32CubeH7_README.md",
+      "bytes": 6474,
+      "sha256": "dd9e1cd496094cba88ed73eed21a08ab5f0854ea3c214ba246d6e690cf37372c"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\02_项目与开源\\STMicroelectronics__STMems_Standard_C_drivers_README.md",
+      "destination": "references/opensource/STMicroelectronics__STMems_Standard_C_drivers_README.md",
+      "bytes": 9369,
+      "sha256": "c6240b150b3c3d3dfe9b60a16c75a55b5ff09adb4bf54b809b60bf6a885db1ac"
+    },
+    {
+      "source": "C:\\Users\\27813\\Desktop\\Embedded\\2027秋招项目规划\\02_项目与开源\\FreeRTOS__FreeRTOS-Kernel_README.md",
+      "destination": "references/opensource/FreeRTOS__FreeRTOS-Kernel_README.md",
+      "bytes": 7545,
+      "sha256": "343f07facc543d2547fe3fc12ea7f63397ed0be7f3e30c0cf70a2b3a7cdd13d2"
+    },
+    {
+      "source": "D:/STM32CubeMX/db/plugins/boardmanager/boards/G75_Nucleo_NUCLEO-H723ZG_STM32H723ZGT_Board.ioc",
+      "destination": "references/cubemx/NUCLEO-H723ZG_board_database_template.ioc",
+      "bytes": 5719,
+      "sha256": "5c3364c1fb5a9c952d35d8a96d1f5e6e263363bd885c1100f9e49ebdf5654d1c"
+    }
+  ]
+}

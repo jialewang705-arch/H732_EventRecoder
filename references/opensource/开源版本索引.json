@@ -1,0 +1,50 @@
+[
+  {
+    "repo": "FreeRTOS/FreeRTOS-Kernel",
+    "default_branch": "main",
+    "sha": "83a45bf290024de16ca94df1f7262bcde6c82ffe",
+    "date": "2026-11-17T17:09:13Z",
+    "license": "MIT",
+    "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel"
+  },
+  {
+    "repo": "STMicroelectronics/STMems_Standard_C_drivers",
+    "default_branch": "master",
+    "sha": "e2816489ff5425b2377232a8a8f43a1cbf8c7e57",
+    "date": "2026-11-19T14:54:07Z",
+    "license": "BSD-3-Clause",
+    "url": "https://github.com/STMicroelectronics/STMems_Standard_C_drivers"
+  },
+  {
+    "repo": "STMicroelectronics/STM32CubeH7",
+    "default_branch": "master",
+    "sha": "4a358b8aad71369e1af744ad54e28235c578882f",
+    "date": "2026-11-16T15:10:56Z",
+    "license": "NOASSERTION",
+    "url": "https://github.com/STMicroelectronics/STM32CubeH7"
+  },
+  {
+    "repo": "foxglove/mcap",
+    "default_branch": "main",
+    "sha": "d330d56fe7725bd08b8e93b47480fd04f04d0553",
+    "date": "2026-11-18T17:37:21Z",
+    "license": "MIT",
+    "url": "https://github.com/foxglove/mcap"
+  },
+  {
+    "repo": "ros2/ros2_tracing",
+    "default_branch": "rolling",
+    "sha": "9aa6a7fbc5a66ece424b0926661a7c29040794e7",
+    "date": "2026-11-18T21:42:16Z",
+    "license": "Apache-2.0",
+    "url": "https://github.com/ros2/ros2_tracing"
+  },
+  {
+    "repo": "zephyrproject-rtos/mcuboot",
+    "default_branch": "main",
+    "sha": "725d63c9d5bc1bb572d802e7a768daf504186daf",
+    "date": "2026-10-22T10:16:28Z",
+    "license": "Apache-2.0",
+    "url": "https://github.com/zephyrproject-rtos/mcuboot"
+  }
+]

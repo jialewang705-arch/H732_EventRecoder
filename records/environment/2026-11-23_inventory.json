@@ -1,0 +1,173 @@
+﻿{
+    "AuditDate":  "2026-11-23",
+    "Timezone":  "Asia/Shanghai",
+    "Scope":  "Registry, PATH, installation folders; targeted filename discovery; compile-only Armclang probe",
+    "OS":  {
+               "Caption":  "Microsoft Windows 11 家庭版 中文版",
+               "Version":  "10.0.26200",
+               "OSArchitecture":  "64-bit"
+           },
+    "MemoryGiB":  15.8,
+    "Disks":  [
+                  {
+                      "Name":  "C",
+                      "FreeGiB":  52.3
+                  },
+                  {
+                      "Name":  "D",
+                      "FreeGiB":  290.3
+                  }
+              ],
+    "Apps":  [
+                 {
+                     "DisplayName":  "Windows Driver Package - STMicroelectronics (WinUSB) STLinkWinUSB  (06/08/2017 2.01)",
+                     "DisplayVersion":  "06/08/2017 2.01",
+                     "InstallLocation":  null,
+                     "DisplayIcon":  "C:\\PROGRA~1\\DIFX\\B60D12~1\\DPINST~1.EXE,0"
+                 },
+                 {
+                     "DisplayName":  "Windows 驱动程序包 - KEIL - Tools By ARM USBDevice  (12/12/2017 1.0.1.0)",
+                     "DisplayVersion":  "12/12/2017 1.0.1.0",
+                     "InstallLocation":  null,
+                     "DisplayIcon":  "C:\\PROGRA~1\\DIFX\\4A7292~1\\dpinst.exe,0"
+                 },
+                 {
+                     "DisplayName":  "VMware Workstation",
+                     "DisplayVersion":  "26.0.0",
+                     "InstallLocation":  "",
+                     "DisplayIcon":  "D:\\VMware\\VMware Workstation\\vmware.exe"
+                 },
+                 {
+                     "DisplayName":  "Keil μVision4",
+                     "DisplayVersion":  "5.42.0.0",
+                     "InstallLocation":  null,
+                     "DisplayIcon":  "D:\\Keil_v5\\UV4\\UV4.exe"
+                 },
+                 {
+                     "DisplayName":  "ARM Compiler 5.06 update 7",
+                     "DisplayVersion":  "5.06.960",
+                     "InstallLocation":  "",
+                     "DisplayIcon":  null
+                 },
+                 {
+                     "DisplayName":  "STM32CubeMX",
+                     "DisplayVersion":  "6.16.1",
+                     "InstallLocation":  null,
+                     "DisplayIcon":  "D:\\STM32CubeMX\\STM32CubeMX.exe"
+                 },
+                 {
+                     "DisplayName":  "Microsoft Visual Studio Code (User)",
+                     "DisplayVersion":  "1.130.0",
+                     "InstallLocation":  "D:\\Microsoft VS Code\\",
+                     "DisplayIcon":  "D:\\Microsoft VS Code\\Code.exe"
+                 }
+             ],
+    "Commands":  [
+                     {
+                         "Name":  "git",
+                         "Path":  [
+                                      "C:\\Users\\27813\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\git\\cmd\\git.exe"
+                                  ]
+                     },
+                     {
+                         "Name":  "cmake",
+                         "Path":  [
+                                      null
+                                  ]
+                     },
+                     {
+                         "Name":  "ninja",
+                         "Path":  [
+                                      null
+                                  ]
+                     },
+                     {
+                         "Name":  "python",
+                         "Path":  [
+                                      "C:\\Users\\27813\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe"
+                                  ]
+                     },
+                     {
+                         "Name":  "python3",
+                         "Path":  [
+                                      "C:\\Users\\27813\\AppData\\Local\\Microsoft\\WindowsApps\\python3.exe"
+                                  ]
+                     },
+                     {
+                         "Name":  "arm-none-eabi-gcc",
+                         "Path":  [
+                                      null
+                                  ]
+                     },
+                     {
+                         "Name":  "code",
+                         "Path":  [
+                                      "D:\\Microsoft VS Code\\bin\\code.cmd"
+                                  ]
+                     },
+                     {
+                         "Name":  "make",
+                         "Path":  [
+                                      null
+                                  ]
+                     },
+                     {
+                         "Name":  "wsl",
+                         "Path":  [
+                                      "C:\\WINDOWS\\system32\\wsl.exe"
+                                  ]
+                     },
+                     {
+                         "Name":  "rg",
+                         "Path":  [
+                                      "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1117.4957.0_x64__2p2nqsd0c76g0\\app\\resources\\rg.exe"
+                                  ]
+                     }
+                 ],
+    "FirmwareFolders":  [
+                            {
+                                "FullName":  "D:\\STM32Cube\\Repository\\STM32Cube_FW_F1_V1.8.6"
+                            },
+                            {
+                                "FullName":  "D:\\STM32Cube\\Repository\\STM32Cube_FW_F1_V1.8.7"
+                            }
+                        ],
+    "PresentRelatedDevices":  [
+                                  {
+                                      "Status":  "OK",
+                                      "Class":  "Ports",
+                                      "FriendlyName":  "蓝牙链接上的标准串行 (COM3)"
+                                  },
+                                  {
+                                      "Status":  "OK",
+                                      "Class":  "Ports",
+                                      "FriendlyName":  "蓝牙链接上的标准串行 (COM4)"
+                                  }
+                              ],
+    "ArmclangProbe":  {
+                          "FullFirmwareLinked":  false,
+                          "BoardFlashed":  false,
+                          "ObjectCreated":  true,
+                          "Version":  "6.23",
+                          "CompileOnlyExitCode":  0
+                      },
+    "H7FirmwareFound":  false,
+    "H7InstalledDFPFound":  false,
+    "H7DFPCatalogFound":  true,
+    "KeilPackRoot":  "D:\\Local\\Arm\\Packs",
+    "CubeMXFileVersion":  "6.16.1-RC2",
+    "VMwareGuest":  {
+                        "DeclaredOS":  "ubuntu-64",
+                        "Path":  "D:\\Virtual Machines\\Ubuntu 64-bit\\Ubuntu 64-bit.vmx",
+                        "GuestPackagesInspected":  false,
+                        "VCPUs":  4,
+                        "MemoryMB":  8192
+                    },
+    "WSL":  "wsl.exe exists but WSL reported not installed",
+    "Limitations":  [
+                        "Not found in accessible inspected paths does not establish global absence",
+                        "Installed editor extensions do not prove compiler bundles are installed",
+                        "WindowsApps python.exe is an alias; bundled runtimes belong to applications",
+                        "ST-LINK/VCP compatibility is unverified without connected hardware"
+                    ]
+}

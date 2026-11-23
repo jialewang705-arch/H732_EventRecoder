@@ -1,0 +1,351 @@
+{
+  "date": "2026-11-23",
+  "scope": "Snapshot after setup; excludes this manifest and verification report",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 105,
+      "sha256": "df1c63d54635a88b0cda6690196b51dc2dcf3171f2c867d3463bf6bbfcbe19bc"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 320,
+      "sha256": "616bf8d5c40423a509bd92a7902b1228ea89c40a43e4cd6e65c990f3bd737095"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 2012,
+      "sha256": "9111d21c892d89711bd310be9e5abc5918d1847b167049c7d112a81a9699c93e"
+    },
+    {
+      "path": "AI_HANDOFF.md",
+      "bytes": 4340,
+      "sha256": "d641bfba53ecdb7a8935bfdeef6ecfacdec9d50c3ba76e7f06eef8000fafb62b"
+    },
+    {
+      "path": "docs\\ARCHITECTURE.md",
+      "bytes": 1434,
+      "sha256": "2b2828956de16eba068f52c0cb4ff99e048e7482c52bdb0860557d469fe43d4e"
+    },
+    {
+      "path": "docs\\ENVIRONMENT.md",
+      "bytes": 3845,
+      "sha256": "7fb6008213e662cdbc824e4bfe7db7cf0ace8fdf9114043314c5ed473c79f522"
+    },
+    {
+      "path": "docs\\FIRST_SESSION.md",
+      "bytes": 2621,
+      "sha256": "494aa9d50acae0e60035524ab23d20bb176b429846af5c3c1c0077c6f8888643"
+    },
+    {
+      "path": "docs\\MILESTONES.md",
+      "bytes": 1613,
+      "sha256": "4e9656e37c3d3f2420f61add35dae4f6d4073fec86582444dcaec0c8c31f79a7"
+    },
+    {
+      "path": "docs\\PROTOCOL_DRAFT.md",
+      "bytes": 1000,
+      "sha256": "ac64225c51367cb2c3e592df44ef328726e965294800f81ece08aa8dee98a617"
+    },
+    {
+      "path": "docs\\REQUIREMENTS.md",
+      "bytes": 1464,
+      "sha256": "ca4af94ad287c4bb795ca5d915280259c544f8ca1562c760381cb202604cbcf6"
+    },
+    {
+      "path": "firmware\\app\\.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "firmware\\bsp\\.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "firmware\\drivers_adapter\\.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "firmware\\protocol\\.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "firmware\\README.md",
+      "bytes": 408,
+      "sha256": "3130bcc67b3e39414b5ad2166d0017880f3368f443a894c99fb4e116282e32fe"
+    },
+    {
+      "path": "hardware\\BOARD_CHECKLIST.md",
+      "bytes": 1022,
+      "sha256": "acc748bbd1fe41c93ca6be1ad58e9b3c3f73ab73053b336631bcd30fce6a4e5f"
+    },
+    {
+      "path": "hardware\\photos\\.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "hardware\\wiring\\.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "host_tools\\README.md",
+      "bytes": 259,
+      "sha256": "3ef618a52aa8b122769166f44450ebedc5f17e35e2a00cff26d18a133f38ffa4"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3283,
+      "sha256": "1f8f90db24d28b719ea1ddb9ce95b67a5df50ef7560d2082d7a916c883d9cdce"
+    },
+    {
+      "path": "records\\decisions\\.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "records\\environment\\2026-11-23_additional_manuals.json",
+      "bytes": 758,
+      "sha256": "6c96d98643c950d041d85ecdc630b78146d30451263dec9c612c1f8fcf74db9d"
+    },
+    {
+      "path": "records\\environment\\2026-11-23_compiler_probe.txt",
+      "bytes": 437,
+      "sha256": "5d04f9f03f3b06a754b8a57d652ccec6c25b6d177cb5905fe5dac67433817d17"
+    },
+    {
+      "path": "records\\environment\\2026-11-23_copy_manifest.json",
+      "bytes": 6602,
+      "sha256": "a7e9df05ea1566e54809cf66da34012ae1f30f22b033818a0e64b282819812f4"
+    },
+    {
+      "path": "records\\environment\\2026-11-23_inventory.json",
+      "bytes": 7700,
+      "sha256": "c21d6c6e66639f696272418f2e47478afd48cf7a55d006e170b2286f812ef0d1"
+    },
+    {
+      "path": "records\\environment\\Embedded_README_before_2026-11-23.md",
+      "bytes": 7010,
+      "sha256": "8adbd369a85adc44e8e6a5fcffebd9c488394c399308b26e20826f6714b8042e"
+    },
+    {
+      "path": "records\\environment\\toolchain_probe.c",
+      "bytes": 40,
+      "sha256": "23cf718c49184de97b2e966b9426178d82ba04d4f3b591c7ed5fcb6b623f7afb"
+    },
+    {
+      "path": "records\\issues\\.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "records\\measurements\\.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "records\\README.md",
+      "bytes": 871,
+      "sha256": "46c84fe51ff623f9950f09f49cec088f0f0dd45034971f87c216364162c6f0cf"
+    },
+    {
+      "path": "records\\releases\\.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "records\\sessions\\2026-11-23_01_setup.md",
+      "bytes": 973,
+      "sha256": "c9d86e3879389f141294a2c429a945a541856ea08d56cee20d0a43cce50d5c18"
+    },
+    {
+      "path": "records\\STATUS.md",
+      "bytes": 1153,
+      "sha256": "f4fc1ee0c21769c1f419446b7b0d58cd1a31322c09135397c3e2f521b8169a00"
+    },
+    {
+      "path": "records\\templates\\decision_template.md",
+      "bytes": 198,
+      "sha256": "cb23e401c6a0213467406e1824558235047d2e66890f547081de702b159378bc"
+    },
+    {
+      "path": "records\\templates\\issue_template.md",
+      "bytes": 280,
+      "sha256": "d8f958e587505764f1ba13c50d1f7358c35e8fab493fc62819569f959ab97648"
+    },
+    {
+      "path": "records\\templates\\measurement_template.md",
+      "bytes": 445,
+      "sha256": "1d959b0da00d18883a5de50f02dccf727ff2336b4ab41cb256245e4f1694b827"
+    },
+    {
+      "path": "records\\templates\\release_template.md",
+      "bytes": 198,
+      "sha256": "cbdd996c039ce4f41999c454fa4eae527d90453308fa349ddc03b597c4972576"
+    },
+    {
+      "path": "records\\templates\\session_template.md",
+      "bytes": 582,
+      "sha256": "fb9a7f1fd542ce65f4180878b38930094663bac731aa486c50ed4cdb3b6d9b64"
+    },
+    {
+      "path": "references\\cubemx\\NUCLEO-H723ZG_board_database_template.ioc",
+      "bytes": 5719,
+      "sha256": "5c3364c1fb5a9c952d35d8a96d1f5e6e263363bd885c1100f9e49ebdf5654d1c"
+    },
+    {
+      "path": "references\\hardware\\AN4839_cache.pdf",
+      "bytes": 154783,
+      "sha256": "01734d24d506926e110f7e43dc993b05ad1a9f11ceeaf06b474e3e585e9f5d93"
+    },
+    {
+      "path": "references\\hardware\\H723_datasheet.pdf",
+      "bytes": 3195081,
+      "sha256": "0a5bec4bfab75d44768e917943db1ffc8ebf7f291b6cdd2a17b8d1642e210492"
+    },
+    {
+      "path": "references\\hardware\\H723_MB1364_E01.pdf",
+      "bytes": 2590224,
+      "sha256": "b0c3196e2bb3b84ef266dfcd3bc791dc969d6b554a97a449a1d4c5126c433657"
+    },
+    {
+      "path": "references\\hardware\\H723_MB1364_E01_p5.png",
+      "bytes": 404426,
+      "sha256": "2c3d0d06241d3d641811fa94c15f78eabb1092a3220d855152aafa147601e372"
+    },
+    {
+      "path": "references\\hardware\\H723_MB1364_E01_p6.png",
+      "bytes": 155268,
+      "sha256": "79b1d3fd0bc8096faa3e4a5e855c240a13667eef381c6a23c3349107de9a0ac8"
+    },
+    {
+      "path": "references\\hardware\\H723_UM2407.pdf",
+      "bytes": 3780817,
+      "sha256": "b493e14fad9b4fe8323e4694bc83eff98ee74c4e10ca14b7cc24a8e22180a4cd"
+    },
+    {
+      "path": "references\\hardware\\IKS4A1_connector_detail.png",
+      "bytes": 130711,
+      "sha256": "23c0d00dbeefcd4c8e402c9fca5e8068b7378b94aafa45e9be2d700ba66b7d5c"
+    },
+    {
+      "path": "references\\hardware\\IKS4A1_schematic.pdf",
+      "bytes": 236936,
+      "sha256": "d9b142d4af6345c44ccab119621529273f1255d211fb49b1adec262caa088a14"
+    },
+    {
+      "path": "references\\hardware\\IKS4A1_UM3239.pdf",
+      "bytes": 2487052,
+      "sha256": "1a8fabc134c53e64a07b177f80104441ac111d6fa59ff3080f8bc8f3e4b0bd0a"
+    },
+    {
+      "path": "references\\hardware\\LSM6DSO16IS_datasheet.pdf",
+      "bytes": 3570780,
+      "sha256": "30f343bb97cd697de5d1c18a3198a239f05e942a65668406f131660559c8673d"
+    },
+    {
+      "path": "references\\hardware\\LSM6DSV16X_datasheet.pdf",
+      "bytes": 5112242,
+      "sha256": "ec53c0e5952fc0c9587ed32b56d066016c2954bc6e9d18355b13a1c4cda17894"
+    },
+    {
+      "path": "references\\hardware\\PM0253_CortexM7_programming.pdf",
+      "bytes": 2757322,
+      "sha256": "9dd51a3a0a9f8a4ed282e41c74fba8d2d84baa55374a3048849f716e00b6be62"
+    },
+    {
+      "path": "references\\hardware\\RM0468_H723_reference_manual.pdf",
+      "bytes": 66309457,
+      "sha256": "e93804cc95acbe39134b1e7cbca5a663d2d2a9607c62b1d140a922e5d180dcf9"
+    },
+    {
+      "path": "references\\opensource\\FreeRTOS__FreeRTOS-Kernel_README.md",
+      "bytes": 7545,
+      "sha256": "343f07facc543d2547fe3fc12ea7f63397ed0be7f3e30c0cf70a2b3a7cdd13d2"
+    },
+    {
+      "path": "references\\opensource\\STMicroelectronics__STM32CubeH7_README.md",
+      "bytes": 6474,
+      "sha256": "dd9e1cd496094cba88ed73eed21a08ab5f0854ea3c214ba246d6e690cf37372c"
+    },
+    {
+      "path": "references\\opensource\\STMicroelectronics__STMems_Standard_C_drivers_README.md",
+      "bytes": 9369,
+      "sha256": "c6240b150b3c3d3dfe9b60a16c75a55b5ff09adb4bf54b809b60bf6a885db1ac"
+    },
+    {
+      "path": "references\\opensource\\开源版本索引.json",
+      "bytes": 1554,
+      "sha256": "c9e03d179695c7a29b459d9d67e7d656b175f5cf9c24edea2cd5d6165dd77829"
+    },
+    {
+      "path": "references\\planning\\direction_plan.md",
+      "bytes": 15018,
+      "sha256": "e2712d3523f8e1994563671d2abc1eaa069db487c5694e64809aff8787d4bfe4"
+    },
+    {
+      "path": "references\\planning\\hardware_bom_review.md",
+      "bytes": 9694,
+      "sha256": "315707a2975ad62c4c8a6e1d13aebe4d7b17a00d8c01d41c04ae446047815b8c"
+    },
+    {
+      "path": "references\\planning\\opensource_reuse.md",
+      "bytes": 5933,
+      "sha256": "9b5a708c07e2ef7f40c6e4483bf70f23b288af7e2f7c3911ded6a8a655aaf25e"
+    },
+    {
+      "path": "references\\planning\\project_specs.md",
+      "bytes": 14655,
+      "sha256": "421c1bd8bc85fc2b6216ee543e6cac148ce18b0f4dd7dbbf26aa58f3fb31316f"
+    },
+    {
+      "path": "references\\planning\\roadmap_and_resume.md",
+      "bytes": 7980,
+      "sha256": "bee6dc0d4df6547f72c71ea6757a90ce0b3fce9f1734ea9026c5f87c768e86ba"
+    },
+    {
+      "path": "references\\README.md",
+      "bytes": 1267,
+      "sha256": "130232e6bba24059b3a9d899f6281a112322c054807c428ce370ef4febf64f35"
+    },
+    {
+      "path": "START_HERE.md",
+      "bytes": 1353,
+      "sha256": "a0d40aac13ea9f9024fc162aeaeb1f38beb35dc708c388924d760d940f417bc1"
+    },
+    {
+      "path": "tests\\host\\.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests\\README.md",
+      "bytes": 367,
+      "sha256": "c79495ed9a90450a9ca62e9702ae1e26362591d993f641b19c2c3becf9523a5d"
+    },
+    {
+      "path": "tests\\scenarios\\.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests\\target\\.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "third_party\\README.md",
+      "bytes": 525,
+      "sha256": "e6dc566ebd279ba846ead6a65f8a75e3c3086bd7ba6b01118e94b05ffb8a987e"
+    },
+    {
+      "path": "tools\\README.md",
+      "bytes": 341,
+      "sha256": "1de03f2e971a9b4b6b7b8b364015e15bf335fa59934beece106d2e7f211be7a0"
+    }
+  ]
+}

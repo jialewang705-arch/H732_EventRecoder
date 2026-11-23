@@ -1,0 +1,6 @@
+Arm Compiler for Embedded 6.23
+Command: D:\Keil_v5\ARM\ARMCLANG\bin\armclang.exe --target=arm-arm-none-eabi -mcpu=cortex-m7 -mthumb -c toolchain_probe.c -o toolchain_probe.o
+Final exit code: 0
+Object created: yes
+Scope: compile a minimal C function only; no startup, HAL, linking, flash or debugging tested.
+Earlier attempt had no source file due to tool session reset; after preparing the source, the same probe completed successfully.

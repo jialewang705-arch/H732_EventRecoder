@@ -1,0 +1,69 @@
+# ISSUE-0002：没有检测到 ST-LINK，M0 硬件验收（烧录/调试/LED/串口）全部未验证
+
+状态：待用户连接硬件
+
+## 环境
+
+- Windows 11，2026-11-23；Keil MDK 5.42 + AC6.23；固件 `firmware/M0_Bringup`
+  （hex SHA256 `368D438349E9955DCEDF813A901702FB1286F87D6BCBDC79FAE8C4845E1FD811`，
+  见 `records/build/2026-11-23_M0_evidence.md`）
+
+## 现象与最小复现步骤
+
+1. 板子通过 ST-LINK USB 口连电脑（应为板上 CN1，Micro-USB）。
+2. PowerShell：
+   ```powershell
+   Get-CimInstance Win32_PnPEntity | Where-Object { $_.DeviceID -match 'VID_0483' }
+   [System.IO.Ports.SerialPort]::GetPortNames()
+   ```
+3. 本轮结果（`records/environment/2026-11-23_02_stlink_recheck.txt`）：
+   - `VID_0483`（STMicroelectronics）设备：**无**
+   - 串口：只有 COM3/COM4，均为蓝牙串行（BTHENUM）
+   - PnP 中匹配 `STM/ST-LINK` 的设备：**无**
+
+## 预期与实际
+
+- 预期：出现 ST-Link 调试器（VID_0483 PID_374E/3752 等）+ STMicroelectronics STLink Virtual COM Port。
+- 实际：无任何 ST 设备。=> 本轮无法烧录、无法断点、无法观察 LED/串口。
+
+## 已排除的假设 / 说明
+
+- 本轮没有改驱动、没有升级 ST-LINK 固件、没有动 Option Bytes。
+- 不能从“没识别到设备”直接推断驱动损坏：也可能就是没插线、线是纯充电线、板子没供电、
+  或 USB 口选错（板上有 CN1=ST-LINK 和 CN13=USB OTG，必须用 CN1）。
+- 旧固件是否保留：**尚未确认**，因此在确认前不执行任何擦除/下载。
+
+## 用户需要做的连接与确认（下一步）
+
+1. 用**数据线**（能传数据的 Micro-USB）接板上 **CN1（ST-LINK）**，不要接 CN13；JP2 跳帽 [1-2]；
+   JP5 选 3V3；JP4（IDD）保持 ON。
+2. 上电后确认绿色 LD5（PWR）常亮；LD4（COM）应能随通信变化。
+3. 设备管理器应出现：`STMicroelectronics STLink Virtual COM Port (COMx)` 和调试器设备；
+   记录 COM 号（不是 COM3/COM4）。
+4. 记录板子型号/PCB 修订（MB1364 Rev?）与正反面照片，放到 `hardware/photos/`；
+   拍照前确认不短路、不接外部电源。
+5. 回答一个问题：**板上现有程序是否需要保留？** 若需要，先用 ST-LINK 工具读回/备份；
+   若不需要，再执行下载（本轮不擦除全片、不改 Option Bytes）。
+
+## 烧录/调试前还要核对（Keil 工程内已发现的风险）
+
+- `MDK-ARM/M0_Bringup.uvoptx` 里调试配置自带了 ST-LINK 序列号 `-D00(5BA02477)`（CubeMX 模板值，
+  不是本机实测设备）。第一次进 `Options for Target → Debug → ST-Link Debugger → Settings` 时，
+  若找不到该序列号，请改为任意 ST-LINK（不要升级固件）。
+- Flash 算法：`STM32H72x-73x_1024.FLM`，基址 0x08000000、大小 0x100000，与 H723ZG 的 1 MB 匹配。
+
+## 修复与回归（硬件到位后按 `docs/FIRST_SESSION.md` B 段执行）
+
+- [ ] 下载成功，Keil 显示 Programming Done / Verify OK，保留烧录日志
+- [ ] 断点能停在 `main()`（USER CODE BEGIN 2 附近）
+- [ ] 全速运行后 LED1（PB0）1 Hz 闪烁；用手机慢动作/示波器确认周期 500 ms±（记录实测值）
+- [ ] 串口助手 115200 8N1 打开新出现的 COM 口：应看到 `BOOT H723_EventRecorder M0 fw=0.1.0`，
+      之后每 500 ms 一行 `tick=N`，N 递增
+- [ ] 按复位键/重新插拔 USB 至少 3 次：每次重新出现 `BOOT`，`tick` 从 1 重新开始
+- [ ] 运行 ≥10 分钟：日志无异常、无 HardFault（可用调试器看 PC/查 `hard_fault_handler`）
+- [ ] 保存原始串口日志到 `records/measurements/YYYY-MM-DD_M0_serial/`，记录 COM 号、时间、工具版本
+- 完成后再把 `records/STATUS.md` 的“烧录/实物功能”改为通过（否则保持未验证）。
+
+## 当前假设
+
+板子/线目前物理上未连接（最可能），而不是驱动问题；需要用设备管理器实际确认。

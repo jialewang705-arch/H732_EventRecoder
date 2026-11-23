@@ -1,0 +1,18 @@
+[
+  {
+    "name": "RM0468_H723_reference_manual.pdf",
+    "url": "https://www.st.com/resource/en/reference_manual/rm0468-stm32h723733-stm32h725735-and-stm32h730-value-line-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+    "date": "2026-11-23",
+    "bytes": 66309457,
+    "sha256": "e93804cc95acbe39134b1e7cbca5a663d2d2a9607c62b1d140a922e5d180dcf9",
+    "status": "saved"
+  },
+  {
+    "name": "PM0253_CortexM7_programming.pdf",
+    "url": "https://www.st.com/resource/en/programming_manual/pm0253-stm32f7-series-and-stm32h7-series-cortexm7-processor-programming-manual-stmicroelectronics.pdf",
+    "date": "2026-11-23",
+    "bytes": 2757322,
+    "sha256": "9dd51a3a0a9f8a4ed282e41c74fba8d2d84baa55374a3048849f716e00b6be62",
+    "status": "saved"
+  }
+]

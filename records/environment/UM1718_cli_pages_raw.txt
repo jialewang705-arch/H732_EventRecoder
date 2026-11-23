@@ -1,0 +1,1204 @@
+===== PAGE 2 =====
+Contents UM1718
+2/582 UM1718 Rev 49
+Contents
+1 STM32Cube overview . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26
+2 Getting started with STM32CubeMX   . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+2.1 Principles  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+2.2 Key features . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29
+2.3 Rules and limitations  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 31
+3 Installing and running STM32Cube MX  . . . . . . . . . . . . . . . . . . . . . . . . . 32
+3.1 System requirements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+3.1.1 Supported operating systems and architec tures . . . . . . . . . . . . . . . . . . 32
+3.1.2 Memory prerequisites  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 33
+3.1.3 Software requirements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 33
+3.2 Installing/uninstalling STM32CubeMX standalone version  . . . . . . . . . . . 34
+3.2.1 Installing STM32Cu beMX standalone version . . . . . . . . . . . . . . . . . . . . 34
+3.2.2 Installing STM32CubeMX fr om command line  . . . . . . . . . . . . . . . . . . . 42
+3.2.3 Uninstalling STM32CubeMX standalone version  . . . . . . . . . . . . . . . . . 43
+3.3 Launching STM32CubeMX  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 45
+3.3.1 Running STM32CubeMX as a standalone application  . . . . . . . . . . . . . 45
+3.3.2 Running STM32CubeMX in command-line mode . . . . . . . . . . . . . . . . . 45
+3.4 Getting updates using STM32CubeMX  . . . . . . . . . . . . . . . . . . . . . . . . . . 49
+3.4.1 Running STM32CubeMX behind a proxy serv er . . . . . . . . . . . . . . . . . . 50
+3.4.2 Updater configuration  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 51
+3.4.3 Installing STM32 MCU packages  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 53
+3.4.4 Installing STM32 MCU package  patches . . . . . . . . . . . . . . . . . . . . . . . . 54
+3.4.5 Installing embedded software packs  . . . . . . . . . . . . . . . . . . . . . . . . . . . 54
+3.4.6 Removing already installed embedded software packages . . . . . . . . . . 59
+3.4.7 Checking for updates . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 60
+4 STM32CubeMX user interface  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 63
+4.1 Home page . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 63
+4.1.1 File menu . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 64
+4.1.2 Window menu and Outputs tabs  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 65
+4.1.3 Help menu . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 66
+4.1.4 Social links . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 67
+===== PAGE 11 =====
+UM1718 Rev 49 11/582
+UM1718 List of tables
+11
+List of tables
+Table 1. Command line summary. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  . 46
+Table 2. Home page shortcuts . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  . . . 64
+Table 3. Window menu . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 65
+Table 4. Help menu shortcuts. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 66
+Table 5. Component list, mode icons and color schemes  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 86
+Table 6. Pinout menu and shortcuts . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 89
+Table 7. Configuration states . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 96
+Table 8. Peripheral and Middleware configuration window buttons and tooltips  . . . . . . . . . . . . . . . 98
+Table 9. Clock configuration view widgets . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 181
+Table 10. Clock Configuration security settings . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 182
+Table 11. Voltage scaling versus power overdrive and HCL K frequency. . . . . . . . . . . . . . . . . . . . . 186
+Table 12. Relations between power over-drive and HCLK fr equency  . . . . . . . . . . . . . . . . . . . . . . . 186
+Table 13. Glossary . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  . . . . . . . 186
+Table 14. Pin-to-pin compatibility . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  . . . . 203
+Table 15. Available IP instances. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 206
+Table 16. Unavailable pins . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 207
+Table 17. Additional software window - Filt er icons . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21 3
+Table 18. Additional Software window – Packs panel columns . . . . . . . . . . . . . . . . . . . . . . . . . . . . 214
+Table 19. Additional Software window – Pa cks panel icons. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 214
+Table 20. Component dependencies panel contextual help. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 217
+Table 21. Boot paths without TrustZone (TZE N = 0)  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 224
+Table 22. Boot paths with TrustZone (TZEN = 1) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 224
+Table 23. Boot paths for STM32H7RS devices  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 224
+Table 24. LL versus HAL code generation: drivers included in STM32CubeMX projects  . . . . . . . . 392
+Table 25. LL versus HAL code generation: STM32CubeMX generated header files . . . . . . . . . . . . 392
+Table 26. LL versus HAL: STM32CubeMX generated source f iles  . . . . . . . . . . . . . . . . . . . . . . . . . 393
+Table 27. LL versus HAL: STM32CubeMX generated functions and function calls . . . . . . . . . . . . . 393
+Table 28. Files generated when TrustZone is enabled. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 408
+Table 29. Connection with hardware resources . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 492
+Table 30. Document revision history  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 556
+===== PAGE 42 =====
+Installing and running STM32CubeMX UM1718
+42/582 UM1718 Rev 49
+In case of error, try to fix it: - $sudo xattr -cr <Folder where the zip was extracted>
+To ensure the best performance, choose the appropriate STM32CubeMX installer for your 
+Mac. Currently two installers are available, one for Arm64 architecture, one for Intel-based 
+Macs.
+3.2.2 Installing STM32CubeMX from command line
+There are two ways to launch an installation from a console window: either in console 
+interactive mode or via a script.
+Interactive mode
+To perform interactive installation, proceed as follows:
+1. Extract (unzip) to folder the auto-extra ct installation file (SetupSTM32CubeMX-
+VERSION-Win.exe)
+2. Open a standard console window to install for the current user, or the console window 
+with administrator rights to install for all users
+3. Go to the extracted folder (cd <folder path>)
+4. Run the command jre\bin\java -jar  SetupSTM32CubeMX-<VERSION>.exe -
+console
+At each installation step, an answer is requested (see Figure 15).
+Figure 15. Example of installation in interactive mode
+Note: During the in stallation, ignore the warnings.
+
+===== PAGE 43 =====
+UM1718 Rev 49 43/582
+UM1718 Installing and running STM32CubeMX
+581
+Auto-install mode
+At end of an installation, performed either using STM32CubeMX graphical wizard or console 
+mode, it is possible to generate an auto-installation script containing user preferences (see 
+Figure 16).
+Figure 16. STM32Cube installation wizard
+You can then launch the installation by typing, from a console window (with or without 
+administrator rights, according to your needs), the command:
+SetupSTM32CubeMX-VERSION-Win.exe ABSOLUTE_PATH_TO_AUTO_INSTALL.xml
+3.2.3 Uninstalling STM32C ubeMX standalone version
+Uninstalling STM32CubeMX on macOS®
+• Move STM32CubeMX.VERSION.app to the trash
+• Use the following command line:
+– For STM32CubeMX 6.2.x and later versions:
+cd SetupSTM32CubeMX-VERSION.app/Contents/Resources/Uninstaller
+./uninstall.sh
+– For STM32CubeMX 6.1.x and older versions:
+java -jar SetupSTM32CubeMX-
+VERSION.app/Contents/Resources/Uninstaller/uninstaller.jar.
+
+===== PAGE 45 =====
+UM1718 Rev 49 45/582
+UM1718 Installing and running STM32CubeMX
+581
+3.3 Launching STM32CubeMX
+When running STM32CubeMX behind a proxy, see Section 3.4.1.
+3.3.1 Running STM32CubeMX as  a standalone application
+To run STM32CubeMX as a standalone application on Windows, select STM32CubeMX 
+from Program Files > ST Microelectronics > STM32CubeMX,or double-click 
+STM32CubeMX icon on your desktop.
+To run STM32CubeMX as a standalone application on Linux, launch the STM32CubeMX 
+executable from STM32CubeMX installation directory.
+To run STM32CubeMX as a standalone application on macOS, launch the STM32CubeMX 
+application from the launchpad.
+Note: There is no STM32CubeMX desktop icon on macOS.
+3.3.2 Running STM32CubeMX  in command-line mode
+To facilitate its integration with other tools, STM32CubeMX provides command-line modes. 
+Thanks to the commands listed in Table 1 it is possible to:
+• load an MCU
+• load an existing configuration
+• save a current configuration
+• set project parameters and generate corresponding code
+• generate user code from templates
+• load a board identified through its part number
+• refresh the list of embedded software packages (packs and STM32Cube MCU 
+packages) and install/remove a package
+• select additional software (packs) components to add to the project.
+Three command-line modes are available:
+• To run STM32CubeMX in interactive command-line mode, use the following command 
+lines:
+– On Windows:
+cd <STM32CubeMX installation path>
+jre\bin\java -jar --add-opens java.desktop/java.awt=ALL-UNNAMED --
+     addexports java.desktop/sun.awt=ALL-UNNAMED - 
+     Djavax.net.ssl.trustStoreType=WINDOWS-ROOT STM32CubeMX.exe -i
+– On Linux:
+cd <STM32CubeMX installation path>
+./STM32CubeMX –i
+–O n  m a c O S :
+cd <STM32CubeMX installation path> cd Contents/MacOs
+./STM32CubeMX –i
+===== PAGE 46 =====
+Installing and running STM32CubeMX UM1718
+46/582 UM1718 Rev 49
+The “MX>” prompt is displayed, indicating that the application is ready to accept 
+commands.
+• To run STM32CubeMX in command-line mode, getting commands from a script, use 
+the following command lines:
+– On Windows:
+cd <STM32CubeMX installation path>
+jre\bin\java -jar STM32CubeMX.exe –s <script filename>
+– On Linux and macOS:
+./STM32CubeMX –s <script filename>
+All the commands to be executed must be listed in the script file. An example of script 
+file content is shown below:
+load STM32F417VETx 
+project name MyFirstMXGeneratedProject 
+project toolchain "MDK-ARM v4"
+project path C:\STM32CubeProjects\STM32F417VETx
+project generate
+exit
+• To run STM32CubeMX in command-line mode getting commands from a script and 
+without UI, use the following command lines:
+– On Windows:
+cd <STM32CubeMX installation path>
+jre\bin\java -jar STM32CubeMX.exe –q <script filename>
+– On Linux and macOS:
+./STM32CubeMX –q <script filename>
+Here again, the user can enter commands when the MX prompt is displayed.
+          
+Table 1. Command line summary 
+Command line Purpose Example
+help Displays the list of available commands. help
+swmgr refresh Refreshes the list of embedded software package versions available for download. swmgr refresh
+swmgr install 
+stm32cube_<series>
+_<version> ask
+Installs the specified STM32Cube MCU 
+package version.(1) swmgr install stm32cube_f1_1.8.0 ask
+swmgr remove 
+stm32cube_<series>
+_<version>
+Removes the specified STM32Cube 
+MCU package version. swmgr remove stm32cube_f1_1.8.0
+swmgr install 
+<packVendor>.<packName>.
+<packVersion> ask
+Installs the specified pack version. swmgr install STMicroelectronics. X-CUBE-NFC4.1.4.1 ask
+swmgr remove 
+<packVendor>.<packName>.
+<packVersion> 
+Removes the specified pack version. swmgr remove STMicroelectronics. X-CUBE-BLE1.4.2.0
+===== PAGE 47 =====
+UM1718 Rev 49 47/582
+UM1718 Installing and running STM32CubeMX
+581
+pack enable <vendor> 
+<pack>[/bundle] <version> 
+<class> <group>[/subgroup] 
+[variant]
+Selects a software pack component to 
+add in the project.
+The presence of “/” in the second and/or 
+the fifth parameter(s) indicates, 
+respectively, the explicit mention of a 
+bundle and/or a subgroup (reference: 
+Arm CMSIS pack pdsc format).
+To find out the pack / bundle / class / 
+group / subgroup names of the 
+component to enable, select the 
+component and click “Hide/Show details” 
+from the Additional Software window.
+pack enable STMicroelectronics  
+“X-CUBE-BLE1/BlueNRG-MS” 1.0.0 
+"Wireless" "Controller"
+pack validate
+Applies in the project all pack 
+components enabled since the “pack 
+validate” command was last called.
+pack validate
+load <mcu> Loads the selected MCU. load STM32F101RCTxload STM32F101Z(F-G)Tx
+load <board part number> 
+<allmodes|nomode>
+Loads the selected board with all 
+peripherals configured in their default 
+mode (allmodes) or without any 
+configuration (nomode).
+loadboard NUCLEO-F030R8 allmodes
+loadboard NUCLEO-F030R8 nomode
+config load <filename> Loads a previously saved configuration. config load “C:\Cube\ccmram\ccmram.ioc”
+config save <filename> Saves the current configuration. config save “C:\Cube\ccmram\ccmram.ioc”
+config saveext <filename>
+Saves the current configuration with all 
+parameters, including those for which 
+values have been kept to default.
+config saveext 
+“C:\Cube\ccmram\ccmram.ioc”
+config saveas <filename> Saves the current project under a new name. config saveas “C:\Cube\ccmram2\ccmram2.ioc”
+csv pinout <filename>
+Exports the current pin configuration as a 
+csv file. This file can be (later) imported 
+into a board layout tool.
+Csv pinout mypinout.csv
+script <filename> Runs all commands in the script file. There must be one command per line. script myscript.txt
+project couplefilesbyip <0|1>
+This option allows the user to choose 
+between 0 (to generate the peripheral 
+initializations in the main) and 1 (to 
+generate each peripheral initialization in 
+dedicated .c/.h files).
+project couplefilesbyip 1
+setDriver <Peripheral Name> 
+<HAL | LL>
+For the supported series, STM32CubeMX 
+can generate peripheral initialization code 
+based on LL or on HAL drivers. This 
+command line allows the user to choose, 
+for each peripheral, between HAL- and 
+LL-based code generation. By default 
+code generation is based on HAL drivers.
+setDriver ADC LL
+setDriver I2C HAL
+Table 1. Command line summary (continued)
+Command line Purpose Example
+===== PAGE 48 =====
+Installing and running STM32CubeMX UM1718
+48/582 UM1718 Rev 49
+generate code <path>
+Generates only “STM32CubeMX 
+generated” code and not a complete 
+project (including STM32Cube firmware 
+libraries and toolchains project files). 
+To generate a project, use “project 
+generate”.
+generate code C:\mypath
+set tpl_path <path> 
+Sets the path to the source folder 
+containing the .ftl user template files.
+All the template files stored in this folder 
+are used for code generation.
+set tpl_path C:\myTemplates\
+set dest_path <path>
+Sets the path to the destination folder that 
+will hold the code generated according to 
+user templates.
+set dest_path C:\myMXProject\inc\
+get tpl_path Retrieves the path name of the user template source folder. get tpl_path
+get dest_path Retrieves the path name of the user template destination folder. get dest_path
+SetStructure 
+<Advanced/Basic> Selects the project structure to generate. SetStructure Basic
+SetCopyLibrary
+<copy all / copy only / 
+copy as reference>
+Selects how the reference libraries are 
+copied to the projects. SetCopyLibrary "copy all"
+project setCustomFWPath 
+<CustomFwLocation>
+Specifies a path to STM32Cube MCU 
+software libraries different from 
+STM32Cube repository path (specified 
+under Help > Updater settings).
+project SetCustomFwPath 
+"F:/SharedRepository/STM32Cube_F
+W_F0_V1.11.0"
+project toolchain <toolchain>
+Specifies the toolchain to be used for the 
+project.
+Use the “project generate” command to 
+generate the project for that toolchain.
+EWARM
+MDK-Arm
+STM32CubeIDE
+Makefile
+CMake
+project name <name> Specifies the project name. project name ccmram
+project path <path> Specifies the path where to generate the project. project path C:\Cube\ccmram
+project compiler 
+<compiler/linker>
+Set Compiler/Linker.
+Possible values:
+–G C C
+– Starm-Clang
+project compiler GCC
+project compiler Starm-Clang
+project generate Generates the full project.(1) project generate
+login < email_adress> 
+<password> <remember_me>
+Allows you to login to download software 
+packages.
+login john.smith@st.com  
+mypassword y
+exit Ends STM32CubeMX process. exit
+1. Use the login command before using this command.
+Table 1. Command line summary (continued)
+Command line Purpose Example
+===== PAGE 50 =====
+Installing and running STM32CubeMX UM1718
+50/582 UM1718 Rev 49
+Several proxy types exist, and different network configurations are possible: 
+• Without proxy: the application directly accesses the web (Windows default 
+configuration).
+• Proxy without login/password
+• Proxy with login/password: when using an Internet browser, a dialog box opens and 
+prompts the user to enter its login/password.
+• Web proxies with login/password: when using an Internet browser, a web page opens 
+and prompts the user to enter its login/password.
+If needed, contact your IT administrator for proxy information (proxy type, http address, 
+port).
+STM32CubeMX does not support web proxies. In this case, the user cannot benefit from the 
+update mechanism and must manually copy the STM32Cube MCU packages from 
+http://www.st.com/stm32cube to the repository. To do it, follow the sequence below:
+1. Go to http://www.st.com/stm32cube and download the relevant STM32Cube MCU 
+package from the Associated Software section.
+2. Unzip the zip package to your STM32Cube repository. Find out the default repository 
+folder location in the Updater Settings tab as shown in Figure 18 (you might need to 
+update it to use a different location or name).
+3.4.1 Running STM32CubeMX  behind a proxy server
+When proxies are implementing full SSL inspection, STM32CubeMX must be configured to 
+use the proxy certificate.
+• On Windows:
+Typically, it comes down to using Windows certificate list.
+a) there is no additional configuration necessary to run STM32CubeMX executable 
+(it is already configured to use Windows certificate list)
+b) the command line must be adjusted to run STM32CubeMX from the command 
+line:
+cd <STM32CubeMX install path>
+jre\bin\java -Djavax.net.ssl.trustStoreType=WINDOWS-ROOT -jar 
+STM32CubeMX.exe
+• On Mac/Linux and on Windows systems when the proxy certificate is not in Windows 
+certificate store, the certificate must be manually imported. This is done using keytool 
+from a command prompt, as follows:
+$ cd  <CUBEMX_INSTALL_DIR>/jre
+$ bin/keytool -importcert -alias <your certificate alias name> -
+keystore lib/security/cacerts -file  <path to you proxy certificate 
+file>.crt
+When prompted, enter the password: changeit
+When prompted, accept to trust the certificate: yes
+Then (Windows only) edit file <CUBEMX_INSTALL_DIR>/STM32CubeMX.l4j.ini 
+and remove the line: -Djavax.net.ssl.trustStoreType=WINDOWS-ROOT
+===== PAGE 559 =====
+UM1718 Rev 49 559/582
+UM1718 Revision history
+581
+19-Jan-2015 6 4.6
+Complete project generation, power consumption calculation and 
+clock tree configuration now available on all STM32 Series.
+Updated Section 2.2: Key features and Section 2.3: Rules and 
+limitations.
+Updated Eclipse IDEs in Section 3.1.3: Software requirements.
+Updated Figure 18: Updater Settings window, Figure 21: Embedded 
+Software Packages Manager window and Figure 42: New Project 
+window - Board selector, Updated Section 4.11: Project Manager 
+view and Section 4.14: Update Manager windows.
+Updated Figure 302: About window.
+Removed Figure STM32CubeMX Configuration view - STM32F1 
+Series.
+Updated Table 17: STM32CubeMX Chip view - Icons and color 
+scheme.
+Updated Section 5.14.1: Peripherals and Middleware Configuration 
+window.
+Updated Figure 86: Adding a new DMA request and Figure 88: DMA 
+MemToMem configuration.
+Updated Section 4.10.1: Clock tree configuration functions.
+Updated Figure 322: Battery selection, Figure 87: Building a power 
+consumption sequence, Figure 88: PCC Edit Step window.
+Added Section 6.3: Custom code generation.
+Updated Figure 539: Clock tree view and Figure 544: Pinout & 
+Configuration view.
+Updated peripheral configuration sequence and Figure 546: Timer 3 
+configuration window in Section 11.6.2: Configuring the peripherals.
+Removed Tutorial 3: Generating GPIO initialization C code 
+(STM32F1 Series only). 
+Updated Figure 550: GPIO mode configuration.
+Updated Figure 590: Power Consumption Calculation example and 
+Figure 155: Sequence table.
+Updated Appendix A.1: Block consistency, A.2: Block inter-
+dependency and A.3: One block = one peripheral mode.
+Appendix A.4: Block remapping (STM32F10x only): updated Section : 
+Example.
+Appendix A.6: Block shifting (only for STM32F10x and when “Keep 
+Current Signals placement” is unchecked): updated Section : 
+Example
+Updated Appendix A.8: Mapping a function individually.
+Updated Appendix B.3.1: Overview.
+Updated Appendix C.1.3: STM32L0 series.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 560 =====
+Revision history UM1718
+560/582 UM1718 Rev 49
+19-Mar-2015 7 4.7
+Section 2.2: Key features: removed Pinout initialization C code 
+generation for STM32F1 Series from; updated Complete project 
+generation.
+Updated Figure 21: Embedded Software Packages Manager window, 
+Figure 42: New Project window - Board selector.
+Updated IDE list in Section 4.11: Project Manager view and modified 
+Figure 187: Project Settings window.
+Updated Section 4.10.1: Clock tree configuration functions. Updated 
+Figure 183: STM32F469NIHx clock tree configuration view.
+Section 5.3: Power Consumption Calculator view: added transition 
+checker option. Updated Figure 321: Power Consumption Calculator 
+default view, Figure 322: Battery selection and Figure 87: Building a 
+power consumption sequence. Added Figure 325: Enabling the 
+transition checker option on an already configured sequence - All 
+transitions valid, Figure 326: Enabling the transition checker option on 
+an already configured sequence - At least one transition invalid and 
+Figure 327: Transition checker option - Show log. Updated 
+Figure 331: Power Consumption Calculator view after sequence 
+building. Updated Section : Managing sequence steps, Section : 
+Managing the whole sequence (load, save and compare). Updated 
+Figure 88: PCC Edit Step window and Figure 334: Description of the 
+Results area.
+Updated Figure 590: Power Consumption Calculation example, 
+Figure 155: Sequence table, Figure 156: Power Consumption 
+Calculation results and Figure 158: Power consumption results - IP 
+consumption chart.
+Updated Appendix B.3.1: Overview and B.3.5: FreeRTOS.
+28-May-2015 8 4.8 Added Section 3.2.2: Installing STM32CubeMX from command line and Section 3.3.2: Running STM32CubeMX in command-line mode.
+09-Jul-2015 9 4.9
+Added STLM32F7 and STM32L4 microcontroller Series. 
+Added Import project feature. Added Import function in Table 13: File 
+menu functions. Added Section 4.12: Import Project window. Updated 
+Figure 324: Power consumption sequence: New Step default view, 
+Figure 88: PCC Edit Step window, Figure 83: Power consumption 
+sequence: new step configured (STM32F4 example), Figure 330: 
+Power Consumption Calculator configuration window: ADC enabled 
+using import pinout and Figure 87: Peripheral power consumption 
+tooltip.
+Updated command line to run STM32CubeMX in Section 3.3.2: 
+Running STM32CubeMX in command-line mode.
+Updated note in Section 5.16: Configuration view.
+Added new clock tree configuration functions in Section 4.10.1.
+Updated Figure 552: Middleware tooltip.
+Modified code example in Appendix B.1: STM32CubeMX generated 
+C code and user sections.
+Updated Appendix B.3.1: Overview.
+Updated generated .h files in Appendix B.3.4: FatFs.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 561 =====
+UM1718 Rev 49 561/582
+UM1718 Revision history
+581
+27-Aug-2015 10 4.10
+Replace UM1742 by UM1940 in Section : Introduction.
+Updated command line to run STM32CubeMX in command-line 
+mode in Section 3.3.2: Running STM32CubeMX in command-line 
+mode. Modified Table 1: Command line summary.
+Updated board selection in Section 4.2: New Project window.
+Updated Section 5.16: Configuration view overview. Updated 
+Section 5.14.1: Peripherals and Middleware Configuration window, 
+Section 4.5.12: GPIO configuration window and Section 4.5.13: DMA 
+configuration window. Added Section 4.5.11: User Constants 
+configuration window.
+Updated Section 4.10: Clock Configuration view and added reserve 
+path. 
+Updated Section 11.1: Creating a new STM32CubeMX project, 
+Section 11.5: Configuring the MCU clock tree, Section 11.6: 
+Configuring the MCU initialization parameters, Section 11.7.2: 
+Downloading firmware package and generating the C code, 
+Section 11.8: Building and updating the C code project. Added 
+Section 11.9: Switching to another MCU.
+Updated Section 12: Tutorial 2 - Example of FatFs on an SD card 
+using STM32429I-EVAL evaluation board and replaced STM32F429I-
+EVAL by STM32429I-EVAL.
+16-Oct-2015 11 4.11
+Updated Figure 21: Embedded Software Packages Manager window 
+and Section 3.4.7: Checking for updates.
+Character string constant supported in Section 4.5.11: User 
+Constants configuration window.
+Updated Section 4.10: Clock Configuration view. 
+Updated Section 5.3: Power Consumption Calculator view.
+Modified Figure 590: Power Consumption Calculation example.
+Updated Section 13: Tutorial 3 - Using the Power Consumption 
+Calculator to optimize the embedded application consumption and 
+more.
+Added Eclipse Mars in Section 3.1.3: Software requirements
+03-Dec-2015 12 4.12
+Code generation options now supported by the Project Settings 
+menu.
+Updated Section 3.1.3: Software requirements.
+Added Project Settings in Section 4.12: Import Project window. 
+Updated Figure 201: Automatic project import; modified Manual 
+project import step and updated Figure 202: Manual project import 
+and Figure 203: Import Project menu - Try Import with errors; 
+modified third step of the import sequence. 
+Updated Figure 83: Clock Tree configuration view with errors.
+Added mxconstants.h in Section 6.1: STM32Cube code generation 
+using only HAL drivers (default mode).
+Updated Figure 590: Power Consumption Calculation example to 
+Figure 599: Step 10 optimization.
+Updated Figure 600: Power sequence results after optimizations.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 562 =====
+Revision history UM1718
+562/582 UM1718 Rev 49
+03-Feb-2016 13 4.13
+Updated Section 2.2: Key features:
+– Information related to .ioc files.
+– Clock tree configuration
+– Automatic updates of STM32CubeMX and STM32Cube. 
+Updated limitation related to STM32CubeMX C code generation in 
+Section 2.3: Rules and limitations.
+Added Linux in Section 3.1.1: Supported operating systems and 
+architectures. Updated Java Run Time Environment release number 
+in Section 3.1.3: Software requirements.
+Updated Section 3.2.1: Installing STM32CubeMX standalone version, 
+Section 3.2.3: Uninstalling STM32CubeMX standalone version and 
+Section 3.3.1: Downloading STM32CubeMX plug-in installation 
+package.
+Updated Section 3.3.1: Running STM32CubeMX as a standalone 
+application.
+Updated Section 4.11: Project Manager view and Section 4.14: 
+Update Manager windows. 
+Updated Section 5.15.1: Pinning and labeling signals on pins.
+Added Section 4.5.16: Setting HAL timebase source
+Updated Figure 143: Configuration window tabs for GPIO, DMA and 
+NVIC settings (STM32F4 Series).
+Added note related to GPIO configuration in output mode in 
+Section 4.5.12: GPIO configuration window; updated Figure 83: GPIO 
+configuration window - GPIO selection.
+Modified Figure 321: Power Consumption Calculator default view, 
+Figure 86: Building a power consumption sequence, Figure 323: Step 
+management functions, Figure 325: Enabling the transition checker 
+option on an already configured sequence - All transitions valid, 
+Figure 326: Enabling the transition checker option on an already 
+configured sequence - At least one transition invalid.
+Added import pinout button icon in Section : Importing pinout.
+Added Section : Selecting/deselecting all peripherals. Modified 
+Figure 331: Power Consumption Calculator view after sequence 
+building. Updated Section : Managing the whole sequence (load, 
+save and compare). Updated Figure 334: Description of the Results 
+area and Figure 100: Peripheral power consumption tooltip.
+Updated Figure 590: Power Consumption Calculation example and 
+Figure 592: Sequence table.
+Updated Section 6.3: Custom code generation.
+Updated Figure 531: Pinout view with MCUs selection and 
+Figure 532: Pinout view without MCUs selection window in 
+Section 11.1: Creating a new STM32CubeMX project.
+Updated Section 11.6.2: Configuring the peripherals.
+Updated Figure 557: Project Settings and toolchain selection and 
+Figure 558: Project Manager menu - Code Generator tab in 
+Section 11.7.1: Setting project options, and Figure 559: Warning 
+message for missing firmware package in Section 11.7.2: 
+Downloading firmware package and generating the C code.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 563 =====
+UM1718 Rev 49 563/582
+UM1718 Revision history
+581
+15-Mar-2016 14 4.14
+Upgraded STM32CubeMX released number to 4.14.0.
+Added import of previously saved projects and generation of user files 
+from templates in Section 2.2: Key features.
+Added MacOS in Section 3.1.1: Supported operating systems and 
+architectures, Section 3.2.1: Installing STM32CubeMX standalone 
+version, Section 3.2.3: Uninstalling STM32CubeMX standalone 
+version and Section 3.4.3: Running STM32CubeMX plug-in from 
+Eclipse IDE.
+Added command lines allowing the generation of user files from 
+templates in Section 3.3.2: Running STM32CubeMX in command-line 
+mode.
+Updated new library installation sequence in Section 3.4.2: Updater 
+configuration.
+Updated Figure 107: Pinout menus (Pinout tab selected) and 
+Figure 108: Pinout menus (Pinout tab not selected) in Section 5.7.3: 
+Pinout menu.
+Modified Table 16: Window menu. 
+Updated Section 5.7: Output windows.
+Updated Figure 187: Project Settings window and Section 4.11.1: 
+Project tab.
+Updated Figure 101: NVIC settings when using SysTick as HAL 
+timebase, no FreeRTOS and Figure 102: NVIC settings when using 
+FreeRTOS and SysTick as HAL timebase in Section 4.5.16: Setting 
+HAL timebase source.
+Updated Figure 74: User Constants tab and Figure 75: Extract of the 
+generated main.h file in Section 4.5.11: User Constants configuration 
+window.
+Section 4.5.12: GPIO configuration window: updated Figure 83: GPIO 
+configuration window - GPIO selection, Figure 84: GPIO configuration 
+grouped by peripheral and Figure 85: Multiple pins configuration.
+Updated Section 4.5.14: NVIC configuration window.
+18-May-2016 15 4.15
+Import project function is no more limited to MCUs of the same Series 
+(see Section 2.2: Key features, Section 5.7.1: File menu and 
+Section 4.12: Import Project window ).
+Updated command lines in Section 3.3.2: Running STM32CubeMX in 
+command-line mode. 
+Table 1: Command line summary: modified all examples related to 
+config comands as well as set dest_path <path> example.
+Added caution note for Load Project menu in Table 13: File menu 
+functions.
+Updated Generate Code menu description in Table 14: Project menu.
+Updated Set unused GPIOs menu in Table 15: Pinout menu.
+Added case where FreeRTOS in enabled in Section : Enabling 
+interruptions using the NVIC tab view.
+Added Section 4.5.15: FreeRTOS configuration panel.
+Updated Appendix B.3.5: FreeRTOS and B.3.6: LwIP.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 564 =====
+Revision history UM1718
+564/582 UM1718 Rev 49
+23-Sep-2016 16 4.17
+Replaced mxconstants.h by main.h in the whole document.
+Updated Introduction, Section 3.1.1: Supported operating systems 
+and architectures and Section 3.1.3: Software requirements.
+Added Section 3.4.4: Installing STM32 MCU package patches.
+Updated Load project description in Table 2: Home page shortcuts.
+Updated Clear Pinouts function in Table 15: Pinout menu.
+Updated Section 4.11.3: Advanced Settings tab to add Low Layer 
+driver. 
+Added No check and Decimal and hexadecimal check options in 
+Table 17: Peripheral and Middleware Configuration window buttons 
+and tooltips. 
+Updated Section : Tasks and Queues tab and Figure 98: FreeRTOS 
+heap usage.
+Updated Figure 83: GPIO configuration window - GPIO selection.
+Replaced PCC by Power Consumption Calculator in the whole 
+document. 
+Added Section 6.2: STM32Cube code generation using Low Layer 
+drivers; updated Table 26: LL versus HAL: STM32CubeMX generated 
+source files and Table 27: LL versus HAL: STM32CubeMX generated 
+functions and function calls.
+Updated Figure 561: Pinout view - Enabling the RTC.
+Added Section 14: Tutorial 4 - Example of UART communications 
+with an STM32L053xx Nucleo board.
+Added correspondence between STM32CubeMX release number 
+and document revision. 
+21-Nov-2016 17 4.18
+Removed Windows XP and added Windows 10 in Section 3.1.3: 
+Software requirements.
+Updated Section 3.2.3: Uninstalling STM32CubeMX standalone 
+version.
+Added setDriver command line in Table 1: Command line summary.
+Added List pinout compatible MCUs feature:
+– Updated Table 15: Pinout menu.
+– Added Section 15: Tutorial 5: Exporting current project 
+configuration to a compatible MCU
+Added Firmware location selection option in Section 4.11.1: Project 
+tab and Figure 187: Project Settings window. 
+Added Restore Default feature:
+– Updated Table 8: Peripheral and Middleware configuration window 
+buttons and tooltips
+– Updated Figure 76: Using constants for peripheral parameter 
+settings.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 571 =====
+UM1718 Rev 49 571/582
+UM1718 Revision history
+581
+19-Feb-2019 28 5.0
+Updated Introduction, Section 1: STM32Cube overview, Section 2.2: 
+Key features, Section 3.1.3: Software requirements, Section 3.4.3: 
+Installing STM32 MCU packages, Section 4: STM32CubeMX user 
+interface, Resolving pin conflicts, Section 4.5.10: Component 
+configuration panel, Section 4.10: Clock Configuration view, 
+Section 4.11: Project Manager view, Section 4.11.1: Project tab, 
+Section 4.11.3: Advanced Settings tab, Using the transition checker, 
+Section 9.2: STM32CubeMX Device tree generation, Section 6.3.2: 
+Saving and selecting user templates, .extSettings file example and 
+generated outcomes and Section 11.6.4: Configuring the DMAs.
+Added Section 4.6: Pinout & Configuration view for STM32 MPUs, 
+Section 4.6.2: Boot stages configuration, Section 5: STM32CubeMX 
+tools, Section 9: Device tree generation (STM32MPUs only), 
+Section B.3.11: STM32WPAN BLE/Thread (STM32WB series only), 
+Section B.3.13: OpenAmp and RESMGR_UTILITY  (STM32MPUs 
+and STM32H7 dual-core products) and their subsections.
+Removed former Section 1: General information.
+Updated Table 2: Home page shortcuts, Table 5: Component list, 
+mode icons and color schemes, Table 6: Pinout menu and shortcuts 
+and title of Table 9: Clock configuration view widgets.
+Updated Figure 187: Project Settings window, Figure 189: Project 
+folder, Figure 193: Selecting a different firmware location, Figure 201: 
+Automatic project import, Figure 202: Manual project import, 
+Figure 203: Import Project menu - Try Import with errors, Figure 204: 
+Import Project menu - Successful import after adjustments, 
+Figure 215: Set unused pins window, Figure 216: Reset used pins 
+window, Figure 302: About window, Figure 525: STM32CubeMX 
+generated DTS – Extract 3, Figure 527: Selecting a CMSIS-Pack 
+software component, Figure 528: Enabling and configuring a CMSIS-
+Pack software component, Figure 587: FATFS tutorial - Project 
+settings and Figure 588: C code generation completion message.
+16-Apr-2019 29 5.1
+Updated Introduction. Section 3.1.3: Software requirements, 
+Section 4.2: New Project window, MCU close selector feature, 
+External clock sources, Importing pinout, Selecting/deselecting all 
+peripherals, Section 4.6: Pinout & Configuration view for STM32 
+MPUs, Section 4.15: Software Packs component selection window, 
+Section 5.4.1: DDR configuration, Section 6.2: STM32Cube code 
+generation using Low Layer drivers, BLE configuration and 
+Section B.3.13: OpenAmp and RESMGR_UTILITY  (STM32MPUs 
+and STM32H7 dual-core products).
+Added Section 4.2.1: MCU selector, Section 4.2.2: Board selector, 
+Section 4.2.4: Cross selector, Section 4.8: Pinout & Configuration 
+view for STM32H7 dual-core products, Section 5.3.9: Example 
+feature (STM32MPUs and STM32H7 dual-core only) and Section 7: 
+Code generation for dual-core MCUs  (STM32H7 dual-core product 
+lines only).
+Removed former Section 3.3: Installing STM32CubeMX plug-in 
+version and its subsections, and former Section 3.4.3: Running 
+STM32CubeMX plug-in from Eclipse IDE.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 572 =====
+Revision history UM1718
+572/582 UM1718 Rev 49
+16-Apr-2019 29(cont’d) 5.1
+Updated Table 3: Window menu.
+Updated figures 27 to 42, Figure 199: Advanced Settings window, 
+figures 321 to 328, 330 to 333 and 335 to 344, Figure 557: Project 
+Settings and toolchain selection and figures 590 to 600,
+Added Figure 37: New Project window shortcuts, Figure 105: 
+STM32MPUs: assignment options for GPIOs, Figure 696: Resource 
+Manager: peripheral assignment view and Figure 697: STM32Cube 
+Embedded Software package.
+01-Oct-2019 30 5.2
+Updated Introduction. Section 2.2: Key features, Section 3.3.2: 
+Running STM32CubeMX in command-line mode, Part number 
+selection, Section 4.15: Software Packs component selection 
+window, Section 4.15.1: Introduction on software components, 
+Section 4.15.2: Filter panel, Section 4.15.3: Packs panel, 
+Section 4.15.4: Component dependencies panel, Section 4.15.6: 
+Updating the tree view for additional software components, 
+Section 5.3: Power Consumption Calculator view and Section 6.2: 
+STM32Cube code generation using Low Layer drivers.
+Updated Table 1: Command line summary, Table 6: Pinout menu and 
+shortcuts, Table 19: Additional Software window – Packs panel icons 
+and Table 20: Component dependencies panel contextual help.
+Updated Figure 33: STM32CubeMX home page, Figure 222: 
+Selection of additional software components, Figure 223: Additional 
+software components - Updated tree view, Figure 527: Selecting a 
+CMSIS-Pack software component and Figure 631: Selecting X-Cube-
+BLE1 components.
+Added Section 4.5.8: Pinout for multi-bonding packages and 
+Section 4.15.5: Details and Warnings panel.
+Added Table 18: Additional Software window – Packs panel columns
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 573 =====
+UM1718 Rev 49 573/582
+UM1718 Revision history
+581
+13-Dec-2019 31 5.4
+Updated Introduction, Section 1: STM32Cube overview, Section 4.2: 
+New Project window, MCU/MPU selection for a new project and 
+Section 11.7.1: Setting project options.
+Added Section 4.9: Enabling security in Pinout & Configuration view 
+(STM32L5 and STM32U5 series only) with its subsections, 
+Section 4.10.2: Securing clock resources (STM32L5 series only) and 
+Section 8: Code generation with TrustZone enabled (STM32L5 series 
+only).
+Removed former Section 4.4.16: Graphics frameworks and simulator, 
+Section 17: Tutorial 8 – Using STemWin Graphics framework, 
+Section 18: Tutorial 9: Using STM32CubeMX Graphics simulator, 
+Section 19: Tutorial 10: Using ST-TouchGFX framework and 
+Section B.3.11: Graphics.
+Minor text edits across the whole document.
+Updated Table 1: Command line summary.
+Updated Figure 68: Pinout view: MCUs with multi-bonding, Figure 69: 
+Pinout view: multi-bonding with extended mode, Figure 105: 
+STM32MPUs: assignment options for GPIOs, Figure 187: Project 
+Settings window, Figure 352: DDR Suite - Connection to target, 
+Figure 353: DDR Suite - Target connected, Figure 354: DDR activity 
+logs, Figure 355: DDR interactive logs, Figure 356: DDR register 
+loading, Figure 357: DDR test list from U-Boot SPL, Figure 358: DDR 
+test suite results, Figure 359: DDR tests history, Figure 175: DDR 
+tuning pre-requisites, Figure 176: DDR tuning process, Figure 177: 
+Bit deskew, Figure 178: Eye training (centering) panel, Figure 179: 
+DDR Tuning - saving to configuration, Figure 522: Project settings for 
+STM32CubeIDE toolchain and Figure 557: Project Settings and 
+toolchain selection.
+Added Figure 38: Enabling TrustZone®.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 574 =====
+Revision history UM1718
+574/582 UM1718 Rev 49
+10-Jul-2020 32 6.0
+Updated Section 2.2: Key features, Section 3.1.1: Supported 
+operating systems and architectures, Section 3.1.3: Software 
+requirements, Section 3.2.1: Installing STM32CubeMX standalone 
+version, Section 3.4: Getting updates using STM32CubeMX, 
+Section 3.4.5: Installing embedded software packs, Section 4.2: New 
+Project window, Export to Excel, Section 4.5: Pinout & Configuration 
+view, Section 4.11.3: Advanced Settings tab and Section 18.6: Why 
+do I get the error “Java 8 update 45” when installing “Java 8 update 
+45” or a more recent version of the JRE?.
+Added Section 4.2.3: Example selector, Section 5.1: External Tools, 
+Section 19.2: Since I changed my login to access the Internet, some 
+software packs appear not available. and Section 19.3: On dual-
+context products, why some peripherals or middleware are not 
+available for a given context?.
+Removed former MCU selection based on graphics criteria.
+Updated Table 4: Help menu shortcuts and Table 17: Additional 
+software window - Filter icons.
+Updated Figure 33: STM32CubeMX home page, Figure 37: New 
+Project window shortcuts, Figure 42: New Project window - Board 
+selector, Figure 45: Cross selector - Data refresh prerequisite, 
+Figure 199: Advanced Settings window, Figure 219: Additional 
+software window, Figure 200: Device tree generation for the Linux 
+kernel, Figure 201: STM32CubeMX Device tree generation for U-
+boot, Figure 202: STM32CubeMX Device tree generation for TF-A, 
+Figure 631: Selecting X-Cube-BLE1 components and Figure 306: 
+Java Control Panel.
+10-Nov-2020 33 6.1
+Updated Introduction, Section 3.1.3: Software requirements, 
+Section 3.4.7: Checking for updates, Section 4.15.3: Packs panel, 
+Section 5.1: External Tools, Section 12: Tutorial 2 - Example of FatFs 
+on an SD card using STM32429I-EVAL evaluation board and 
+Section 18.6: Why do I get the error “Java 8 update 45” when 
+installing “Java 8 update 45” or a more recent version of the JRE?.
+Added Choosing not to generate code for some peripherals or 
+middlewares.
+Updated Table 1: Command line summary.
+Updated Figure 32: Help menu: checking for updates, Figure 33: 
+STM32CubeMX home page, Figure 199: Advanced Settings window, 
+Figure 219: Additional software window, Figure 303: ST Tools and 
+Figure 583: SDIO peripheral configuration.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 575 =====
+UM1718 Rev 49 575/582
+UM1718 Revision history
+581
+12-Feb-2021 34 6.2
+Updated Section 3.1.1: Supported operating systems and 
+architectures, Section 3.1.3: Software requirements, Section 3.2.1: 
+Installing STM32CubeMX standalone version, Section 3.2.2: 
+Installing STM32CubeMX from command line, Section 3.2.3: 
+Uninstalling STM32CubeMX standalone version, Section 3.3.2: 
+Running STM32CubeMX in command-line mode, Warning: in 
+Section 3.4.7: Checking for updates, Section 4.1: Home page, 
+Section 4.15: Software Packs component selection window, 
+Section 4.15.2: Filter panel, Section 4.15.3: Packs panel, 
+Section 4.15.4: Component dependencies panel, Section 4.15.5: 
+Details and Warnings panel and Section 12: Tutorial 2 - Example of 
+FatFs on an SD card using STM32429I-EVAL evaluation board.
+Updated Table 6: Pinout menu and shortcuts.
+Added Figure 2: Full disk access for macOS and Figure 220: 
+Component dependency resolution.
+Updated Figure 33: STM32CubeMX home page, Figure 38: Enabling 
+TrustZone®, Figure 219: Additional software window.
+Removed former Figure 5: Auto-install command line and former 
+Section 18.6: Why do I get the error “Java 8 update 45” when 
+installing “Java 8 update 45” or a more recent version of the JRE?.
+22-Jun-2021 35 6.3
+Updated Section 3.1.1: Supported operating systems and 
+architectures, Section 3.1.3: Software requirements, Section 4.2: 
+New Project window, Section 4.3: Project page, Section 4.5.5: Pinout 
+view advanced actions, Section 4.9: Enabling security in Pinout & 
+Configuration view (STM32L5 and STM32U5 series only) and code in 
+Section 12: Tutorial 2 - Example of FatFs on an SD card using 
+STM32429I-EVAL evaluation board.
+Added Figure 39: Adjusting selector results and Section 19.1: I 
+encountered a network connection error during a download from 
+STM32CubeMX.
+Updated Table 1: Command line summary, Table 19: Additional 
+Software window – Packs panel icons and Table 20: Component 
+dependencies panel contextual help.
+Updated Figure 527: Selecting a CMSIS-Pack software component 
+and Figure 631: Selecting X-Cube-BLE1 components.
+05-Nov-2021 36 6.4
+Updated Section 2.2: Key features, Section 3.3.1: Running 
+STM32CubeMX as a standalone application, Section 3.4: Getting 
+updates using STM32CubeMX, Section 4.2: New Project window, 
+Enabling interruptions using the NVIC tab view, Section 4.9: Enabling 
+security in Pinout & Configuration view (STM32L5 and STM32U5 
+series only), Section 4.11.1: Project tab and Section 5.3.7: Bluetooth 
+Low-Energy®/ZigBee® support (STM32WB series only).
+Added Section 3.4.1: Running STM32CubeMX behind a proxy server 
+and Section 5.3.8: Sub-GHz support (STM32WL series only).
+Updated Figure 89: NVIC configuration tab - FreeRTOS disabled.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 576 =====
+Revision history UM1718
+576/582 UM1718 Rev 49
+18-Feb-2022 37 6.5
+Updated Introduction and Section 3.1.1: Supported operating 
+systems and architectures.
+Added Section 18: Creating LPBAM projects with its subsections, and 
+Section 19.11: How to fix MX_DMA_Init call rank in STM32CubeMX 
+generated projects?.
+Minor text edits across the whole document.
+14-Jun-2022 38 6.6
+Updated Introduction, Section 2.2: Key features, Section 3.3.2: 
+Running STM32CubeMX in command-line mode, Boot loader (A7 
+FSBL) peripherals selection, Section 4.11.1: Project tab, 
+Section 4.16: LPBAM Scenario & Configuration view, Section 9.1: 
+Device tree overview, and Section 9.2: STM32CubeMX Device tree 
+generation.
+Updated Table 1: Command line summary.
+Updated Figure 302: About window.
+Added Section 4.17: CAD Resources view and Section 18.6: LPBAM 
+application for TrustZone activated projects.
+Removed former Section 9.2.1: Device tree generation for Linux 
+kernel, Section 9.2.2: Device tree generation for U-boot, and 
+Section 9.2.3: Device tree generation for TF-A.
+Minor text edits across the whole document.
+17-Nov-2022 39 6.7
+Updated Section 2.2: Key features and Section 17: Tutorial 7 – Using 
+the X-Cube-BLE1 software pack.
+Added Section 19.12: When is the PeriphCommonClock_Config() 
+function generated? and Section 19.13: How to handle thread-safe 
+solution in STM32CubeMX and STM32CubeIDE?.
+Updated Figure 40: New Project window - MCU selector, Figure 41: 
+Marking an MCU as favorite, Figure 29: New Project window - MCU 
+list with close function, Figure 30: New Project window - List showing 
+close MCUs, and Figure 302: About window.
+Minor text edits across the whole document.
+21-Feb-2023 40 6.8
+Updated Section 3.2.1: Installing STM32CubeMX standalone version, 
+Section 3.3.2: Running STM32CubeMX in command-line mode, 
+Section 3.4.1: Running STM32CubeMX behind a proxy server, and 
+Section 4.11.1: Project tab.
+Added Section 4.18: Boot path and its subsections.
+Removed former Section 5.3.4: DDR tuning and DDR tuning tab 
+(read-only).
+Updated Figure 40: New Project window - MCU selector, Figure 187: 
+Project Settings window, and Figure 659: Design check.
+Minor text edits across the whole document.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 577 =====
+UM1718 Rev 49 577/582
+UM1718 Revision history
+581
+03-Jul-2023 41 6.9
+Updated Introduction, Section 3.1.1: Supported operating systems 
+and architectures, Java™ Runtime Environment, Section 4.15: 
+Software Packs component selection window, Section 4.18: Boot 
+path, Section 4.18.2: Creating a boot path project: an example, 
+Section 4.18.5: How to configure an ST-iRoT with a secure manager 
+NS application  boot path, and note in Section 18.4: Checking the 
+LPBAM design.
+Updated Table 1: Command line summary.
+Added note to Section 9.2: STM32CubeMX Device tree generation.
+Added figures 235 to 239 and Figure 272: Code generated with 
+secure manager API.
+Added Section 4.18.5: How to configure an assembled boot path, 
+Section 4.19: User authentication, Section 4.18: STM32CubeMX 
+Memory Management Tool and their subsections, and 
+Section B.3.12: CMSIS packs selection limitation.
+Updated Figure 45: Cross selector - Data refresh prerequisite, 
+Figure 231: Boot paths for STM32H57x devices, Figure 241: Select 
+the STM32H5 device, Figure 243: Boot paths for STM32H56x 
+devices, figures 246 to 259, figures 167 to 270, figures 272 to 274, 
+figures 263 to 267, Figure 271: Secure manager API configuration, 
+and Figure 302: About window.
+Minor text edits across the whole document.
+08-Sep-2023 42 6.9.2
+Updated for the replacement of “boot path settings” with “boot path 
+and debug authentication” in
+– Section 4.18.4: How to configure an ST-iRoT boot path
+– Section 4.18.5: How to configure an ST-iRoT with a secure 
+manager NS application  boot path
+– Figure 255, Figure 269, and Figure 266 titles
+Updated Figure 266: Boot path and Debug Authentication tab.
+Updated figures 231 to 239 in Section 4.18.1: Available boot paths.
+Updated Section 1: STM32Cube overview.
+Minor text edits across the whole document.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 578 =====
+Revision history UM1718
+578/582 UM1718 Rev 49
+20-Nov-2023 43 6.10.0
+Updated Section 4.11: Project Manager view, Section 4.18.5: How to 
+configure an ST-iRoT with a secure manager NS application  boot 
+path, Step 3: OEMiROT (assembled) code generation, Step 6: 
+Authentication and encryption keys regeneration, option byte file 
+generation, and Section 4.18: STM32CubeMX Memory Management 
+Tool.
+Added Section 4.19.3: Password restoration.
+Removed former MCU close selector feature.
+Updated Table 21: Boot paths without TrustZone (TZEN = 0) and 
+Table 22: Boot paths with TrustZone (TZEN = 1).
+Updated Figure 235: Application boot path (OEM-uRoT assembled), 
+Figure 236: Application boot path: ST-iRoT and uRoT 
+secure/nonsecure project, Figure 238: Application boot path: ST-iRoT 
+dual figure, Figure 253: Project provisioning, Figure 255: Boot path 
+and debug authentication panel, Figure 262: IDE post build 
+commands, Figure 273: IDE post build commands, Figure 270: IDE 
+post build commands, figures 350 to 353, Figure 356: DDR register 
+loading, and Figure 357: DDR test list from U-Boot SPL.
+Removed former Figure 167: Selection of the OEMiRoT_Boot project 
+and Figure 195: Generated project.
+Minor text edits across the whole document.
+13-Mar-2024 44 6.11.0
+Updated Section 3.1.1: Supported operating systems and 
+architectures, Section 3.2.1: Installing STM32CubeMX standalone 
+version, Section 3.2.2: Installing STM32CubeMX from command line, 
+Uninstalling STM32CubeMX on Windows, Feature: MMT usage, 
+Pinout, and Configuration UI, and Section 4.18.5: How to configure 
+an assembled boot path.
+Added footnote to Table 1: Command line summary.
+Updated Table 10: Clock Configuration security settings, Table 21: 
+Boot paths without TrustZone (TZEN = 0), and Table 22: Boot paths 
+with TrustZone (TZEN = 1).
+Added Section 4.18.6: How to configure OEM-uRoT (STiRot uROT) 
+boot path, When using H7Rx/H7Sx with MMT, When using 
+H7Rx/H7Sx, and their subsections.
+Added Figure 236: MMT view (H7Rx-H7Sx devices) and Figure 255: 
+Memory assignment for context Boot H7RS.
+Updated Figure 9: Package installation, Figure 10: Installation script, 
+Figure 11: Installation path, Figure 236: Application boot path: ST-
+iRoT and uRoT secure/nonsecure project, Figure 238: Application 
+boot path: ST-iRoT dual figure, Figure 248: Boot path selection, 
+Figure 255: Boot path and debug authentication panel, Figure 259: 
+Generate the code, Figure 269: Boot path and Debug Authentication 
+tab, Figure 266: Boot path and Debug Authentication tab, and 
+Figure 275: Boot path project.
+Minor text edits across the whole document.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 579 =====
+UM1718 Rev 49 579/582
+UM1718 Revision history
+581
+26-Jun-2024 45 6.12.0
+Updated Section 2.2: Key features, Java™ Runtime Environment, 
+Section 3.4.7: Checking for updates, Step 5: Boot path selection, 
+Section 4.6: Pinout & Configuration view for STM32 MPUs, 
+Section 4.18.6: How to configure OEM-uRoT (STiRot uROT) boot 
+path, Section 4.19: User authentication, Section 4.19.1: Login with an 
+existing my.st.com account, and Section 8: Code generation with 
+TrustZone enabled (STM32L5 series only).
+Added note to Section 3.4.2: Updater configuration.
+Added Section 4.4: Boot chain (STM32 MPUs), Section 4.7: RIF 
+configuration, Section 4.18.7: How to configure ST-iRoT boot path 
+with STM32H7RS devices, Section 5.5: STM32CubeMX Memory 
+Management Tool, and their subsections.
+Updated Table 1: Command line summary and Table 22: Boot paths 
+with TrustZone (TZEN = 1).
+Added Table 23: Boot paths for STM32H7RS devices.
+Added Figure 20: Connection failure and Figure 31: Checking for 
+available updates.
+Updated Figure 44: Popup window - Starting a project from an 
+example, Figure 283: Project creation, Figure 557: Project Settings 
+and toolchain selection, and Figure 645: Available IPs.
+Removed former Section 4.18: STM32CubeMX Memory 
+Management Tool, Section 19: FAQ, and their subsections.
+Minor text edits across the whole document.
+20-Nov-2024 46 6.13.0
+Updated Section 3.1.1: Supported operating systems and 
+architectures, Section 3.1.3: Software requirements, Section 4.7.2: 
+RIF global configurations, Section 4.7.4: Peripheral instance 
+protection, Section 4.7.7: Masters configuration, Section 4.7.9: 
+System peripherals (STM32MP2 and STM32N6 series), 
+Section 4.7.10: Memory protection for STM32MP2 series, 
+Section 4.19: User authentication, and Section 5.5.1: STM32H5, 
+STM32U3, STM32U5, STM32WBA5, STM32WBA5M, and 
+STM32WBA6 with TrustZone activated
+Added Section 4.7.10: Memory protection for STM32MP2 series, 
+Section 4.7.11: Memory protection for STM32N6 series, 
+Section 4.7.13: Implementation of illegal access controller (IAC) 
+feature on STM32N6 series, Section 5.2: Compare Projects, and 
+Section 5.5.5: STM32H7 Dual-core without Trust Zone activated
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 580 =====
+Revision history UM1718
+580/582 UM1718 Rev 49
+24-Feb-2025 47 6.14.0
+Updated Introduction, Section 3.1.1: Supported operating systems 
+and architectures, Section 4.7.2: RIF global configurations, 
+Configuration example, Masters configurations for STM32MP2, Step 
+8: Code compilation, Step 2: Code compilation, Section 5.2.1: User 
+interface of the Compare Projects tool, Section 5.2.2: Comparing two 
+projects, and Section 5.5.1: STM32H5, STM32U3, STM32U5, 
+STM32WBA5, STM32WBA5M, and STM32WBA6 with TrustZone 
+activated.
+Updated figures 20 to 31, Figure 33: STM32CubeMX home page, 
+figures 39 to 42, Figure 45: Cross selector - Data refresh prerequisite, 
+Figure 115: Lock and privilege in RISUP table, Figure 231: Boot paths 
+for STM32H57x devices, Figure 234: Application boot path (OEM-
+iRoT), Figure 246: Configuring the project, Figure 247: Saving the 
+project, Figure 255: Boot path and debug authentication panel, 
+Figure 259: Generate the code, Figure 270: Select the project 
+structure, figures 283 to 285, Figure 288: Boot path and debug 
+authentication tab, Figure 302: Home page without the login form, 
+Figure 303: Install or remove a software package, Figure 305: 
+Authentication from myST tab, figures 307 to 309, Figure 313: About 
+window, figures 316 to 317, 319 to 325, 400 to 401, 408 to 412, 417 to 
+419, 421 to 422, Figure 447: ETH configuration for STM32H7R3A8Ix, 
+and Figure 530: MCU selection.
+Added Figure 109: RIF configuration extension in IPs panel for the 
+STM32MP2 series, Figure 110: RIF configuration extension in IPs 
+panel for the STM32N6 series, Figure 231: Boot paths for 
+STM32H57x devices, Figure 234: Application boot path (OEM-iRoT), 
+Figure 319: Comparison result in Excel format - Peripherals and 
+middleware, and Figure 320: Comparison result in Excel format - 
+Project settings.
+Updated Table 3: Window menu and Table 22: Boot paths with 
+TrustZone (TZEN = 1).
+Removed former Figure 31: Library deletion progress window and 
+Figure 275: Boot path project.
+Removed former Section 4.18.5: How to configure an ST-iRoT with a 
+secure manager NS application boot path.
+Added ETH impact on MMT for STM32H7 single core and ETH 
+impact on MMT when using H7RS/H7SX.
+Minor text edits across the whole document.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
+===== PAGE 581 =====
+UM1718 Rev 49 581/582
+UM1718 Revision history
+581
+20-Jun-2025 48 6.15.0
+Updated Section 3.3.2: Running STM32CubeMX in command-line 
+mode, RISAF 5: PCIE memory configuration, Section 4.11: Project 
+Manager view, Section 5.5.1: STM32H5, STM32U3, STM32U5, 
+STM32WBA5, STM32WBA5M, and STM32WBA6 with TrustZone 
+activated, and Section 11.7.2: Downloading firmware package and 
+generating the C code.
+Added Section 4.12.1: Import Project feature for STM32MCU projects 
+and Section 4.12.2: Import Project feature for STM32MPU projects.
+Updated Table 1: Command line summary and Table 4: Help menu 
+shortcuts.
+Added note to HSEM.
+Added figures 163 to 165, Figure 188: Compiler option for CMake 
+toolchain, and 566 to 571.
+Updated Figure 187: Project Settings window, figures 224 to 227, 
+Figure 361: Regions settings to linker files ON, figures 530 to 532, 
+figures 534 to 536, Figure 559: Warning message for missing 
+firmware package, and figures 561 to 565.
+Minor text edits across the whole document.
+07-Nov-2025 49 6.16.0
+Updated Video tutorials, Section 3.1.1: Supported operating systems 
+and architectures, Section 3.2.1: Installing STM32CubeMX 
+standalone version, and Section 6.2: STM32Cube code generation 
+using Low Layer drivers.
+Added Section 5.5.8: MMT for STM32N6 products.
+Added note to Section 15: Tutorial 5: Exporting current project 
+configuration to a compatible MCU.
+Updated Figure 196: Project Settings code generator, Figure 198: 
+Generated project template, Figure 225: CAD Resources view, 
+figures 227 to 229, and 610 to 611.
+Removed former Section 4.19: User authentication and Appendix C: 
+STM32 microcontrollers naming conventions.
+Minor text edits across the whole document.
+Table 30. Document revision history (continued)
+Date Revision STM32CubeMX release number Changes
