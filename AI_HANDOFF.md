@@ -28,7 +28,9 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 - **SWD 断点验证通过**（pyocd，ADR-0006）：PC 停在 `main` 0x080033e8；PB0 寄存器采样出现 0/1 翻转。
 - **10 分钟连续运行**：见 `records/measurements/2026-11-24_M0_serial/`（证据文件 + README）。
 - **物理 RESET 键 ×3 已通过**：`physical_reset_raw.txt`，BOOT 恰好 3 次、每次 tick 归 1。
-- 仍待用户：**肉眼确认 LED**、**Keil GUI 断点**、**板卡照片/PCB 修订**。
+- **LED 目视确认**：用户确认 LD1 绿色约 1 秒亮灭一次（`led_visual_user_confirm.txt`）。
+- **MCU 身份（SWD 读）**：DEV_ID 0x483、Cortex-M7 r1p2、UID `00130025…`、Flash 1024 KB（`mcu_id.txt`）。
+- 仍待用户：**Keil GUI 断点**、**板卡修订贴纸信息**（UM2407 给出主板 reference `MB1364-H723ZG-E01`）。
 - 项目根已有标准 git 仓库；本机**没有 git 命令行**（用 dulwich 创建/提交，见 ISSUE-0001）。
 
 ## 环境事实（已核验，2026-11-24）

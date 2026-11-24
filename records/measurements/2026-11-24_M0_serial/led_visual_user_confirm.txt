@@ -1,0 +1,10 @@
+# LED 目视确认（用户观察）
+
+- 时间：2026-11-24 15:52（Asia/Shanghai）
+- 对象：NUCLEO-H723ZG，运行固件 `h723_event_recorder`
+  （hex SHA256 `368D438349E9955DCEDF813A901702FB1286F87D6BCBDC79FAE8C4845E1FD811`）
+- 问题：“LD1（绿色）是否约 1 秒亮灭一次？”
+- **用户回答：“是的，1S亮灭一次”**
+- 解释：LD1（绿色，PB0）目视约 1 Hz 闪烁，与固件的 `HAL_GPIO_TogglePin` + `HAL_Delay(500)`
+  一致，也与独立寄存器采样证据（`target_check.txt` 中 GPIOB_ODR 的 PB0 出现 0/1 交替）一致。
+- 限制：这是**人眼观察**，不是仪器测量；精确周期见 60 s 墙钟测量（0.501 s）。

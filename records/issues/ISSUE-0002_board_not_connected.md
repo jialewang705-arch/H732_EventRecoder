@@ -1,6 +1,6 @@
 # ISSUE-0002：没有检测到 ST-LINK，M0 硬件验收（烧录/调试/LED/串口）全部未验证
 
-状态：**已连接，自动验证全部通过；剩 3 项用户侧确认**（LED 目视、Keil GUI 断点、板卡照片/修订）。
+状态：**已连接，除 Keil GUI 断点与板卡修订贴纸外全部验证通过**（LED 目视已由用户确认）。
 
 ## 2026-11-24 更新：板子已连接，用户确认旧固件不需要保留
 
@@ -14,14 +14,15 @@
 | 烧录/校验 | ✅ | `UV4 -f` 日志 `Erase Done. Programming Done. Verify OK.` |
 | 串口日志 | ✅ | `BOOT H723_EventRecorder M0 fw=0.1.0` + 递增 `tick=`（115200 8N1） |
 | 断点停在 main | ✅（pyocd/SWD） | PC=0x080033e8（main），`target_check.txt` |
-| LED 引脚在翻转 | ✅（寄存器采样） | GPIOB_ODR PB0 采样 `[1,1,0,0,1,1]`；**肉眼看灯仍需用户确认** |
+| LED 引脚在翻转 | ✅（寄存器采样） | GPIOB_ODR PB0 采样 `[1,1,0,0,1,1]` |
+| **LED 肉眼可见** | ✅（用户确认“是的，1S亮灭一次”） | `led_visual_user_confirm.txt` |
+| MCU 身份 | ✅ DEV_ID 0x483、Cortex-M7 r1p2、Flash 1024 KB | `mcu_id.txt` |
 | 复位可重复启动 | ✅（pyocd 复位 ×3） | `reset_repeatability_raw.txt`：每次复位重新打印 BOOT、tick 归 1 |
 | **物理 RESET 键 ×3** | ✅（用户按键 + 串口采集） | `physical_reset_raw.txt`：BOOT 恰好 3 次、每次 tick 从 1 开始，随后连续 399 tick |
 | 心跳周期 | ✅ 60 s 墙钟实测平均 0.501 s（约 2.00 Hz） | 见 session 记录 §5 |
 | 10 分钟运行 | ✅ 干净采集 600 s：0 BOOT、1239 连续 tick、无跳号 | `soak_10min_clean_raw.txt` |
 | Keil GUI 断点 | ⬜ 待用户 | 需要用户在 Keil 里 Ctrl+F5 操作（SWD 断点已由 pyocd 验证） |
-| 板卡型号/修订/照片 | ⬜ 待用户 | `hardware/photos/` |
-| LED 肉眼可见 | ⬜ 待用户 | 寄存器采样已证明 PB0 在翻转 |
+| 板卡修订/序列号 | ⬜ 待用户 | UM2407：主板 reference `MB1364-H723ZG-E01`；读板上贴纸或提供照片即可 |
 
 补充发现：Keil 命令行 `-f` 下载后目标**不会自动运行**，需按 RESET（ISSUE-0004）；
 而"打开 COM5 串口不会复位目标"已用实验排除（`port_open_reset_test.txt`）。

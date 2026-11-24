@@ -26,6 +26,8 @@
 | `tick_timing_raw.txt` | 带时间戳的 tick 间隔测量（12 s） | 平均 0.499 s，min 0.488 s，max 0.511 s（24 个间隔） |
 | `port_open_reset_test.txt` | 固件运行中打开 COM5 | 无 `BOOT`，tick 连续 → **打开串口不复位目标** |
 | `physical_reset_raw.txt` | 用户按物理 RESET 键 3 次期间采集（240 s，15:41:42–15:45:42） | **恰好 3 次 BOOT**，每次 tick 从 1 重新计数；第 3 次后连续 399 个 tick 无异常 |
+| `led_visual_user_confirm.txt` | 用户目视 LD1 的确认记录（15:52） | 用户答“是的，1S亮灭一次”，与寄存器/周期证据一致 |
+| `mcu_id.txt` | SWD 读 MCU 身份（IDCODE/CPUID/UID/FlashSize） | DEV_ID 0x483、Cortex-M7 r1p2、UID `001300253333511733333430`、Flash 1024 KB |
 | `soak_10min_clean_raw.txt` | 10 分钟连续串口采集（无其他调试动作，15:25:29–15:35:30） | **0 次 BOOT、1239 条连续 tick（1619→2857）、无跳号** |
 | `soak_10min_raw.txt` | 第一次 10 分钟采集（期间有其他动作） | 开头 ~20 s 内出现 4 次 BOOT，随后连续 tick；见“说明” |
 
@@ -38,11 +40,12 @@
 - 固件确实在驱动 LD1(PB0)：寄存器采样出现高/低电平交替；
 - 干净 10 分钟连续运行：**0 次复位/0 次异常停止，tick 连续无跳号**；
 - **物理 RESET 键 ×3**：每次按下都重新打印 `BOOT`、`tick` 归 1，之后继续正常运行
-  （`physical_reset_raw.txt`，BOOT 数恰好为 3）。
+  （`physical_reset_raw.txt`，BOOT 数恰好为 3）；
+- **LED 目视确认**：用户确认 LD1 绿色约 1 秒亮灭一次（`led_visual_user_confirm.txt`）。
 
 **不能声称/仍待确认**：
-- 尚未由用户肉眼确认 LED 闪烁（寄存器采样已证明 PB0 在翻转）；
 - Keil GUI 内的断点/下载操作未由用户亲手验证（命令行与 pyocd 已验证等价通路）；
+- 板卡修订贴纸/序列号未记录（UM2407 给出主板 reference `MB1364-H723ZG-E01`，待用户核对）；
 - 未测电压、未测时钟频率（只有时序间接证据）；
 - 未做 10 分钟以外的长稳测试。
 

@@ -1,0 +1,7 @@
+DBGMCU_IDCODE (0x5C001000) = 0x10016483
+  DEV_ID = 0x483 (0x483 = STM32H72x/73x family)
+  REV_ID = 0x1001 (silicon revision code; compare with RM/errata ES0491)
+CPUID        (0xE000ED00) = 0x411FC272  part=0xC27 variant=0x1 revision=0x2 (Cortex-M7 r1p2)
+UID (96-bit) = 001300253333511733333430
+FLASH_SIZE register (0x1FF1E880) = 0x00000400 -> 1024 KB
+target running after read: True
