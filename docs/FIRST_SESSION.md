@@ -39,9 +39,9 @@
       **肉眼看灯 + Keil GUI 断点仍待用户确认**）
 - [x] 开启默认VCP对应USART3，核引脚及波特率，输出启动标识、固件版本和递增计数。
       （COM5 捕获 `BOOT H723_EventRecorder M0 fw=0.1.0` + `tick=N`；心跳周期实测 0.499 s）
-- [~] 断开/重接USB或按复位重复验证至少3次；区分调试器接入导致的停机与固件自身死锁。
-      （pyocd 复位 ×3：每次重新 `BOOT`、`tick` 归 1（`reset_repeatability_raw.txt`）；
-      **物理 RESET 键/USB 重插仍待用户操作**）
+- [x] 断开/重接USB或按复位重复验证至少3次；区分调试器接入导致的停机与固件自身死锁。
+      （**物理 RESET 键 ×3**：`physical_reset_raw.txt`，BOOT 恰好 3 次、每次 tick 归 1；
+      pyocd 复位 ×3 亦通过；USB 重插未单独测试）
 - [~] 运行10分钟检查日志和心跳；保存原始串口日志与实物观察记录。
       （`soak_10min_clean_raw.txt` 已采集；原始日志目录
       `records/measurements/2026-11-24_M0_serial/`；实物观察记录待用户补）
@@ -50,7 +50,7 @@
 编译/链接日志可复现；能下载并调试；LED、串口、复位重复性通过；未出现未解释的HardFault。
 只编译成功：状态写“M0软件部分通过、硬件待验证”。
 板未连接：继续A，不将B勾选，不把未识别设备直接诊断为驱动损坏。
-当前：**烧录/串口/断点(SWD)/复位(pyocd) 已通过；LED 目视、物理复位、Keil GUI 断点、板卡照片为 4 项用户侧待办。**
+当前：**烧录/串口/断点(SWD)/复位(物理键+pyocd)/10 分钟长稳 已通过；LED 目视、Keil GUI 断点、板卡照片为 3 项用户侧待办。**
 
 ## 结束时
 新增records/sessions/YYYY-MM-DD_NN.md，更新STATUS；记录新增依赖及版本；重要工具链变更写decisions。

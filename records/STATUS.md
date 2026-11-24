@@ -4,8 +4,9 @@
 
 ## 一句话状态
 NUCLEO-H723ZG 已连接并成功烧录（`Verify OK`）；COM5 能稳定输出 `BOOT … fw=0.1.0` 与递增 `tick=`；
-SWD 断点能停在 `main`，PB0 寄存器采样证明 LED 在翻转，干净 10 分钟无复位/无停止。
-**尚未**由用户肉眼确认 LED、按物理 RESET ×3、在 Keil GUI 里跑一次断点、提供板卡照片——这 4 项完成前 M0 不结束、不打 `m0` tag。
+SWD 断点能停在 `main`，PB0 寄存器采样证明 LED 在翻转，**物理 RESET ×3 也验证通过**，
+干净 10 分钟无复位/无停止。
+**尚未**由用户肉眼确认 LED、在 Keil GUI 里跑一次断点、提供板卡照片——这 3 项完成前 M0 不结束、不打 `m0` tag。
 
 ## 已完成（有证据）
 - 环境复核：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；`RTEPATH=D:\Local\Arm\Packs`；F1 环境未动。
@@ -19,13 +20,14 @@ SWD 断点能停在 `main`，PB0 寄存器采样证明 LED 在翻转，干净 10
 - **串口验证**：`BOOT H723_EventRecorder M0 fw=0.1.0` + `tick=1..`；60 s 墙钟平均周期 0.501 s（≈2.00 Hz）。
 - **断点验证（SWD/pyocd）**：复位后停在 `main` 0x080033e8；PB0 采样 `[1,1,0,0,1,1]`（LED 引脚在翻转）。
 - **复位重复（pyocd ×3）**：每次复位重新 `BOOT`、`tick` 归 1。
+- **物理 RESET 键 ×3**（用户亲手按）：BOOT 恰好 3 次、每次 tick 从 1 开始、之后连续 399 tick 无异常
+  （`physical_reset_raw.txt`）。
 - **10 分钟干净长稳**：600 s，0 次 BOOT、1239 条连续 tick、无跳号。
 - 测量原始数据：`records/measurements/2026-11-24_M0_serial/`（含 README、raw 日志、target_check）。
 - 版本库：项目根标准 git 仓库；本机无 git 命令行（dulwich 提交，ISSUE-0001）。
 
 ## 未完成 / 未验证（不要写成通过）
 - **LED 肉眼可见**：未验证（寄存器证据已有，但没让人眼看灯）。
-- **物理 RESET 键 ×3 / USB 重插**：未验证（pyocd 复位已通过）。
 - **Keil GUI 断点**：未验证（SWD 断点已通过；需用户在 Keil 里 `Ctrl+F5` 停 `main`）。
 - **板卡型号/PCB 修订/正反面照片/跳帽实际状态**：未提供。
 - 第一次 10 分钟采集开头有 4 次未归因 BOOT（干净复测为 0 次）；若用户当时按过复位，需记录确认。
@@ -43,12 +45,11 @@ SWD 断点能停在 `main`，PB0 寄存器采样证明 LED 在翻转，干净 10
 - 固件 hex 与 `records/releases/M0_2026-11-23/M0_Bringup.hex` 哈希相同（改名不改二进制）。
 
 ## 唯一下一步
-用户在板前完成 4 项确认：
-1. 看 **LD1（绿色）是否约 1 Hz 闪烁**（PB0 已证实在翻转）；
-2. **按 RESET 键 3 次**（每次间隔约 2 s；配合串口采集，应每次重新出现 BOOT、tick 归 1）；
-3. 在 Keil 里打开工程 → `Ctrl+F5` 调试 → 在 `main()` 或 `USER CODE BEGIN 2` 设断点 → 确认停放；
-4. 拍板卡正反面照片（含 PCB 修订丝印）并放到 `hardware/photos/`。
-4 项完成后：更新 STATUS → 打 `m0` annotated tag（不移动 `m0-build-only`）→ 关闭 ISSUE-0002 → 进入 M1。
+用户在板前完成 3 项确认：
+1. 看 **LD1（绿色）是否约 1 Hz 闪烁**（PB0 已证实在翻转；物理复位已通过）；
+2. 在 Keil 里打开工程 → `Ctrl+F5` 调试 → 在 `main()` 或 `USER CODE BEGIN 2` 设断点 → 确认停放；
+3. 拍板卡正反面照片（含 PCB 修订丝印）并放到 `hardware/photos/`。
+3 项完成后：更新 STATUS → 打 `m0` annotated tag（不移动 `m0-build-only`）→ 关闭 ISSUE-0002 → 进入 M1。
 
 ## 最近记录
 - [2026-11-24 M0 硬件接入：烧录/串口/断点/长稳](sessions/2026-11-24_01_m0_hardware.md)
