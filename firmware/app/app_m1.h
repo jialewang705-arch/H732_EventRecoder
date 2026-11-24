@@ -16,8 +16,8 @@
 extern "C" {
 #endif
 
-/** M1 应用层版本（0x00010000 = 0.1.0），随里程碑内变更手动递增。 */
-#define APP_M1_VERSION 0x00010000u
+/** M1 应用层版本（0x00010001 = 0.1.1）；随里程碑内变更手动递增。 */
+#define APP_M1_VERSION 0x00010001u
 
 /** 合成数据源标称采样率（Hz）；实际速率需以时间戳统计为准。 */
 #define APP_M1_SYNTH_RATE_HZ 240u
@@ -28,8 +28,25 @@ extern "C" {
 /** 事件窗口：触发后采集时长（ms）。 */
 #define APP_M1_POST_MS 2000u
 
-/** 环形缓存容量（条）；96 KiB / 24 B = 4096。 */
+/** 事件窗口触发前/后的记录数（按标称速率换算）。 */
+#define APP_M1_PRE_SAMPLES ((APP_M1_PRE_MS * APP_M1_SYNTH_RATE_HZ) / 1000u)
+#define APP_M1_POST_SAMPLES ((APP_M1_POST_MS * APP_M1_SYNTH_RATE_HZ) / 1000u)
+
+/** 环形缓存容量（条）；96 KiB / 24 B = 4096。必须是 2 的幂。 */
 #define APP_M1_RING_CAPACITY 4096u
+
+/** 环形缓存自检结果（T2 板上诊断用；失败字段清零/置 ok=0）。 */
+typedef struct
+{
+    uint32_t capacity;
+    uint32_t produced;
+    uint32_t overwritten;
+    uint32_t count;
+    uint32_t max_used;
+    uint32_t oldest_seq;
+    uint32_t newest_seq;
+    uint32_t ok; /**< 1 = 自检全部通过 */
+} app_m1_ring_selftest_t;
 
 /**
  * @brief 初始化 M1 应用层（仅初始化软件状态，不配置 HAL 外设）。
@@ -45,6 +62,14 @@ void app_m1_poll(void);
 
 /** @brief 返回 APP_M1_VERSION，供启动自检与主机测试使用。 */
 uint32_t app_m1_version(void);
+
+/**
+ * @brief 环形缓存自检：灌入 5000 条递增记录，验证覆盖/按序号读取/统计。
+ * @param[out] out 结果（可为 NULL）
+ * @retval 1 全部通过；0 有失败（细节在 out->ok/字段里）
+ * @note  会写入 5000 条记录（含 904 次覆盖），仅用于 T2 板上诊断；T3 起可关闭。
+ */
+uint32_t app_m1_ring_selftest(app_m1_ring_selftest_t *out);
 
 #ifdef __cplusplus
 }

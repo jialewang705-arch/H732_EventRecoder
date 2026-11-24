@@ -639,6 +639,11 @@
               <FileType>1</FileType>
               <FilePath>../../app/app_m1.c</FilePath>
             </File>
+            <File>
+              <FileName>ring_buffer.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../app/ring_buffer.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

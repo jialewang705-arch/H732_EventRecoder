@@ -9,7 +9,8 @@
     {
       "name": "M1/App",
       "files": [
-        "../../app/app_m1.c"
+        "../../app/app_m1.c",
+        "../../app/ring_buffer.c"
       ]
     },
     {

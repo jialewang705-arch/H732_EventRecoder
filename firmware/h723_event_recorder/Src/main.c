@@ -35,7 +35,7 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 /* 应用层版本号：改代码后手动递增，用于串口自报与后续回归对比 */
-#define APP_FW_VERSION      "0.2.0"
+#define APP_FW_VERSION      "0.3.0"
 /* 串口发送超时：故意给小值，VCP 没接/没打开时也不会把 LED 心跳拖得太慢 */
 #define APP_LOG_TIMEOUT_MS  20U
 /* LED 半周期（ms）：500 => 1 Hz 可见心跳 */
@@ -139,6 +139,7 @@ int main(void)
   /* USER CODE BEGIN 1 */
   uint32_t tb_rc;
   uint32_t boot_id_val;
+  app_m1_ring_selftest_t ring_st;
   /* USER CODE END 1 */
 
   /* MPU Configuration--------------------------------------------------------*/
@@ -183,8 +184,31 @@ int main(void)
   app_log_u32(tb_rc);
   app_log_str("\r\n");
 
-  /* M1 应用层初始化（时间基准/环缓存/窗口状态机；当前为 T0 空实现） */
+  /* M1 应用层初始化（环形缓存；窗口状态机在 T4 加入） */
   app_m1_init();
+
+  /*
+   * M1-T2 板上诊断：环形缓存自检（灌 5000 条、验证覆盖/按序号读取/统计）。
+   * 结果直接打到串口，便于不接调试器也能核对；T3 起可关闭。
+   */
+  (void)app_m1_ring_selftest(&ring_st);
+  app_log_str("RINGSELFTEST cap=");
+  app_log_u32(ring_st.capacity);
+  app_log_str(" prod=");
+  app_log_u32(ring_st.produced);
+  app_log_str(" ovw=");
+  app_log_u32(ring_st.overwritten);
+  app_log_str(" cnt=");
+  app_log_u32(ring_st.count);
+  app_log_str(" max=");
+  app_log_u32(ring_st.max_used);
+  app_log_str(" lo=");
+  app_log_u32(ring_st.oldest_seq);
+  app_log_str(" hi=");
+  app_log_u32(ring_st.newest_seq);
+  app_log_str(" ok=");
+  app_log_u32(ring_st.ok);
+  app_log_str("\r\n");
   /* USER CODE END 2 */
 
   /* Infinite loop */

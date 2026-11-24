@@ -19,17 +19,18 @@ if not exist "%OUT%" mkdir "%OUT%"
 set INCLUDES=-I"%ROOT%\firmware\app" -I"%ROOT%\firmware\protocol" -I"%ROOT%\firmware\bsp"
 set CFLAGS=-std=c11 -Wall -Wextra -Werror -O1 -g
 
-echo [1/4] compiling test_smoke ...
+echo [1/6] compiling test_smoke ...
 "%GCC%" %CFLAGS% %INCLUDES% ^
   "%ROOT%\tests\host\test_smoke.c" ^
   "%ROOT%\firmware\app\app_m1.c" ^
+  "%ROOT%\firmware\app\ring_buffer.c" ^
   -o "%OUT%\test_smoke.exe"
 if errorlevel 1 (
   echo [FAIL] compile test_smoke
   exit /b 1
 )
 
-echo [2/4] compiling test_timebase ...
+echo [2/6] compiling test_timebase ...
 "%GCC%" %CFLAGS% %INCLUDES% ^
   "%ROOT%\tests\host\test_timebase.c" ^
   "%ROOT%\firmware\bsp\timebase_math.c" ^
@@ -39,17 +40,34 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo [3/4] running test_smoke ...
+echo [3/6] compiling test_ring ...
+"%GCC%" %CFLAGS% %INCLUDES% ^
+  "%ROOT%\tests\host\test_ring.c" ^
+  "%ROOT%\firmware\app\ring_buffer.c" ^
+  -o "%OUT%\test_ring.exe"
+if errorlevel 1 (
+  echo [FAIL] compile test_ring
+  exit /b 1
+)
+
+echo [4/6] running test_smoke ...
 "%OUT%\test_smoke.exe"
 if errorlevel 1 (
   echo [FAIL] test_smoke
   exit /b 1
 )
 
-echo [4/4] running test_timebase ...
+echo [5/6] running test_timebase ...
 "%OUT%\test_timebase.exe"
 if errorlevel 1 (
   echo [FAIL] test_timebase
+  exit /b 1
+)
+
+echo [6/6] running test_ring ...
+"%OUT%\test_ring.exe"
+if errorlevel 1 (
+  echo [FAIL] test_ring
   exit /b 1
 )
 
