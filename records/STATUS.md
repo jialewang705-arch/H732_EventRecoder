@@ -33,8 +33,9 @@
 - 本机缺 git 命令行（ISSUE-0001）。
 
 ## 当前事实（新窗口不要按旧状态猜）
-- ST-LINK：`VID_0483` 设备为空，仍**未连接**；串口只有蓝牙 COM3/COM4。
-  快照 `records/environment/2026-11-23_02_stlink_recheck.txt`。
+- ST-LINK：**2026-11-24 14:52 复查仍未连接**：`VID_0483` 设备为空，PnP 无 STM/ST-LINK，
+  串口只有蓝牙 COM3/COM4。快照 `records/environment/2026-11-24_01_stlink_recheck.txt`。
+  首次上电（不烧录）的检查表见 `hardware/BOARD_CHECKLIST.md`。
 - 工程必须用 AC6：CubeMX 生成的是 AC5 配置且本机无 AC5 许可；`tools\build_firmware.cmd` 会自动补
   `uAC6=1`。**CubeMX 每次重新生成后都要重新补**（ADR-0002）。
 - CubeMX 命令行不能用 `loadboard`（会弹 GUI 对话框挂起）；用 `config load <ioc>`。

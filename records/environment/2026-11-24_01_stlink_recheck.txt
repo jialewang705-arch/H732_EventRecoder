@@ -1,0 +1,18 @@
+﻿timestamp: 2026-11-24 14:53:22 (Asia/Shanghai)
+purpose: re-check whether the NUCLEO-H723ZG / ST-LINK is connected before power-on test
+
+VID_0483 (STMicroelectronics) devices:
+  <none>
+
+Serial ports:
+  COM3 | 蓝牙链接上的标准串行 (COM3) | BTHENUM\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG&0000\7&158FFF08&0&000000000000_00000000
+  COM4 | 蓝牙链接上的标准串行 (COM4) | BTHENUM\{00001101-0000-1000-8000-00805F9B34FB}_VID&000105D6_PID&000A\7&158FFF08&0&F5C017273EB8_C00000000
+
+Present PnP devices matching STM/ST-LINK/Virtual COM:
+  <none>
+
+firmware artifact ready:
+  hex: D:\Embedded\Projects\H723_EventRecorder\firmware\h723_event_recorder\MDK-ARM\h723_event_recorder\h723_event_recorder.hex
+  sha256: 368D438349E9955DCEDF813A901702FB1286F87D6BCBDC79FAE8C4845E1FD811
+
+conclusion: board not connected to this PC at check time; power-on test cannot be observed yet.
