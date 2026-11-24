@@ -29,6 +29,11 @@
 | `led_visual_user_confirm.txt` | 用户目视 LD1 的确认记录（15:52） | 用户答“是的，1S亮灭一次”，与寄存器/周期证据一致 |
 | `mcu_id.txt` | SWD 读 MCU 身份（IDCODE/CPUID/UID/FlashSize） | DEV_ID 0x483、Cortex-M7 r1p2、UID `001300253333511733333430`、Flash 1024 KB |
 | `keil_gui_debug_halted_2026-11-24.png` | 用户在 Keil GUI 调试会话中手动 halt 的截图（16:40） | 调试器已连上（工具有调试按钮、Command 显示 Load axf、Registers/Call Stack 可用）；PC=0x08000818，位于 `HAL_GetTick ← HAL_Delay ← main`，**属于手动停止，不是断点命中** |
+| `keil_gui_debug_attempt2_2026-11-24.png` | 第二次尝试（16:48）：断点已设在 main.c:147，但截图时 CPU 处于复位后启动阶段 | R15=0x08000398、SP=0x24000710、LR=0xFFFFFFFF、Call Stack 空 → 还没跑到断点 |
+| `keil_gui_breakpoint_hit_2026-11-24.png` | **第三次：Keil GUI 断点命中（16:54）** | R15(PC)=**0x080035B0**（=main.c:147 断点地址）、Call Stack 顶部 **`main`**、黄色执行条 + 红色断点、R0/R5=0x58020400（GPIOB 基址） |
+
+> Keil GUI 调试的完整实证链：第一次截图（手动 halt，调试器可用）→ 第二次（断点已设、但停在启动阶段）→
+> 第三次（断点命中，PC/调用栈/源码箭头三者一致）。
 | `soak_10min_clean_raw.txt` | 10 分钟连续串口采集（无其他调试动作，15:25:29–15:35:30） | **0 次 BOOT、1239 条连续 tick（1619→2857）、无跳号** |
 | `soak_10min_raw.txt` | 第一次 10 分钟采集（期间有其他动作） | 开头 ~20 s 内出现 4 次 BOOT，随后连续 tick；见“说明” |
 
@@ -42,12 +47,12 @@
 - 干净 10 分钟连续运行：**0 次复位/0 次异常停止，tick 连续无跳号**；
 - **物理 RESET 键 ×3**：每次按下都重新打印 `BOOT`、`tick` 归 1，之后继续正常运行
   （`physical_reset_raw.txt`，BOOT 数恰好为 3）；
-- **LED 目视确认**：用户确认 LD1 绿色约 1 秒亮灭一次（`led_visual_user_confirm.txt`）。
+- **LED 目视确认**：用户确认 LD1 绿色约 1 秒亮灭一次（`led_visual_user_confirm.txt`）；
+- **Keil GUI 断点命中**：在 main.c:147 设断点后命中，PC=0x080035B0、Call Stack 顶部为 `main`
+  （`keil_gui_breakpoint_hit_2026-11-24.png`）。
 
 **不能声称/仍待确认**：
-- Keil GUI 的**断点命中**尚未演示：截图中调试器已连接且 CPU 被手动 halt 在
-  `HAL_GetTick ← HAL_Delay ← main`（PC=0x08000818），但没有“断点命中 main/指定行”的画面；
-- 板卡修订贴纸/序列号未记录（UM2407 给出主板 reference `MB1364-H723ZG-E01`，待用户核对）；
+- 板卡修订贴纸/序列号未记录（UM2407 给出主板 reference `MB1364-H723ZG-E01`，已由照片丝印 `MB1364E` 核对）；
 - 未测电压、未测时钟频率（只有时序间接证据）；
 - 未做 10 分钟以外的长稳测试。
 

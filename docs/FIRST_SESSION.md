@@ -34,9 +34,9 @@
       （`USB\VID_0483&PID_374F`；VCP=**COM5**，115200 8N1 已验证；COM3/COM4 是蓝牙）
 - [x] 确认板上现有程序是否需保留，再执行必要的下载；本任务不需要改Option Bytes、整片擦除或升级ST-LINK固件。
       （用户确认旧固件不需要保留；`UV4 -f` 烧录，日志 `Programming Done / Verify OK`；未改 Option Bytes/未升级 ST-LINK）
-- [~] 最小LED心跳可见；调试器断点能停在main，复位后能继续运行。
-      （LED 目视已确认“1S亮灭一次”；SWD 断点停在 `main` 0x080033e8 已由 pyocd 验证；
-      **Keil GUI 里的断点仍待用户确认**）
+- [x] 最小LED心跳可见；调试器断点能停在main，复位后能继续运行。
+      （LED 目视确认“1S亮灭一次”；pyocd 在 main 0x080033E8 断点停住；
+      **Keil GUI 在 main.c:147 断点命中**，PC=0x080035B0、Call Stack 顶=main；物理复位 ×3 通过）
 - [x] 开启默认VCP对应USART3，核引脚及波特率，输出启动标识、固件版本和递增计数。
       （COM5 捕获 `BOOT H723_EventRecorder M0 fw=0.1.0` + `tick=N`；心跳周期实测 0.499 s）
 - [x] 断开/重接USB或按复位重复验证至少3次；区分调试器接入导致的停机与固件自身死锁。
@@ -50,8 +50,8 @@
 编译/链接日志可复现；能下载并调试；LED、串口、复位重复性通过；未出现未解释的HardFault。
 只编译成功：状态写“M0软件部分通过、硬件待验证”。
 板未连接：继续A，不将B勾选，不把未识别设备直接诊断为驱动损坏。
-当前：**烧录/串口/断点(SWD)/复位(物理键+pyocd)/10 分钟长稳/LED 目视/板卡照片核对 已通过；
-唯一剩余：用户在 Keil GUI 里跑一次断点。**
+当前：**M0 全部通过（2026-11-24）**：烧录、串口、LED 目视、SWD/Keil GUI 断点、物理复位、
+10 分钟长稳、板卡照片核对均有证据；里程碑 tag `m0` 已打。
 
 ## 结束时
 新增records/sessions/YYYY-MM-DD_NN.md，更新STATUS；记录新增依赖及版本；重要工具链变更写decisions。

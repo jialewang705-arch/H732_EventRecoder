@@ -13,27 +13,23 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-24 更新：板子已连接并烧录）
-**M0 硬件验收大部分完成，剩余 4 项用户侧确认。**
-- H7 固件包与 Keil H7 DFP 已补齐（见下“环境事实”）。
-- 最小工程 `firmware/h723_event_recorder`：CubeMX 6.16.1 从 NUCLEO-H723ZG 板配置生成，
-  手改 `.ioc` 加 USART3（PD8/PD9，115200）与 LD1（PB0）GPIO 输出。
+## 当前状态（2026-11-24 更新：M0 完成）
+**M0 全部通过（构建 + 硬件验收）**；下一阶段 M1 软件数据源 + 有限事件窗口。
+- H7 固件包 V1.12.1、Keil H7 DFP 4.1.3 已补齐（ADR-0001）。
+- 最小工程 `firmware/h723_event_recorder`：USART3（PD8/PD9，115200）、LD1（PB0）、HSI PLL 192 MHz、LDO/VOS2。
   （2026-11-23 由 `firmware/M0_Bringup` 改名而来，改名前后 hex 哈希一致，见 ADR-0005）
-- **AC6.23 编译链接通过**：0 error 0 warning；Code 13,298 B / RO 822 B / RW 16 B / ZI 1,792 B；
-  hex SHA256 `368D438349E9955DCEDF813A901702FB1286F87D6BCBDC79FAE8C4845E1FD811`。
-- **可重复构建**：`tools\build_firmware.cmd` 连续两次 clean rebuild，hex 哈希一致。
+- **AC6.23 构建 0 error 0 warning**；hex SHA256 `368D4383…F811`；两次 clean rebuild 一致（可重复构建）。
 - **烧录/校验通过**（2026-11-24，用户确认旧固件不需要保留）：`UV4 -f` 日志 `Verify OK`。
-- **串口验证通过**：COM5 115200 8N1，`BOOT H723_EventRecorder M0 fw=0.1.0` + 递增 `tick=`；
-  60 s 墙钟实测平均周期 0.501 s（约 2.00 Hz）。
-- **SWD 断点验证通过**（pyocd，ADR-0006）：PC 停在 `main` 0x080033e8；PB0 寄存器采样出现 0/1 翻转。
-- **10 分钟连续运行**：见 `records/measurements/2026-11-24_M0_serial/`（证据文件 + README）。
-- **物理 RESET 键 ×3 已通过**：`physical_reset_raw.txt`，BOOT 恰好 3 次、每次 tick 归 1。
-- **LED 目视确认**：用户确认 LD1 绿色约 1 秒亮灭一次（`led_visual_user_confirm.txt`）。
-- **MCU 身份（SWD 读）**：DEV_ID 0x483、Cortex-M7 r1p2、UID `00130025…`、Flash 1024 KB（`mcu_id.txt`）。
-- **板卡已拍照核对**：贴纸 `NUCLEO-H723ZG`/`NUH723ZG$AT2`；PCB 丝印 `MB1364E`
-  （= UM2407 的 `MB1364-H723ZG-E01`）；记录 `hardware/photos/2026-11-24_photo_verification.md`。
-- 仍待用户：**Keil GUI 断点**（M0 唯一剩余项）。
-- 项目根已有标准 git 仓库；本机**没有 git 命令行**（用 dulwich 创建/提交，见 ISSUE-0001）。
+- **串口**：COM5 115200 8N1，`BOOT … fw=0.1.0` + 递增 `tick=`；60 s 墙钟平均周期 0.501 s。
+- **断点**：pyocd/SWD 停在 `main` 0x080033E8；**Keil GUI 在 main.c:147 命中**（PC=0x080035B0，Call Stack 顶=main）。
+- **LED**：用户目视确认“1S 亮灭一次” + PB0 寄存器采样 0/1 交替。
+- **复位**：物理 RESET 键 ×3 与 pyocd ×3 均通过（每次重新 BOOT、tick 归 1）。
+- **10 分钟长稳**：干净采集 600 s，0 次 BOOT、1239 条连续 tick、无跳号。
+- **板卡**：贴纸 `NUCLEO-H723ZG`/`NUH723ZG$AT2`，丝印 `MB1364E`（=`MB1364-H723ZG-E01`）；
+  MCU DEV_ID 0x483、Cortex-M7 r1p2、Flash 1024 KB。
+- 里程碑 tag：`m0-build-only`（仅构建）→ **`m0`（硬件验收通过）**。
+- 证据：`records/measurements/2026-11-24_M0_serial/`（README + 原始日志 + 3 张 Keil 截图）。
+- 项目根已有标准 git 仓库；本机**没有 git 命令行**（用 dulwich 提交/tag，见 ISSUE-0001）。
 
 ## 环境事实（已核验，2026-11-24）
 - CubeMX 6.16.1-RC2：`D:\STM32CubeMX\STM32CubeMX.exe`。无界面：`jre\bin\java.exe -jar STM32CubeMX.exe -q <脚本>`。

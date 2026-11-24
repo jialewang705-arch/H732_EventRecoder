@@ -1,16 +1,18 @@
 # H723 Event Recorder
 STM32H723 多传感器事件记录与故障诊断终端。
 项目根目录：D:\Embedded\Projects\H723_EventRecorder
-建立日期：2026-11-23。当前状态：**M0 软件部分通过（可构建+可链接），硬件待验证（未连接 ST-LINK）**。
+建立日期：2026-11-23。当前状态：**M0 完成**（可重复构建、可烧录调试、能观察运行结果：LED 1 Hz + USART3 日志），
+下一步 M1（软件数据源 + 有限事件窗口）。
 
 **从这里开始：[START_HERE.md](START_HERE.md)。新AI窗口先读 [AI_HANDOFF.md](AI_HANDOFF.md) 和 [AGENTS.md](AGENTS.md)。**
 
 ## 当前能做什么
-最小固件 `firmware/h723_event_recorder`（NUCLEO-H723ZG）已用 CubeMX 生成、Arm Compiler 6 编译链接通过：
-LD1(PB0) 1 Hz 心跳 + USART3 115200 日志（复位打印启动横幅、之后递增计数）。
-两次 clean rebuild 的 hex 哈希一致，说明主机侧构建可重复。
-（工程原名 `M0_Bringup`，2026-11-23 改名为 `h723_event_recorder`；改名前后 hex 哈希一致，见 ADR-0005。）
-**尚未烧录、未调试、未做 LED/串口实物观测**（本机未检测到 ST-LINK）。
+`firmware/h723_event_recorder` 是 NUCLEO-H723ZG 上的最小固件（LD1 1 Hz 心跳 + USART3 115200 日志）。
+已实机验证：AC6.23 构建（0 error 0 warning）、烧录校验（`Programming Done / Verify OK`）、
+串口启动横幅与递增计数、SWD 与 Keil GUI 断点命中、物理 RESET ×3、10 分钟连续运行无复位。
+构建可重复（hex SHA256 `368D4383…F811`，两次 clean rebuild 一致）。
+硬件：`NUCLEO-H723ZG`（贴纸 `NUH723ZG$AT2`，丝印 `MB1364E` = `MB1364-H723ZG-E01`），
+板载 STLINK-V3（固件 `V3J17M10B6S1`，未升级），VCP = COM5。
 H7 固件包（V1.12.1）与 Keil H7 DFP（4.1.3）已补齐；AC5 无许可，工程固定用 AC6（脚本自动切换）。
 
 下一步：接板后按 [M0 硬件验收清单](records/issues/ISSUE-0002_board_not_connected.md) 完成下载/断点/LED/串口/复位重复性，
