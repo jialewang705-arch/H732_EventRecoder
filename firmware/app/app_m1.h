@@ -16,8 +16,8 @@
 extern "C" {
 #endif
 
-/** M1 应用层版本（0x00010001 = 0.1.1）；随里程碑内变更手动递增。 */
-#define APP_M1_VERSION 0x00010001u
+/** M1 应用层版本（0x00010002 = 0.1.2）；随里程碑内变更手动递增。 */
+#define APP_M1_VERSION 0x00010002u
 
 /** 合成数据源标称采样率（Hz）；实际速率需以时间戳统计为准。 */
 #define APP_M1_SYNTH_RATE_HZ 240u
@@ -49,6 +49,51 @@ typedef struct
     uint32_t source_rc;   /**< 采样源启动返回码（0=成功） */
 } app_m1_src_stats_t;
 
+/** 触发来源（用于日志/协议 flags）。 */
+#define APP_M1_TRIG_NONE 0u
+#define APP_M1_TRIG_BUTTON 1u
+#define APP_M1_TRIG_UART 2u
+
+/** app_m1_poll() 返回的事件标志。 */
+#define APP_M1_EVT_WINDOW_READY 0x00000001u
+
+/** 事件窗口摘要（T4 串口打印；T5 改为二进制帧）。 */
+typedef struct
+{
+    uint32_t state;          /**< event_window_state_t */
+    uint32_t pre_count;
+    uint32_t post_count;
+    uint32_t total_count;
+    uint32_t seq_first;
+    uint32_t seq_last;
+    uint64_t trigger_ts_us;
+    uint64_t ready_ts_us;
+    uint32_t pre_truncated;
+    uint32_t post_lost;
+    uint32_t trigger_count;
+    uint32_t ignored_count;
+    uint32_t last_trigger_reason; /**< APP_M1_TRIG_* */
+} app_m1_window_info_t;
+
+/**
+ * @brief 请求一次窗口触发（按键/UART 等来源；主循环下一次 poll 生效）。
+ * @param reason APP_M1_TRIG_*（仅用于记录）
+ */
+void app_m1_request_trigger(uint32_t reason);
+
+/**
+ * @brief 主循环轮询：处理待触发请求并推进窗口状态机。
+ * @param now_us 当前时间戳（微秒，主循环传入）
+ * @retval 事件标志位（APP_M1_EVT_*）
+ */
+uint32_t app_m1_poll(uint64_t now_us);
+
+/** @brief 取窗口摘要（READY 时使用）。 */
+void app_m1_get_window(app_m1_window_info_t *out);
+
+/** @brief 确认窗口已处理完毕：READY → ARMED，允许下一次触发。 */
+void app_m1_ack_window(void);
+
 /**
  * @brief 启动合成采样源（TIM6 240 Hz → 环缓存）。
  * @retval 0 成功；非 0 失败（与 tim6_sample_start 返回码一致，另含环未初始化=3）
@@ -77,12 +122,6 @@ typedef struct
  * @note  在 main() 的外设初始化完成之后调用。
  */
 void app_m1_init(void);
-
-/**
- * @brief M1 应用层周期轮询（主循环每次调用）。
- * @note  M1 阶段为单线程：这里处理触发判定/窗口状态机/导出等，必须保持非阻塞。
- */
-void app_m1_poll(void);
 
 /** @brief 返回 APP_M1_VERSION，供启动自检与主机测试使用。 */
 uint32_t app_m1_version(void);

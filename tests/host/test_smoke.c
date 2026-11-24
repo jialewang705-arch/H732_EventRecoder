@@ -14,7 +14,7 @@ int main(void)
         return 1;
     }
     app_m1_init();
-    app_m1_poll();
+    (void)app_m1_poll(0ULL);
 
     printf("OK smoke: app_m1 version=0x%08lX rate=%uHz pre=%ums post=%ums ring=%u\n",
            (unsigned long)app_m1_version(),

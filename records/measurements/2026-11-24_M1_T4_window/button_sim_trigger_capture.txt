@@ -1,0 +1,29 @@
+# button-simulation capture (EXTI SWIER1 line13): COM5 115200
+# start 20:44:44
+SRC seq=8466 ovw=4370 cnt=4096 isr=8466 rate=239Hz t=35285974us
+SRC seq=8995 ovw=4899 cnt=4096 isr=8995 rate=239Hz t=37490974us
+SRC seq=9524 ovw=5428 cnt=4096 isr=9524 rate=239Hz t=39695974us
+SRC seq=10053 ovw=5957 cnt=4096 isr=10053 rate=239Hz t=41900974us
+SRC seq=10582 ovw=6486 cnt=4096 isr=10582 rate=239Hz t=44105974us
+SRC seq=11111 ovw=7015 cnt=4096 isr=11111 rate=239Hz t=46310974us
+SRC seq=11641 ovw=7545 cnt=4096 isr=11641 rate=240Hz t=48515979us
+EVT trig=1 pre=480 post=480 total=960 first=11064 last=12023 t0=48108970 t1=50115970 lat=2007000us trunc=0 lost=0 ign=0 n=2
+SRC seq=12172 ovw=8076 cnt=4096 isr=12172 rate=239Hz t=50730974us
+SRC seq=12701 ovw=8605 cnt=4096 isr=12701 rate=239Hz t=52935974us
+SRC seq=13231 ovw=9135 cnt=4096 isr=13231 rate=240Hz t=55140974us
+SRC seq=13760 ovw=9664 cnt=4096 isr=13760 rate=239Hz t=57345974us
+SRC seq=14289 ovw=10193 cnt=4096 isr=14289 rate=239Hz t=59550974us
+SRC seq=14818 ovw=10722 cnt=4096 isr=14818 rate=239Hz t=61755974us
+
+BOOT H723_EventRecorder M1 fw=0.5.0 boot=0x6502000D bk=1 tbclk=96000000 tb_rc=0
+SRCSTART rc=0
+EVTREADY trigger: button B1 or UART 'T'
+
+BOOT H723_EventRecorder M1 fw=0.5.0 boot=0x6502000E bk=1 tbclk=96000000 tb_rc=0
+SRCSTART rc=0
+EVTREADY trigger: button B1 or UART 'T'
+SRC seq=526 ovw=0 cnt=526 isr=526 rate=240Hz t=2200974us
+SRC seq=1055 ovw=0 cnt=1055 isr=1055 rate=239Hz t=4405974us
+SRC seq=1584 ovw=0 cnt=1584 isr=1584 rate=239Hz t=6610977us
+EVT trig=1 pre=480 post=480 total=960 first=936 last=1895 t0=5906970 t1=7913970 lat=2007000us trunc=0 lost=0 ign=0 n=1
+SRC seq=2116 ovw=0 cnt=2116 isr=2116 rate=240Hz t=8825974us

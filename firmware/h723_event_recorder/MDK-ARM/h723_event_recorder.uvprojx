@@ -649,6 +649,11 @@
               <FileType>1</FileType>
               <FilePath>../../app/synth_source.c</FilePath>
             </File>
+            <File>
+              <FileName>event_window.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../app/event_window.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -673,6 +678,11 @@
               <FileName>tim6_sample.c</FileName>
               <FileType>1</FileType>
               <FilePath>../../bsp/tim6_sample.c</FilePath>
+            </File>
+            <File>
+              <FileName>button.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../bsp/button.c</FilePath>
             </File>
           </Files>
         </Group>

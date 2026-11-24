@@ -1,0 +1,23 @@
+# sampling GPIOC_IDR(PC13) and GPIOA_IDR(PA0); heartbeat every 2 s
+  0.001s  PC13=1  PA0=0
+  0.001s  heartbeat PC13=1 PA0=0
+  2.001s  heartbeat PC13=1 PA0=0
+  4.012s  heartbeat PC13=1 PA0=0
+  6.005s  heartbeat PC13=1 PA0=0
+  8.011s  heartbeat PC13=1 PA0=0
+ 10.005s  heartbeat PC13=1 PA0=0
+ 12.003s  heartbeat PC13=1 PA0=0
+ 14.993s  heartbeat PC13=1 PA0=0
+ 16.017s  heartbeat PC13=1 PA0=0
+ 18.009s  heartbeat PC13=1 PA0=0
+ 20.010s  heartbeat PC13=1 PA0=0
+ 22.989s  heartbeat PC13=1 PA0=0
+ 24.010s  heartbeat PC13=1 PA0=0
+ 26.003s  heartbeat PC13=1 PA0=0
+ 28.015s  heartbeat PC13=1 PA0=0
+ 30.004s  heartbeat PC13=1 PA0=0
+ 32.013s  heartbeat PC13=1 PA0=0
+ 34.984s  heartbeat PC13=1 PA0=0
+ 36.011s  heartbeat PC13=1 PA0=0
+ 38.991s  heartbeat PC13=1 PA0=0
+# done

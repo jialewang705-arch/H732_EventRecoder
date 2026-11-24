@@ -1,0 +1,6 @@
+# UART 'T' trigger capture: COM5 115200 8N1
+# start 20:43:38
+SRC seq=526 ovw=0 cnt=526 isr=526 rate=240Hz t=2200974us
+SRC seq=1055 ovw=0 cnt=1055 isr=1055 rate=239Hz t=4405979us
+EVT trig=2 pre=480 post=480 total=960 first=183 last=1142 t0=2766970 t1=4773970 lat=2007000us trunc=0 lost=0 ign=0 n=1
+SRC seq=1587 ovw=0 cnt=1587 isr=1587 rate=240Hz t=6620974us

@@ -1,0 +1,3 @@
+SRC seq=526 ovw=0 cnt=526 isr=526 rate=240Hz t=2200974us btn=0 pc13=1 pa0=1
+SRC seq=1055 ovw=0 cnt=1055 isr=1055 rate=239Hz t=4406974us btn=0 pc13=1 pa0=1
+SRC seq=1585 ovw=0 cnt=1585 isr=1585 rate=240Hz t=6613974us btn=0 pc13=1 pa0=1

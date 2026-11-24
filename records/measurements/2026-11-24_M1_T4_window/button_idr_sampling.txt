@@ -1,0 +1,3 @@
+# GPIOC_IDR sampling (bit13 = B1/PC13), attach mode
+   0.001s  GPIOC_IDR=0x00002000  PC13=1
+# done

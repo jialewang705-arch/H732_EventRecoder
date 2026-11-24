@@ -19,20 +19,21 @@ if not exist "%OUT%" mkdir "%OUT%"
 set INCLUDES=-I"%ROOT%\firmware\app" -I"%ROOT%\firmware\protocol" -I"%ROOT%\firmware\bsp"
 set CFLAGS=-std=c11 -Wall -Wextra -Werror -O1 -g
 
-echo [1/8] compiling test_smoke ...
+echo [1/10] compiling test_smoke ...
 "%GCC%" %CFLAGS% %INCLUDES% ^
   "%ROOT%\tests\host\test_smoke.c" ^
   "%ROOT%\tests\host\stub_bsp.c" ^
   "%ROOT%\firmware\app\app_m1.c" ^
   "%ROOT%\firmware\app\ring_buffer.c" ^
   "%ROOT%\firmware\app\synth_source.c" ^
+  "%ROOT%\firmware\app\event_window.c" ^
   -o "%OUT%\test_smoke.exe"
 if errorlevel 1 (
   echo [FAIL] compile test_smoke
   exit /b 1
 )
 
-echo [2/8] compiling test_timebase ...
+echo [2/10] compiling test_timebase ...
 "%GCC%" %CFLAGS% %INCLUDES% ^
   "%ROOT%\tests\host\test_timebase.c" ^
   "%ROOT%\firmware\bsp\timebase_math.c" ^
@@ -42,7 +43,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo [3/8] compiling test_ring ...
+echo [3/10] compiling test_ring ...
 "%GCC%" %CFLAGS% %INCLUDES% ^
   "%ROOT%\tests\host\test_ring.c" ^
   "%ROOT%\firmware\app\ring_buffer.c" ^
@@ -52,7 +53,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo [4/8] compiling test_synth ...
+echo [4/10] compiling test_synth ...
 "%GCC%" %CFLAGS% %INCLUDES% ^
   "%ROOT%\tests\host\test_synth.c" ^
   "%ROOT%\firmware\app\synth_source.c" ^
@@ -62,31 +63,49 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo [5/8] running test_smoke ...
+echo [5/10] compiling test_window ...
+"%GCC%" %CFLAGS% %INCLUDES% ^
+  "%ROOT%\tests\host\test_window.c" ^
+  "%ROOT%\firmware\app\ring_buffer.c" ^
+  "%ROOT%\firmware\app\event_window.c" ^
+  -o "%OUT%\test_window.exe"
+if errorlevel 1 (
+  echo [FAIL] compile test_window
+  exit /b 1
+)
+
+echo [6/10] running test_smoke ...
 "%OUT%\test_smoke.exe"
 if errorlevel 1 (
   echo [FAIL] test_smoke
   exit /b 1
 )
 
-echo [6/8] running test_timebase ...
+echo [7/10] running test_timebase ...
 "%OUT%\test_timebase.exe"
 if errorlevel 1 (
   echo [FAIL] test_timebase
   exit /b 1
 )
 
-echo [7/8] running test_ring ...
+echo [8/10] running test_ring ...
 "%OUT%\test_ring.exe"
 if errorlevel 1 (
   echo [FAIL] test_ring
   exit /b 1
 )
 
-echo [8/8] running test_synth ...
+echo [9/10] running test_synth ...
 "%OUT%\test_synth.exe"
 if errorlevel 1 (
   echo [FAIL] test_synth
+  exit /b 1
+)
+
+echo [10/10] running test_window ...
+"%OUT%\test_window.exe"
+if errorlevel 1 (
+  echo [FAIL] test_window
   exit /b 1
 )
 

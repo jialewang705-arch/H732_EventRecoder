@@ -11,7 +11,8 @@
       "files": [
         "../../app/app_m1.c",
         "../../app/ring_buffer.c",
-        "../../app/synth_source.c"
+        "../../app/synth_source.c",
+        "../../app/event_window.c"
       ]
     },
     {
@@ -20,7 +21,8 @@
         "../../bsp/timebase.c",
         "../../bsp/timebase_math.c",
         "../../bsp/boot_id.c",
-        "../../bsp/tim6_sample.c"
+        "../../bsp/tim6_sample.c",
+        "../../bsp/button.c"
       ]
     }
   ]

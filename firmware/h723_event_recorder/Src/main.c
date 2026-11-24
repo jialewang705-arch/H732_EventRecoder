@@ -25,6 +25,7 @@
 #include "app_m1.h"
 #include "timebase.h"
 #include "boot_id.h"
+#include "button.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -35,11 +36,15 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 /* 应用层版本号：改代码后手动递增，用于串口自报与后续回归对比 */
-#define APP_FW_VERSION      "0.4.0"
+#define APP_FW_VERSION      "0.5.1"
 /* 串口发送超时：故意给小值，VCP 没接/没打开时也不会把 LED 心跳拖得太慢 */
 #define APP_LOG_TIMEOUT_MS  20U
-/* LED 半周期（ms）：500 => 1 Hz 可见心跳 */
-#define APP_HEARTBEAT_MS    500U
+/* 主循环周期（ms）：窗口状态机/按键/串口触发的处理粒度 */
+#define APP_LOOP_DELAY_MS   10U
+/* LED 闪烁分频：50 × 10 ms = 500 ms 翻转一次（1 Hz 心跳） */
+#define APP_LED_TOGGLE_LOOPS 50U
+/* 速率统计打印分频：200 × 10 ms = 2 s */
+#define APP_STATS_LOOPS     200U
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -69,6 +74,7 @@ static void app_log_str(const char *text);
 static void app_log_u32(uint32_t value);
 static void app_log_u64(uint64_t value);
 static void app_log_hex32(uint32_t value);
+static uint32_t app_uart_poll_byte(uint8_t *out);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -130,6 +136,25 @@ static void app_log_hex32(uint32_t value)
   buf[8] = '\0';
   app_log_str(buf);
 }
+
+/*
+ * M1-T4：轮询 USART3 接收寄存器，取一个字节（不启用 RX 中断，避免与 CubeMX 生成的中断表纠缠）。
+ * 返回 1 表示读到一个字节；'T' 作为“调试触发窗口”的命令（仅 M1，正式协议在 M2/M3）。
+ */
+static uint32_t app_uart_poll_byte(uint8_t *out)
+{
+  if ((huart3.Instance->ISR & USART_ISR_RXNE_RXFNE) != 0U)
+  {
+    *out = (uint8_t)(huart3.Instance->RDR);
+    return 1U;
+  }
+  if ((huart3.Instance->ISR & USART_ISR_ORE) != 0U)
+  {
+    (void)huart3.Instance->ISR;
+    (void)huart3.Instance->RDR;
+  }
+  return 0U;
+}
 /* USER CODE END 0 */
 
 /**
@@ -144,10 +169,14 @@ int main(void)
   uint32_t boot_id_val;
   uint32_t src_rc;
   app_m1_src_stats_t src_st;
+  app_m1_window_info_t win_info;
   uint64_t src_now;
   uint64_t src_dts;
   uint32_t src_dseq;
   uint32_t src_rate;
+  uint64_t now_us;
+  uint32_t events;
+  uint8_t rx_byte;
   /* USER CODE END 1 */
 
   /* MPU Configuration--------------------------------------------------------*/
@@ -228,6 +257,11 @@ int main(void)
   app_log_str("SRCSTART rc=");
   app_log_u32(src_rc);
   app_log_str("\r\n");
+
+  /* M1-T4：按键 B1（PC13 EXTI）就绪，窗口状态机进入 ARMED */
+  button_init();
+  app_log_str("EVTREADY trigger: button B1 or UART 'T'\r\n");
+
   g_last_stats_ts_us = timebase_now_us();
   g_last_stats_seq = 0U;
   /* USER CODE END 2 */
@@ -239,12 +273,64 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    app_m1_poll();
-
-    HAL_GPIO_TogglePin(LD1_GREEN_GPIO_Port, LD1_GREEN_Pin);
-
     g_boot_tick++;
-    if ((g_boot_tick % 4U) == 0U) /* 每 4 次心跳（约 2 s）打印一次采样统计 */
+    now_us = timebase_now_us();
+
+    /* 触发源 1：UART 单字节 'T'（M1 调试命令；便于主机脚本自动重复触发） */
+    if ((app_uart_poll_byte(&rx_byte) != 0U) && (rx_byte == (uint8_t)'T'))
+    {
+      app_m1_request_trigger(APP_M1_TRIG_UART);
+    }
+
+    /* 触发源 2：板载 B1（PC13 EXTI，主循环去抖） */
+    if (button_take_press(now_us) != 0U)
+    {
+      app_m1_request_trigger(APP_M1_TRIG_BUTTON);
+    }
+
+    /* 推进窗口状态机；READY 时打印摘要并确认（T5 改为二进制帧导出） */
+    events = app_m1_poll(now_us);
+    if ((events & APP_M1_EVT_WINDOW_READY) != 0U)
+    {
+      app_m1_get_window(&win_info);
+      app_log_str("EVT trig=");
+      app_log_u32(win_info.last_trigger_reason);
+      app_log_str(" pre=");
+      app_log_u32(win_info.pre_count);
+      app_log_str(" post=");
+      app_log_u32(win_info.post_count);
+      app_log_str(" total=");
+      app_log_u32(win_info.total_count);
+      app_log_str(" first=");
+      app_log_u32(win_info.seq_first);
+      app_log_str(" last=");
+      app_log_u32(win_info.seq_last);
+      app_log_str(" t0=");
+      app_log_u64(win_info.trigger_ts_us);
+      app_log_str(" t1=");
+      app_log_u64(win_info.ready_ts_us);
+      app_log_str(" lat=");
+      app_log_u64(win_info.ready_ts_us - win_info.trigger_ts_us);
+      app_log_str("us trunc=");
+      app_log_u32(win_info.pre_truncated);
+      app_log_str(" lost=");
+      app_log_u32(win_info.post_lost);
+      app_log_str(" ign=");
+      app_log_u32(win_info.ignored_count);
+      app_log_str(" n=");
+      app_log_u32(win_info.trigger_count);
+      app_log_str("\r\n");
+      app_m1_ack_window();
+    }
+
+    /* LED：每 APP_LED_TOGGLE_LOOPS 次循环（500 ms）翻转一次 => 1 Hz 心跳 */
+    if ((g_boot_tick % APP_LED_TOGGLE_LOOPS) == 0U)
+    {
+      HAL_GPIO_TogglePin(LD1_GREEN_GPIO_Port, LD1_GREEN_Pin);
+    }
+
+    /* 采样统计：每 APP_STATS_LOOPS 次循环（2 s）打印一次 */
+    if ((g_boot_tick % APP_STATS_LOOPS) == 0U)
     {
       app_m1_get_src_stats(&src_st);
       src_now = timebase_now_us();
@@ -265,13 +351,19 @@ int main(void)
         app_log_u32(src_rate);
         app_log_str("Hz t=");
         app_log_u64(src_now);
-        app_log_str("us\r\n");
+        app_log_str("us btn=");
+        app_log_u32(button_press_count());
+        app_log_str(" pc13=");
+        app_log_u32(button_pc13_level());
+        app_log_str(" pa0=");
+        app_log_u32(button_pa0_level());
+        app_log_str("\r\n");
         g_last_stats_ts_us = src_now;
         g_last_stats_seq = src_st.produced;
       }
     }
 
-    HAL_Delay(APP_HEARTBEAT_MS);
+    HAL_Delay(APP_LOOP_DELAY_MS);
   }
   /* USER CODE END 3 */
 }
