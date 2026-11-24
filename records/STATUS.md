@@ -32,7 +32,9 @@ SWD 断点能停在 `main`，**LED 目视约 1 Hz 闪烁**，**物理 RESET ×3 
 - 版本库：项目根标准 git 仓库；本机无 git 命令行（dulwich 提交，ISSUE-0001）。
 
 ## 未完成 / 未验证（不要写成通过）
-- **Keil GUI 断点**：未验证（SWD 断点已通过；需用户在 Keil 里 `Ctrl+F5` 停 `main`）——这是 M0 唯一剩余项。
+- **Keil GUI 断点命中**：未通过。已确认 Keil 调试会话能连上、能 halt（截图显示 PC 在
+  `HAL_GetTick ← HAL_Delay ← main`），但还没有“断点命中 main/指定行”的画面。
+  下一步：在 main.c:147/154 设断点（F9）后 F5，应 0.5 s 内命中并显示黄色箭头。
 - 非阻塞的未核对项：贴纸序列号行、跳帽逐脚位置（照片看不清；板子已在 3V3/USB 下正常工作）、
   上方红/黑线缆是否接外部电源（见 `hardware/photos/2026-11-24_photo_verification.md`）。
 - 第一次 10 分钟采集开头有 4 次未归因 BOOT（干净复测为 0 次）；若用户当时按过复位，需记录确认。

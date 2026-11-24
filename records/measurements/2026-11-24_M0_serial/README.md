@@ -28,6 +28,7 @@
 | `physical_reset_raw.txt` | 用户按物理 RESET 键 3 次期间采集（240 s，15:41:42–15:45:42） | **恰好 3 次 BOOT**，每次 tick 从 1 重新计数；第 3 次后连续 399 个 tick 无异常 |
 | `led_visual_user_confirm.txt` | 用户目视 LD1 的确认记录（15:52） | 用户答“是的，1S亮灭一次”，与寄存器/周期证据一致 |
 | `mcu_id.txt` | SWD 读 MCU 身份（IDCODE/CPUID/UID/FlashSize） | DEV_ID 0x483、Cortex-M7 r1p2、UID `001300253333511733333430`、Flash 1024 KB |
+| `keil_gui_debug_halted_2026-11-24.png` | 用户在 Keil GUI 调试会话中手动 halt 的截图（16:40） | 调试器已连上（工具有调试按钮、Command 显示 Load axf、Registers/Call Stack 可用）；PC=0x08000818，位于 `HAL_GetTick ← HAL_Delay ← main`，**属于手动停止，不是断点命中** |
 | `soak_10min_clean_raw.txt` | 10 分钟连续串口采集（无其他调试动作，15:25:29–15:35:30） | **0 次 BOOT、1239 条连续 tick（1619→2857）、无跳号** |
 | `soak_10min_raw.txt` | 第一次 10 分钟采集（期间有其他动作） | 开头 ~20 s 内出现 4 次 BOOT，随后连续 tick；见“说明” |
 
@@ -44,7 +45,8 @@
 - **LED 目视确认**：用户确认 LD1 绿色约 1 秒亮灭一次（`led_visual_user_confirm.txt`）。
 
 **不能声称/仍待确认**：
-- Keil GUI 内的断点/下载操作未由用户亲手验证（命令行与 pyocd 已验证等价通路）；
+- Keil GUI 的**断点命中**尚未演示：截图中调试器已连接且 CPU 被手动 halt 在
+  `HAL_GetTick ← HAL_Delay ← main`（PC=0x08000818），但没有“断点命中 main/指定行”的画面；
 - 板卡修订贴纸/序列号未记录（UM2407 给出主板 reference `MB1364-H723ZG-E01`，待用户核对）；
 - 未测电压、未测时钟频率（只有时序间接证据）；
 - 未做 10 分钟以外的长稳测试。

@@ -33,3 +33,5 @@ references/hardware/*.png
 records/build/*.hex
 records/build/*.map
 records/build/*.axf
+# Keil auto-generated Event Recorder stub (created when a debug session starts)
+firmware/**/MDK-ARM/EventRecorderStub.scvd
