@@ -16,7 +16,9 @@
       `event_record.h` 编译期尺寸检查；主机单测覆盖参数/覆盖/统计边界；板上自检
       `prod=5000 ovw=904 cnt=4096 ok=1`，map 确认 98,304 B 落在 AXI SRAM。
       证据见 `records/sessions/2026-11-24_05_m1_t2.md`
-- [ ] T3 240 Hz 合成源
+- [x] **T3 240 Hz 合成源**（2026-11-24）：`synth_source`（确定性样本）+ TIM6 直接寄存器
+      239.98 Hz；板上速率 239.2 Hz（12 条统计）、`isr==seq`、满环后 `ovw=seq-4096` 精确成立。
+      证据见 `records/sessions/2026-11-24_06_m1_t3.md`
 - [ ] T4 事件窗口 + 按键/UART 触发
 - [ ] T5 帧协议 + CRC32 + UART 导出
 - [ ] T6 主机解析工具

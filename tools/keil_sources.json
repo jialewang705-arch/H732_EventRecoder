@@ -10,7 +10,8 @@
       "name": "M1/App",
       "files": [
         "../../app/app_m1.c",
-        "../../app/ring_buffer.c"
+        "../../app/ring_buffer.c",
+        "../../app/synth_source.c"
       ]
     },
     {
@@ -18,7 +19,8 @@
       "files": [
         "../../bsp/timebase.c",
         "../../bsp/timebase_math.c",
-        "../../bsp/boot_id.c"
+        "../../bsp/boot_id.c",
+        "../../bsp/tim6_sample.c"
       ]
     }
   ]

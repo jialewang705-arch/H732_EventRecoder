@@ -1,17 +1,32 @@
 /**
  * @file    app_m1.c
- * @brief   M1 应用层骨架：环形缓存（T2）+ 后续窗口状态机（T4）。
+ * @brief   M1 应用层：合成采样源 → 环形缓存（T3）；窗口状态机在 T4 加入。
  *
- * 纯 C，不依赖 HAL，可在主机单测。
+ * 纯 C（除 tim6_sample 的启动调用外不依赖 HAL），可在主机单测；
+ * TIM6 的 ISR 只做“取时间戳 → 生成样本 → ring_push”，保持中断短小。
  */
 #include "app_m1.h"
 #include "event_record.h"
 #include "ring_buffer.h"
+#include "synth_source.h"
+#include "tim6_sample.h"
 
 /* 96 KiB 环形缓存存储：目标上位于 .bss（AXI SRAM）；主机测试不会使用这个静态区。 */
 static event_record_t s_ring_storage[APP_M1_RING_CAPACITY];
 static ring_buffer_t s_ring;
 static uint32_t s_ring_ready = 0U;
+static uint32_t s_source_rc = 0xFFFFFFFFu;
+
+/* 采样中断上下文：生成样本并压入环缓存（不打印、不阻塞）。 */
+static void app_m1_on_sample(uint64_t ts_us)
+{
+    event_record_t rec;
+    uint32_t next_seq;
+
+    next_seq = ring_buffer_produced(&s_ring) + 1U;
+    synth_source_fill(next_seq, ts_us, &rec);
+    (void)ring_buffer_push(&s_ring, &rec);
+}
 
 static void fill_test_record(event_record_t *rec, uint32_t seq)
 {
@@ -32,12 +47,35 @@ void app_m1_init(void)
 
 void app_m1_poll(void)
 {
-    /* TODO(M1-T3..T4): 采集源写入环、窗口状态机推进、导出。 */
+    /* T4 起：按键/串口触发判定、窗口状态机推进、导出。 */
 }
 
 uint32_t app_m1_version(void)
 {
     return APP_M1_VERSION;
+}
+
+uint32_t app_m1_start_source(void)
+{
+    if (s_ring_ready == 0U) {
+        s_source_rc = 3U;
+        return s_source_rc;
+    }
+    s_source_rc = tim6_sample_start(app_m1_on_sample);
+    return s_source_rc;
+}
+
+void app_m1_get_src_stats(app_m1_src_stats_t *out)
+{
+    if (out == 0) {
+        return;
+    }
+    out->produced = ring_buffer_produced(&s_ring);
+    out->overwritten = ring_buffer_overwritten(&s_ring);
+    out->count = ring_buffer_count(&s_ring);
+    out->max_used = ring_buffer_max_used(&s_ring);
+    out->isr_count = tim6_sample_isr_count();
+    out->source_rc = s_source_rc;
 }
 
 uint32_t app_m1_ring_selftest(app_m1_ring_selftest_t *out)

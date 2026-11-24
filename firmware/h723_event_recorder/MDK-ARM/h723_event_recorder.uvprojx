@@ -644,6 +644,11 @@
               <FileType>1</FileType>
               <FilePath>../../app/ring_buffer.c</FilePath>
             </File>
+            <File>
+              <FileName>synth_source.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../app/synth_source.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -663,6 +668,11 @@
               <FileName>boot_id.c</FileName>
               <FileType>1</FileType>
               <FilePath>../../bsp/boot_id.c</FilePath>
+            </File>
+            <File>
+              <FileName>tim6_sample.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../bsp/tim6_sample.c</FilePath>
             </File>
           </Files>
         </Group>

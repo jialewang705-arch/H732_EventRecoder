@@ -1,12 +1,11 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-24（会话 2026-11-24_05，M1-T2 完成）
-当前里程碑：**M1 进行中**（M0 已完成并 tag `m0`）；T0/T1/T2 完成，下一步 **T3 240 Hz 合成源**。
+更新：2026-11-24（会话 2026-11-24_06，M1-T3 完成）
+当前里程碑：**M1 进行中**（M0 已完成并 tag `m0`）；T0–T3 完成，下一步 **T4 事件窗口 + 触发**。
 
 ## 一句话状态
-M0 全部通过（构建/烧录/串口/LED/断点/复位/长稳/板卡核对，tag `m0`）。
-M1 进展：**T0 脚手架 + T1 时间基准 + T2 环形缓存**已完成——96 KiB 固定环（4096×24 B）在板上自检
-`prod=5000 ovw=904 cnt=4096 lo=905 hi=5000 ok=1`，map 确认落在 AXI SRAM；时间基准与 boot_id 已验证。
-下一步 T3：240 Hz 合成数据源接入环缓存。
+M0 全部通过（tag `m0`）。M1 进展：**T0 脚手架 + T1 时间基准 + T2 环形缓存 + T3 240 Hz 合成源**完成——
+板上实测速率 239.2 Hz（12 条统计）、`isr==seq`、满环后 `ovw=seq-4096` 精确成立、时间戳/序号连续。
+下一步 T4：按键与 UART `'T'` 触发，抓“前 2 s + 后 2 s”事件窗口。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -44,8 +43,14 @@ M1 进展：**T0 脚手架 + T1 时间基准 + T2 环形缓存**已完成——9
   map 确认 `s_ring_storage` 98,304 B @0x24000138（AXI SRAM）。
   证据：`records/build/2026-11-24_m1_t2_evidence.md`、`records/measurements/2026-11-24_M1_T2_ring/`。
 
+- **M1-T3（2026-11-24）**：`synth_source`（确定性六轴样本）+ `tim6_sample`（TIM6 直接寄存器 239.98 Hz，
+  ISR 回调）→ 环缓存；`app_m1_start_source/get_src_stats`；main 升 0.4.0，每 ~2 s 打印
+  `SRC seq/ovw/cnt/isr/rate`。板上：rate 平均 239.2 Hz、`isr==seq`、seq 每次 +482/483、
+  `ovw=seq-4096` 精确；Keil 0 error 0 warning（Code 17,346 B）；hex `900F1DAB…037B`。
+  证据：`records/build/2026-11-24_m1_t3_evidence.md`、`records/measurements/2026-11-24_M1_T3_synth/`。
+
 ## 未完成 / 未验证（不阻塞 M0，属 M1+ 或非必需）
-- M1 剩余任务：T3 240 Hz 合成源 → T4 事件窗口 → T5 帧协议/导出 →
+- M1 剩余任务：T4 事件窗口 + 按键/UART 触发 → T5 帧协议/导出 →
   T6 主机解析 → T7 验收 → T8 文档/tag `m1`（进度见 `docs/M1_PLAN.md`）。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
@@ -55,14 +60,15 @@ M1 进展：**T0 脚手架 + T1 时间基准 + T2 环形缓存**已完成——9
 
 ## 当前事实（新窗口不要按旧状态猜）
 - ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）；
-  2026-11-24 20:00 已烧录 T2 固件（`BOOT … M1 fw=0.3.0`，`Verify OK`），pyocd 可正常访问探针。
+  2026-11-24 20:13 已烧录 T3 固件（`BOOT … M1 fw=0.4.0`，`Verify OK`），pyocd 可正常访问探针。
   注意：Keil GUI 进程可能仍开着；**烧录/调试前确认它没有停在调试会话里**。
-- **固件当前行为**：启动横幅 `BOOT H723_EventRecorder M1 fw=0.3.0 boot=0x… bk=… tbclk=… tb_rc=…`；
-  随后打印 `RINGSELFTEST cap=4096 prod=5000 ovw=904 cnt=4096 max=4096 lo=905 hi=5000 ok=1`；
-  心跳行 `tick=N t=<us>us`；TIM2 1 MHz、64 位微秒时间戳；boot_id 备份寄存器每次复位 +1。
+- **固件当前行为**：启动横幅 `BOOT H723_EventRecorder M1 fw=0.4.0 boot=0x… bk=… tbclk=… tb_rc=…`；
+  `SRCSTART rc=0`；之后每 ~2 s 打印 `SRC seq=… ovw=… cnt=… isr=… rate=…Hz t=…us`；
+  TIM6 239.98 Hz 合成源 → 96 KiB 环；TIM2 1 MHz 64 位时间戳；boot_id 备份寄存器每次复位 +1；
+  T2 的 `RINGSELFTEST` 已改为宏控制（默认关闭，`APP_M1_BOOT_RING_SELFTEST=1` 可复现）。
 - **RAM 预算**：96 KiB 环（`s_ring_storage` @0x24000138）+ 其他 ZI ≈ 100 KiB，AXI SRAM 共 320 KiB，
   余量约 220 KiB 供后续窗口缓冲（预计 23 KiB）与栈使用；以 map 为准。
-- **精确定时外设策略**：TIM2（及后续 TIM6/按键）在 `firmware/bsp` 直接寄存器初始化，**不改 `.ioc`**；
+- **精确定时外设策略**：TIM2/TIM6（及后续按键 EXTI）在 `firmware/bsp` 直接寄存器初始化，**不改 `.ioc`**；
   `.ioc` 仍是时钟树/USART3/GPIO 初始的事实来源（见 ADR-0007）。
 - **Keil 命令行 `-f` 下载后目标不自动运行**，需按 RESET（ISSUE-0004）；建议 GUI 勾选 “Reset and Run”。
 - 工程必须用 AC6：`tools\build_firmware.cmd` 每次幂等补 `uAC6=1`（ADR-0002）。
@@ -74,16 +80,16 @@ M1 进展：**T0 脚手架 + T1 时间基准 + T2 环形缓存**已完成——9
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（T3 240 Hz 合成源）
-1. `firmware/app/synth_source.{h,c}`（纯 C）：seq 驱动的确定性样本（含时间戳由 T1 提供），
-   主机可复现，便于后续完整性校验；
-2. `firmware/bsp/tim6_sample.{h,c}`：TIM6 直接寄存器 240 Hz 更新中断，ISR 内
-   “取时间戳 → 生成样本 → ring_push”，保持 ISR 短；NVIC 优先级低于时间基准；
-3. 主循环定期打印源统计（Δseq/Δtimebase 估算速率、produced/overwritten/count），
-   验证 240 Hz ±1%、seq 连续；
-4. 板上验证并保存原始日志；预估 2 h，完成后进 T4（事件窗口）。
+## 唯一下一步（T4 事件窗口 + 触发）
+1. `firmware/app/event_window.{h,c}`（纯 C + 主机单测）：ARMED → CAPTURE_PRE（从环拷 480 条）→
+   COLLECT_POST（追 480 条）→ READY；记录 trigger/ready 时间、pre_truncated、样本数；
+2. `firmware/bsp/button.{h,c}`：PC13 下降沿 EXTI（SYSCFG EXTICR + EXTI + NVIC 优先级 7），ISR 只置标志；
+3. UART 调试触发：USART3 收到单字节 `'T'` 置触发标志（便于主机脚本自动重复）；
+4. 主循环改 10 ms 轮询（LED/统计/窗口状态机分频处理），触发后打印窗口摘要；
+5. 板上验收：按键与 `'T'` 各触发多次，窗口 pre/post 计数与 seq 范围正确；预估 4 h。
 
 ## 最近记录
+- [2026-11-24 M1-T3 合成数据源](sessions/2026-11-24_06_m1_t3.md)
 - [2026-11-24 M1-T2 环形缓存](sessions/2026-11-24_05_m1_t2.md)
 - [2026-11-24 M1-T1 时间基准 + boot_id](sessions/2026-11-24_04_m1_t1.md)
 - [2026-11-24 M1-T0 工程脚手架](sessions/2026-11-24_03_m1_t0.md)
@@ -92,7 +98,8 @@ M1 进展：**T0 脚手架 + T1 时间基准 + T2 环形缓存**已完成——9
 - [2026-11-23 M0 最小固件](sessions/2026-11-23_02_m0_bringup.md)｜[2026-11-23 环境准备](sessions/2026-11-23_01_setup.md)
 - 测量原始数据：[M0 串口/目标检查/Keil 截图](measurements/2026-11-24_M0_serial/README.md)｜
   [M1-T1 时间基准/boot_id](measurements/2026-11-24_M1_T1_timebase/README.md)｜
-  [M1-T2 环形缓存自检](measurements/2026-11-24_M1_T2_ring/README.md)
+  [M1-T2 环形缓存自检](measurements/2026-11-24_M1_T2_ring/README.md)｜
+  [M1-T3 合成源统计](measurements/2026-11-24_M1_T3_synth/README.md)
 - 版本管理：[docs/VERSIONING.md](../docs/VERSIONING.md)
 - 决策：[ADR-0001 H7 包](decisions/ADR-0001_h7_firmware_source_and_version.md)｜[ADR-0002 AC6](decisions/ADR-0002_keil_ac6_forced.md)｜[ADR-0003 时钟/供电/内存](decisions/ADR-0003_clock_power_memory_m0.md)｜[ADR-0004 版本管理](decisions/ADR-0004_milestone_versioning.md)｜[ADR-0005 改名](decisions/ADR-0005_rename_to_h723_event_recorder.md)｜[ADR-0006 pyocd 验证](decisions/ADR-0006_pyocd_verification.md)｜[ADR-0007 BSP 定时器初始化](decisions/ADR-0007_timer_init_in_bsp.md)
 - 问题：[ISSUE-0001 无 git（已关闭）](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收（已关闭）](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)

@@ -35,7 +35,7 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 /* 应用层版本号：改代码后手动递增，用于串口自报与后续回归对比 */
-#define APP_FW_VERSION      "0.3.0"
+#define APP_FW_VERSION      "0.4.0"
 /* 串口发送超时：故意给小值，VCP 没接/没打开时也不会把 LED 心跳拖得太慢 */
 #define APP_LOG_TIMEOUT_MS  20U
 /* LED 半周期（ms）：500 => 1 Hz 可见心跳 */
@@ -54,6 +54,9 @@ UART_HandleTypeDef huart3;
 /* USER CODE BEGIN PV */
 /* 复位后从 0 开始递增；串口日志里的计数跨复位归零，用来证明真的重新启动了 */
 static uint32_t g_boot_tick = 0U;
+/* 采样源速率统计的基线（上一次打印时的序号/时间，每 ~2 s 更新一次） */
+static uint64_t g_last_stats_ts_us = 0ULL;
+static uint32_t g_last_stats_seq = 0U;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -139,7 +142,12 @@ int main(void)
   /* USER CODE BEGIN 1 */
   uint32_t tb_rc;
   uint32_t boot_id_val;
-  app_m1_ring_selftest_t ring_st;
+  uint32_t src_rc;
+  app_m1_src_stats_t src_st;
+  uint64_t src_now;
+  uint64_t src_dts;
+  uint32_t src_dseq;
+  uint32_t src_rate;
   /* USER CODE END 1 */
 
   /* MPU Configuration--------------------------------------------------------*/
@@ -187,28 +195,41 @@ int main(void)
   /* M1 应用层初始化（环形缓存；窗口状态机在 T4 加入） */
   app_m1_init();
 
+#if APP_M1_BOOT_RING_SELFTEST
   /*
-   * M1-T2 板上诊断：环形缓存自检（灌 5000 条、验证覆盖/按序号读取/统计）。
-   * 结果直接打到串口，便于不接调试器也能核对；T3 起可关闭。
+   * T2 遗留诊断（默认关闭）：环形缓存自检，灌 5000 条验证覆盖/按序号读取/统计。
+   * 需要复现 T2 证据时把 app_m1.h 里 APP_M1_BOOT_RING_SELFTEST 改为 1。
    */
-  (void)app_m1_ring_selftest(&ring_st);
-  app_log_str("RINGSELFTEST cap=");
-  app_log_u32(ring_st.capacity);
-  app_log_str(" prod=");
-  app_log_u32(ring_st.produced);
-  app_log_str(" ovw=");
-  app_log_u32(ring_st.overwritten);
-  app_log_str(" cnt=");
-  app_log_u32(ring_st.count);
-  app_log_str(" max=");
-  app_log_u32(ring_st.max_used);
-  app_log_str(" lo=");
-  app_log_u32(ring_st.oldest_seq);
-  app_log_str(" hi=");
-  app_log_u32(ring_st.newest_seq);
-  app_log_str(" ok=");
-  app_log_u32(ring_st.ok);
+  {
+    app_m1_ring_selftest_t ring_st;
+    (void)app_m1_ring_selftest(&ring_st);
+    app_log_str("RINGSELFTEST cap=");
+    app_log_u32(ring_st.capacity);
+    app_log_str(" prod=");
+    app_log_u32(ring_st.produced);
+    app_log_str(" ovw=");
+    app_log_u32(ring_st.overwritten);
+    app_log_str(" cnt=");
+    app_log_u32(ring_st.count);
+    app_log_str(" max=");
+    app_log_u32(ring_st.max_used);
+    app_log_str(" lo=");
+    app_log_u32(ring_st.oldest_seq);
+    app_log_str(" hi=");
+    app_log_u32(ring_st.newest_seq);
+    app_log_str(" ok=");
+    app_log_u32(ring_st.ok);
+    app_log_str("\r\n");
+  }
+#endif
+
+  /* M1-T3：启动 240 Hz 合成采样源（TIM6 → 环缓存） */
+  src_rc = app_m1_start_source();
+  app_log_str("SRCSTART rc=");
+  app_log_u32(src_rc);
   app_log_str("\r\n");
+  g_last_stats_ts_us = timebase_now_us();
+  g_last_stats_seq = 0U;
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -223,11 +244,32 @@ int main(void)
     HAL_GPIO_TogglePin(LD1_GREEN_GPIO_Port, LD1_GREEN_Pin);
 
     g_boot_tick++;
-    app_log_str("tick=");
-    app_log_u32(g_boot_tick);
-    app_log_str(" t=");
-    app_log_u64(timebase_now_us());
-    app_log_str("us\r\n");
+    if ((g_boot_tick % 4U) == 0U) /* 每 4 次心跳（约 2 s）打印一次采样统计 */
+    {
+      app_m1_get_src_stats(&src_st);
+      src_now = timebase_now_us();
+      src_dts = src_now - g_last_stats_ts_us;
+      if (src_dts > 0ULL)
+      {
+        src_dseq = src_st.produced - g_last_stats_seq;
+        src_rate = (uint32_t)(((uint64_t)src_dseq * 1000000ULL) / src_dts);
+        app_log_str("SRC seq=");
+        app_log_u32(src_st.produced);
+        app_log_str(" ovw=");
+        app_log_u32(src_st.overwritten);
+        app_log_str(" cnt=");
+        app_log_u32(src_st.count);
+        app_log_str(" isr=");
+        app_log_u32(src_st.isr_count);
+        app_log_str(" rate=");
+        app_log_u32(src_rate);
+        app_log_str("Hz t=");
+        app_log_u64(src_now);
+        app_log_str("us\r\n");
+        g_last_stats_ts_us = src_now;
+        g_last_stats_seq = src_st.produced;
+      }
+    }
 
     HAL_Delay(APP_HEARTBEAT_MS);
   }

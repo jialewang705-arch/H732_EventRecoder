@@ -35,6 +35,30 @@ extern "C" {
 /** 环形缓存容量（条）；96 KiB / 24 B = 4096。必须是 2 的幂。 */
 #define APP_M1_RING_CAPACITY 4096u
 
+/** 启动时是否运行 T2 的环形缓存自检（T3 起默认关闭，避免污染真实采样）。 */
+#define APP_M1_BOOT_RING_SELFTEST 0u
+
+/** 采样源运行统计（供串口周期打印与验收）。 */
+typedef struct
+{
+    uint32_t produced;    /**< 环累计写入条数（= 最新 seq） */
+    uint32_t overwritten; /**< 满覆盖次数 */
+    uint32_t count;       /**< 环内当前有效条数 */
+    uint32_t max_used;    /**< 高水位 */
+    uint32_t isr_count;   /**< TIM6 采样中断次数 */
+    uint32_t source_rc;   /**< 采样源启动返回码（0=成功） */
+} app_m1_src_stats_t;
+
+/**
+ * @brief 启动合成采样源（TIM6 240 Hz → 环缓存）。
+ * @retval 0 成功；非 0 失败（与 tim6_sample_start 返回码一致，另含环未初始化=3）
+ */
+uint32_t app_m1_start_source(void);
+
+/** @brief 读取采样源/环统计（可在主循环任意时刻调用）。 */
+void app_m1_get_src_stats(app_m1_src_stats_t *out);
+
+
 /** 环形缓存自检结果（T2 板上诊断用；失败字段清零/置 ok=0）。 */
 typedef struct
 {
