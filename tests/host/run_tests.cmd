@@ -4,7 +4,7 @@ rem
 rem Notes:
 rem   * compiles only HAL-free modules from firmware/app|protocol|bsp;
 rem   * test binaries go to tests\host\build (git-ignored);
-rem   * when adding tests, append their .c files to the compile command below.
+rem   * when adding tests, append their .c files to the compile commands below.
 rem
 rem Usage: tests\host\run_tests.cmd from any directory.
 
@@ -19,20 +19,37 @@ if not exist "%OUT%" mkdir "%OUT%"
 set INCLUDES=-I"%ROOT%\firmware\app" -I"%ROOT%\firmware\protocol" -I"%ROOT%\firmware\bsp"
 set CFLAGS=-std=c11 -Wall -Wextra -Werror -O1 -g
 
-echo [1/2] compiling tests ...
+echo [1/4] compiling test_smoke ...
 "%GCC%" %CFLAGS% %INCLUDES% ^
   "%ROOT%\tests\host\test_smoke.c" ^
   "%ROOT%\firmware\app\app_m1.c" ^
   -o "%OUT%\test_smoke.exe"
 if errorlevel 1 (
-  echo [FAIL] compile
+  echo [FAIL] compile test_smoke
   exit /b 1
 )
 
-echo [2/2] running tests ...
+echo [2/4] compiling test_timebase ...
+"%GCC%" %CFLAGS% %INCLUDES% ^
+  "%ROOT%\tests\host\test_timebase.c" ^
+  "%ROOT%\firmware\bsp\timebase_math.c" ^
+  -o "%OUT%\test_timebase.exe"
+if errorlevel 1 (
+  echo [FAIL] compile test_timebase
+  exit /b 1
+)
+
+echo [3/4] running test_smoke ...
 "%OUT%\test_smoke.exe"
 if errorlevel 1 (
   echo [FAIL] test_smoke
+  exit /b 1
+)
+
+echo [4/4] running test_timebase ...
+"%OUT%\test_timebase.exe"
+if errorlevel 1 (
+  echo [FAIL] test_timebase
   exit /b 1
 )
 

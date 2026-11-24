@@ -11,6 +11,14 @@
       "files": [
         "../../app/app_m1.c"
       ]
+    },
+    {
+      "name": "M1/Bsp",
+      "files": [
+        "../../bsp/timebase.c",
+        "../../bsp/timebase_math.c",
+        "../../bsp/boot_id.c"
+      ]
     }
   ]
 }

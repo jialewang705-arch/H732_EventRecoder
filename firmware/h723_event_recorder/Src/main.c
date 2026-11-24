@@ -23,6 +23,8 @@
 /* USER CODE BEGIN Includes */
 #include <string.h>
 #include "app_m1.h"
+#include "timebase.h"
+#include "boot_id.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -33,7 +35,7 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 /* 应用层版本号：改代码后手动递增，用于串口自报与后续回归对比 */
-#define APP_FW_VERSION      "0.1.0"
+#define APP_FW_VERSION      "0.2.0"
 /* 串口发送超时：故意给小值，VCP 没接/没打开时也不会把 LED 心跳拖得太慢 */
 #define APP_LOG_TIMEOUT_MS  20U
 /* LED 半周期（ms）：500 => 1 Hz 可见心跳 */
@@ -62,6 +64,8 @@ static void MX_USART3_UART_Init(void);
 /* USER CODE BEGIN PFP */
 static void app_log_str(const char *text);
 static void app_log_u32(uint32_t value);
+static void app_log_u64(uint64_t value);
+static void app_log_hex32(uint32_t value);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -93,6 +97,36 @@ static void app_log_u32(uint32_t value)
 
   app_log_str(&buf[pos]);
 }
+
+static void app_log_u64(uint64_t value)
+{
+  char buf[21];              /* 20 位十进制 + '\0' */
+  uint32_t pos = sizeof(buf) - 1U;
+
+  buf[pos] = '\0';
+  do
+  {
+    buf[--pos] = (char)('0' + (uint32_t)(value % 10U));
+    value /= 10U;
+  } while (value != 0U);
+
+  app_log_str(&buf[pos]);
+}
+
+static void app_log_hex32(uint32_t value)
+{
+  static const char hexdigits[] = "0123456789ABCDEF";
+  char buf[9];               /* 8 位十六进制 + '\0' */
+  uint32_t i;
+
+  for (i = 0U; i < 8U; i++)
+  {
+    buf[7U - i] = hexdigits[value & 0xFU];
+    value >>= 4U;
+  }
+  buf[8] = '\0';
+  app_log_str(buf);
+}
 /* USER CODE END 0 */
 
 /**
@@ -103,7 +137,8 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+  uint32_t tb_rc;
+  uint32_t boot_id_val;
   /* USER CODE END 1 */
 
   /* MPU Configuration--------------------------------------------------------*/
@@ -130,12 +165,23 @@ int main(void)
   MX_USART3_UART_Init();
   /* USER CODE BEGIN 2 */
   /*
-   * 启动横幅：每次复位都会重新打印，用 fw 版本号确认下载的是哪一版固件。
-   * 这里不用 __DATE__/__TIME__，否则同一份源码每次构建的二进制都不同，
-   * 无法用 SHA256 对比验证“可重复构建”。
+   * M1-T1：时间基准（TIM2 1 MHz，64 位微秒）+ 启动标识（RTC 备份寄存器 + UID）。
+   * 启动横幅在初始化之后打印，带上 boot_id / 定时器时钟 / 初始化返回码，
+   * 便于串口侧直接核对（不用调试器也能看）。
    */
+  tb_rc = timebase_init();
+  boot_id_val = boot_id_init();
+
   app_log_str("\r\n");
-  app_log_str("BOOT H723_EventRecorder M0 fw=" APP_FW_VERSION "\r\n");
+  app_log_str("BOOT H723_EventRecorder M1 fw=" APP_FW_VERSION " boot=0x");
+  app_log_hex32(boot_id_val);
+  app_log_str(" bk=");
+  app_log_u32(boot_id_backup_ok());
+  app_log_str(" tbclk=");
+  app_log_u32(timebase_timer_clock_hz());
+  app_log_str(" tb_rc=");
+  app_log_u32(tb_rc);
+  app_log_str("\r\n");
 
   /* M1 应用层初始化（时间基准/环缓存/窗口状态机；当前为 T0 空实现） */
   app_m1_init();
@@ -155,7 +201,9 @@ int main(void)
     g_boot_tick++;
     app_log_str("tick=");
     app_log_u32(g_boot_tick);
-    app_log_str("\r\n");
+    app_log_str(" t=");
+    app_log_u64(timebase_now_us());
+    app_log_str("us\r\n");
 
     HAL_Delay(APP_HEARTBEAT_MS);
   }

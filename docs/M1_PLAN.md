@@ -9,7 +9,9 @@
 
 - [x] **T0 工程脚手架**（2026-11-24）：`firmware/app` 骨架 + Keil 源码注入脚本 + 主机单测 runner；
       主机冒烟测试通过；Keil 0 error 0 warning；证据见 `records/sessions/2026-11-24_03_m1_t0.md`
-- [ ] T1 时间基准（TIM2 1 MHz + boot_id）
+- [x] **T1 时间基准**（2026-11-24）：TIM2 1 MHz 64 位 µs（直接寄存器初始化，ADR-0007）+ boot_id
+      （RTC 备份寄存器 + UID）；主机回绕单测通过；板上 `tbclk=96000000`、boot_id 每次复位 +1、
+      时间戳 Δt≈501,984 µs；证据见 `records/sessions/2026-11-24_04_m1_t1.md`
 - [ ] T2 环形缓存
 - [ ] T3 240 Hz 合成源
 - [ ] T4 事件窗口 + 按键/UART 触发

@@ -1,0 +1,23 @@
+# TIM2 1 MHz timebase rate vs host wall clock
+# host: Windows QPC via stopwatch (PowerShell [datetime]::Now)
+# samples:
+host_s=0.070127 tick=112 t_us=55741932
+host_s=0.567106 tick=113 t_us=56244932
+host_s=1.068414 tick=114 t_us=56747932
+host_s=1.569558 tick=115 t_us=57250932
+host_s=2.071361 tick=116 t_us=57753932
+host_s=2.572318 tick=117 t_us=58256932
+host_s=3.073811 tick=118 t_us=58759932
+host_s=3.574864 tick=119 t_us=59262932
+host_s=4.07692 tick=120 t_us=59765932
+host_s=4.577614 tick=121 t_us=60268932
+host_s=5.079717 tick=122 t_us=60771932
+host_s=5.580677 tick=123 t_us=61274932
+host_s=6.081568 tick=124 t_us=61777932
+host_s=6.583358 tick=125 t_us=62280932
+host_s=7.08455 tick=126 t_us=62783932
+host_s=7.585779 tick=127 t_us=63286932
+host_s=8.087007 tick=128 t_us=63789932
+host_s=8.587911 tick=129 t_us=64292932
+host_s=9.089563 tick=130 t_us=64795932
+# fw_delta_us=9054000 host_delta_us=9019436 ratio=1.003832 error_ppm=3832

@@ -641,6 +641,26 @@
             </File>
           </Files>
         </Group>
+        <Group>
+          <GroupName>M1/Bsp</GroupName>
+          <Files>
+            <File>
+              <FileName>timebase.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../bsp/timebase.c</FilePath>
+            </File>
+            <File>
+              <FileName>timebase_math.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../bsp/timebase_math.c</FilePath>
+            </File>
+            <File>
+              <FileName>boot_id.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../bsp/boot_id.c</FilePath>
+            </File>
+          </Files>
+        </Group>
       </Groups>
     </Target>
   </Targets>
