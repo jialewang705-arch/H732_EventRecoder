@@ -12,8 +12,9 @@
       （V1.12.1 → `D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1`，ADR-0001；已知不完整项 ISSUE-0003）
 - [x] 在实际Keil包根D:\Local\Arm\Packs补齐STM32H7xx_DFP，确认H723支持及Flash算法。
       （4.1.3；`STM32H723ZGTx` + `STM32H72x-73x_1024.FLM`）
-- [~] 在本项目根建立独立Git仓库，跟踪md、.ioc、工程配置和自写代码；忽略构建缓存。
-      （已建标准 git 仓库并基线提交；但本机无 git 命令行，用 dulwich 创建，见 ISSUE-0001）
+- [x] 在本项目根建立独立Git仓库，跟踪md、.ioc、工程配置和自写代码；忽略构建缓存。
+      （已建标准 git 仓库并基线提交；**2026-11-24 已安装 PortableGit 2.56.1 到 `D:\Tools\PortableGit`**
+      并接管仓库，历史/tag 验证通过，ISSUE-0001 关闭）
 - [x] 以NUCLEO-H723ZG板选择器创建工程，优先生成MDK-ARM/AC6配置。初始不启用网络、RTOS、传感器。
       （`firmware/h723_event_recorder`；生成器只给 AC5，用 `tools/set_ac6.ps1` 切 AC6，ADR-0002）
 - [x] 将实际生成工程放firmware下，记录CubeMX输出结构；保留USER CODE区域。

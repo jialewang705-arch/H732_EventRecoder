@@ -22,7 +22,7 @@ NUCLEO-H723ZG 上跑通了本项目自建固件：烧录/校验、USART3 日志�
   STLINK-V3 序列号 `000400264D46500920373033`、固件 `V3J17M10B6S1`（未升级）。
 - 测量与证据：`records/measurements/2026-11-24_M0_serial/`（README + 原始日志 + 3 张 Keil 截图）；
   构建证据 `records/build/`；固件归档 `records/releases/M0_2026-11-23/`。
-- 版本库：git 仓库（dulwich 操作；本机无 git 命令行，ISSUE-0001）；
+- 版本库：git 仓库；**Git 2.56.1 已安装**（`D:\Tools\PortableGit`，用户 PATH），历史/提交/tag 已验证；
   里程碑 tag：`m0-build-only`（2026-11-23，仅构建，commit `51e886b4`）→
   **`m0`（2026-11-24，硬件验收通过；tag 对象 `1ee0be63` → commit `8218bd62`）**。
 
@@ -30,7 +30,7 @@ NUCLEO-H723ZG 上跑通了本项目自建固件：烧录/校验、USART3 日志�
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
-- 本机缺 git 命令行（ISSUE-0001）；用 dulwich 提交/打 tag，装 Git 后可正常操作。
+- 提交身份仍是占位值（`H723 EventRecorder <baseline@localhost>`）；需要时设置真实姓名/邮箱。
 - 固件包缺 `Projects/`、`Middlewares/`（ISSUE-0003）：M0 不阻塞，M2/M3 前补齐。
 
 ## 当前事实（新窗口不要按旧状态猜）
@@ -50,9 +50,10 @@ M1：**软件数据源 + 有限事件窗口**（不引入 RTOS/网络/传感器�
 先写设计（事件结构/时间基准/覆盖策略/验收指标），再改 `.ioc` 与代码；每步保持构建可复现并记录证据。
 
 ## 最近记录
+- [2026-11-24 安装 Git 并接管版本库](sessions/2026-11-24_02_git_install.md)
 - [2026-11-24 M0 硬件接入：烧录/串口/断点/复位/长稳](sessions/2026-11-24_01_m0_hardware.md)
 - [2026-11-23 M0 最小固件](sessions/2026-11-23_02_m0_bringup.md)｜[2026-11-23 环境准备](sessions/2026-11-23_01_setup.md)
 - 测量原始数据：[2026-11-24 M0 串口/目标检查/Keil 截图](measurements/2026-11-24_M0_serial/README.md)
 - 版本管理：[docs/VERSIONING.md](../docs/VERSIONING.md)
 - 决策：[ADR-0001 H7 包](decisions/ADR-0001_h7_firmware_source_and_version.md)｜[ADR-0002 AC6](decisions/ADR-0002_keil_ac6_forced.md)｜[ADR-0003 时钟/供电/内存](decisions/ADR-0003_clock_power_memory_m0.md)｜[ADR-0004 版本管理](decisions/ADR-0004_milestone_versioning.md)｜[ADR-0005 改名](decisions/ADR-0005_rename_to_h723_event_recorder.md)｜[ADR-0006 pyocd 验证](decisions/ADR-0006_pyocd_verification.md)
-- 问题：[ISSUE-0001 无 git](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收（已关闭）](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)
+- 问题：[ISSUE-0001 无 git（已关闭）](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收（已关闭）](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)

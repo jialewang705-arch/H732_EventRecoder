@@ -29,7 +29,9 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
   MCU DEV_ID 0x483、Cortex-M7 r1p2、Flash 1024 KB。
 - 里程碑 tag：`m0-build-only`（仅构建）→ **`m0`（硬件验收通过）**。
 - 证据：`records/measurements/2026-11-24_M0_serial/`（README + 原始日志 + 3 张 Keil 截图）。
-- 项目根已有标准 git 仓库；本机**没有 git 命令行**（用 dulwich 提交/tag，见 ISSUE-0001）。
+- **Git 已安装**（2026-11-24）：PortableGit 2.56.1 位于 `D:\Tools\PortableGit`，已加入用户 PATH；
+  历史仓库（dulwich 创建）已由真实 git 接管，`git status/log/tag` 验证通过（ISSUE-0001 关闭）。
+  提交身份暂为占位 `H723 EventRecorder <baseline@localhost>`，需要时改成真实姓名/邮箱。
 
 ## 环境事实（已核验，2026-11-24）
 - CubeMX 6.16.1-RC2：`D:\STM32CubeMX\STM32CubeMX.exe`。无界面：`jre\bin\java.exe -jar STM32CubeMX.exe -q <脚本>`。

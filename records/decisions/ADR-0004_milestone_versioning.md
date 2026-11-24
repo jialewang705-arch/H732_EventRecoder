@@ -52,6 +52,11 @@
 - 装 Git 后的回归：`git tag -l` 应显示 `m0-build-only`；`git show m0-build-only` 能看到说明；
   `git status` 干净（`Drivers/`、构建产物被忽略）。
 
+## 附注（2026-11-24）
+
+Git 已安装（PortableGit 2.56.1 → `D:\Tools\PortableGit`），此前 dulwich 创建的标准仓库已由真实 git
+接管；`git log/tag/status` 均验证通过。文中"本机暂无 git 命令行"的描述是历史状态，不再适用。
+
 ## 何时重新评估
 
 - 需要同时维护差异很大的两套固件（如裸机演示版 + RTOS 版）时：另立 ADR 决定 `firmware/legacy/` 归档策略。

@@ -69,7 +69,10 @@ git switch -                        :: 回到主线
 - 回到旧 tag（例如 `m0-build-only`）后，工程路径是**当时的** `firmware/M0_Bringup`（2026-11-23 改名前），
   `Drivers/` 不在 git 里（可重生成），需要按 `docs/BUILD.md` 重新生成。
 - 工程已在 2026-11-23 改名为 `firmware/h723_event_recorder`（ADR-0005）；改名前后固件二进制哈希一致。
-- 本机当前没有 git 命令行：现有 tag 由 Python `dulwich` 写成标准 git tag，装 Git 后 `git tag -l` 可见。
+- **Git 已安装**（2026-11-24）：PortableGit `2.56.1` 位于 `D:\Tools\PortableGit`，已加入用户 PATH；
+  历史仓库由 dulwich 创建，现由真实 git 接管（`git log`/`tag`/`status` 已验证）。
+- 提交身份：仓库内暂用 `user.name "H723 EventRecorder"` / `user.email "baseline@localhost"`；
+  用户可用 `git config --global user.name/user.email` 设置真实身份（local 配置会覆盖 global，必要时一并改）。
 
 ## 6. 与 STATUS / session 记录的关系
 

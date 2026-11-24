@@ -65,7 +65,7 @@ H723_EventRecorder/
 ```
 
 现有D盘练习工程、研究项目和固件仓库保持原位置。本目录为独立新项目，英文路径便于工具链使用。
-项目根已建立 **git 仓库**（.git 在项目内，未初始化 D:\Embedded 或其他目录）。注意：本机没有 git 命令行，
-本轮仓库是用纯 Python 的 dulwich 创建的标准仓库；日常使用前需安装 Git for Windows
-（见 [ISSUE-0001](records/issues/ISSUE-0001_no_git_binary.md)）。
+项目根已建立 **git 仓库**（.git 在项目内，未初始化 D:\Embedded 或其他目录）。
+**Git 已安装**（2026-11-24）：PortableGit 2.56.1 位于 `D:\Tools\PortableGit`，已加入用户 PATH，
+新终端可直接使用 `git`；仓库历史与 `m0`/`m0-build-only` tag 均可用真实 git 查看。
 `.gitignore` 已排除 `firmware/**/Drivers/`（61 MB，可由固件包重生成）、Keil 构建输出和厂商 PDF。

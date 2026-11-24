@@ -18,7 +18,7 @@
 | ST-LINK | **已识别**（2026-11-24 14:59）：`USB\VID_0483&PID_374F`，STLINK-V3，序列号 `000400264D46500920373033`，固件 `V3J17M10B6S1`（2025-10-17 构建，**未升级**） | 烧录已验证；串口/断点/复位见测量记录 |
 | VCP 串口 | **COM5**（`USB\VID_0483&PID_374F&MI_02`，"USB 串行设备 (COM5)"）；COM3/COM4 是蓝牙端口 | 115200 8N1 日志已验证 |
 | 串口工具 | 本轮用 PowerShell `System.IO.Ports.SerialPort` 直接采集原始字节（可复现）；VS Code Serial Monitor 也可用 | 已产出原始日志 |
-| Git | **无 git.exe**；项目仓库用 dulwich 创建（ISSUE-0001） | 不阻塞构建；日常使用需用户装 Git |
+| Git | **已安装**：PortableGit `2.56.1.windows.1`，`D:\Tools\PortableGit\cmd\git.exe`；已加入**用户 PATH**（未改系统 PATH）；项目仓库 `git status/log/tag` 已验证可用（ISSUE-0001 已关闭） | 后续提交/打 tag 一律用 git |
 | Python | 系统只有 WindowsApps 别名；本轮用 DSH 运行时 Python 做工具脚本 | 不作为项目运行时依赖 |
 | pyocd（验证用） | 0.46.1（DSH Python site-packages） | 仅用于复位/断点/引脚采样验证（ADR-0006），不替代 Keil |
 | CMSIS | H7 包内 CMSIS（`Drivers/CMSIS`）随 V1.12.1；Keil 侧另有 ARM.CMSIS 5.8.0/6.1.0 | 由 CubeMX/Keil 工程固定 |
@@ -29,7 +29,8 @@
 |---|---|---|---|
 | STM32Cube H7 固件包 | V1.12.1 | `D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1` | ST 官方 GitHub tag v1.12.1 + 子模块固定 commit（ADR-0001）；`package.xml` SHA256 `981A50…22C8` |
 | Keil STM32H7xx DFP | 4.1.3 | `D:\Local\Arm\Packs\Keil\STM32H7xx_DFP\4.1.3` | `https://www.keil.com/pack/Keil.STM32H7xx_DFP.4.1.3.pack`；SHA256 `42A235…B8C8` |
-| dulwich（纯 Python git） | 1.2.21 | DSH 运行时 Python site-packages | PyPI；仅用于在无 git 时创建标准 `.git`（ISSUE-0001） |
+| dulwich（纯 Python git） | 1.2.21 | DSH 运行时 Python site-packages | PyPI；2026-11-23 无 git 时用于创建/提交仓库，**现仅作历史**（Git 已安装，不再需要） |
+| Git（PortableGit） | 2.56.1.windows.1 | `D:\Tools\PortableGit`（入口 `cmd\git.exe`） | 官方 release `v2.56.1.windows.1`；因 GitHub 直连过慢，取清华 TUNA 的 GitHub release 镜像；SHA256 与官方 release notes 一致（`9dd04a60…b49c7`）；加入用户 PATH |
 | pyocd + pyelftools | pyocd 0.46.1 | DSH 运行时 Python site-packages | PyPI；仅用于硬件验收（复位/断点/GPIO 采样），ADR-0006 |
 
 未改动：CubeMX/Keil 安装目录、注册表、驱动、PATH、F1 固件包、其他项目。ST-LINK 固件未升级。
