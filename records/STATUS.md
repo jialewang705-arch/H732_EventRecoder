@@ -23,7 +23,8 @@ NUCLEO-H723ZG 上跑通了本项目自建固件：烧录/校验、USART3 日志�
 - 测量与证据：`records/measurements/2026-11-24_M0_serial/`（README + 原始日志 + 3 张 Keil 截图）；
   构建证据 `records/build/`；固件归档 `records/releases/M0_2026-11-23/`。
 - 版本库：git 仓库（dulwich 操作；本机无 git 命令行，ISSUE-0001）；
-  里程碑 tag：`m0-build-only`（2026-11-23，仅构建）→ **`m0`（2026-11-24，硬件验收通过）**。
+  里程碑 tag：`m0-build-only`（2026-11-23，仅构建，commit `51e886b4`）→
+  **`m0`（2026-11-24，硬件验收通过；tag 对象 `1ee0be63` → commit `8218bd62`）**。
 
 ## 未完成 / 未验证（不阻塞 M0，属 M1+ 或非必需）
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
