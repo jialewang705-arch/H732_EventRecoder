@@ -1,6 +1,32 @@
 # ISSUE-0002：没有检测到 ST-LINK，M0 硬件验收（烧录/调试/LED/串口）全部未验证
 
-状态：待用户连接硬件
+状态：**已连接并大部分验证（2026-11-24）**；剩余：用户目视 LED、物理 RESET 键、Keil GUI 断点、板卡照片/修订。
+
+## 2026-11-24 更新：板子已连接，用户确认旧固件不需要保留
+
+连接后实测（详细证据见 `records/measurements/2026-11-24_M0_serial/`、
+`records/sessions/2026-11-24_01_m0_hardware.md`）：
+
+| 验收项 | 结果 | 证据 |
+|---|---|---|
+| ST-LINK 识别 | ✅ | `USB\VID_0483&PID_374F`，STLINK-V3，序列号 `000400264D46500920373033`，固件 `V3J17M10B6S1` |
+| VCP 串口 | ✅ COM5 | `USB\VID_0483&PID_374F&MI_02` |
+| 烧录/校验 | ✅ | `UV4 -f` 日志 `Erase Done. Programming Done. Verify OK.` |
+| 串口日志 | ✅ | `BOOT H723_EventRecorder M0 fw=0.1.0` + 递增 `tick=`（115200 8N1） |
+| 断点停在 main | ✅（pyocd/SWD） | PC=0x080033e8（main），`target_check.txt` |
+| LED 引脚在翻转 | ✅（寄存器采样） | GPIOB_ODR PB0 采样 `[1,1,0,0,1,1]`；**肉眼看灯仍需用户确认** |
+| 复位可重复启动 | ✅（pyocd 复位） | `reset_repeatability_raw.txt`：每次复位重新打印 BOOT、tick 归 1 |
+| 心跳周期 | ✅ 60 s 墙钟实测平均 0.501 s（约 2.00 Hz） | 见 session 记录 §5 |
+| 10 分钟运行 | ✅ 干净采集 600 s：0 BOOT、1239 连续 tick、无跳号 | `soak_10min_clean_raw.txt` |
+| 物理 RESET 键 3 次 | ⬜ 待用户 | 需要用户按键 |
+| Keil GUI 断点 | ⬜ 待用户 | 需要用户在 Keil 里 Ctrl+F5 操作 |
+| 板卡型号/修订/照片 | ⬜ 待用户 | `hardware/photos/` |
+
+补充发现：Keil 命令行 `-f` 下载后目标**不会自动运行**，需按 RESET（ISSUE-0004）；
+而"打开 COM5 串口不会复位目标"已用实验排除（`port_open_reset_test.txt`）。
+
+以下为 2026-11-23 未连接时的原始记录，保留不改写。
+
 
 ## 环境
 

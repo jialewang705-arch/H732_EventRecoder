@@ -1,12 +1,23 @@
 # 板卡与连接核验
 
-更新：2026-11-24。**仍未检测到 ST-LINK**：`VID_0483` 为空，串口只有蓝牙 COM3/COM4。
-证据：`records/environment/2026-11-24_01_stlink_recheck.txt`。
-用户拥有 NUCLEO-H723ZG，但实物修订、跳帽、是否改焊均未核实。
+## 2026-11-24 实测（用户已连接，旧固件确认不需要保留）
+
+| 项目 | 实测值 | 备注 |
+|---|---|---|
+| 调试器 | STLINK-V3，`USB\VID_0483&PID_374F` | 序列号 `000400264D46500920373033` |
+| ST-LINK 固件 | `V3J17M10B6S1`（2025-10-17 构建） | **未升级**，S:1 属性已记录 |
+| 虚拟串口 | `COM5`，`USB\VID_0483&PID_374F&MI_02` | 115200 8N1 已验证 |
+| 板载存储 | `E:`（STLINK-V3，仅 DETAILS.TXT） | 无 mbed 盘符 |
+| 烧录 | `Erase Done. Programming Done. Verify OK.` | 日志 `records/build/2026-11-24_flash_attempt1.log` |
+| 串口输出 | `BOOT H723_EventRecorder M0 fw=0.1.0`、递增 `tick=` | `records/measurements/2026-11-24_M0_serial/` |
+| 断点 | 停在 `main` 0x080033e8（SWD，pyocd 验证） | Keil GUI 仍待用户确认 |
+| LD1(PB0) 电平 | 寄存器采样出现 0/1 翻转 | 肉眼看灯待用户确认 |
+
+仍待用户确认：**PCB 修订/正反面照片**、**跳帽实际状态**、**物理 RESET 键 ×3**、**Keil GUI 断点**。
 
 ---
 
-## M0 首次上电检查表（只上电，不烧录）
+## 上电前检查（2026-11-24 已实际执行）
 
 目的：确认板子能供电、ST-LINK 部分工作、电脑能识别调试器与虚拟串口。
 **上电本身不会改板上的旧固件**；只有执行下载/烧录才会覆盖。

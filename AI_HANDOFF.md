@@ -13,24 +13,28 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-23）
-**M0 软件部分通过，硬件待验证。**
+## 当前状态（2026-11-24 更新：板子已连接并烧录）
+**M0 硬件验收大部分完成，剩余 4 项用户侧确认。**
 - H7 固件包与 Keil H7 DFP 已补齐（见下“环境事实”）。
 - 最小工程 `firmware/h723_event_recorder`：CubeMX 6.16.1 从 NUCLEO-H723ZG 板配置生成，
   手改 `.ioc` 加 USART3（PD8/PD9，115200）与 LD1（PB0）GPIO 输出。
-  （2026-11-23 由 `firmware/M0_Bringup` 改名而来，改名前后 hex 哈希一致，见 ADR-0005；
-  历史日志/归档里的旧名是当时事实，不要当当前路径用）
+  （2026-11-23 由 `firmware/M0_Bringup` 改名而来，改名前后 hex 哈希一致，见 ADR-0005）
 - **AC6.23 编译链接通过**：0 error 0 warning；Code 13,298 B / RO 822 B / RW 16 B / ZI 1,792 B；
   hex SHA256 `368D438349E9955DCEDF813A901702FB1286F87D6BCBDC79FAE8C4845E1FD811`。
 - **可重复构建**：`tools\build_firmware.cmd` 连续两次 clean rebuild，hex 哈希一致。
-- **未烧录、未断点、未看 LED/串口**：本机未检测到 ST-LINK（`VID_0483` 为空，只有蓝牙 COM3/COM4）。
-- 项目根已有标准 git 仓库与基线提交；但本机**没有 git 命令行**（用 dulwich 创建，见 ISSUE-0001）。
+- **烧录/校验通过**（2026-11-24，用户确认旧固件不需要保留）：`UV4 -f` 日志 `Verify OK`。
+- **串口验证通过**：COM5 115200 8N1，`BOOT H723_EventRecorder M0 fw=0.1.0` + 递增 `tick=`；
+  60 s 墙钟实测平均周期 0.501 s（约 2.00 Hz）。
+- **SWD 断点验证通过**（pyocd，ADR-0006）：PC 停在 `main` 0x080033e8；PB0 寄存器采样出现 0/1 翻转。
+- **10 分钟连续运行**：见 `records/measurements/2026-11-24_M0_serial/`（证据文件 + README）。
+- 仍待用户：**肉眼确认 LED**、**物理 RESET 键 ×3**、**Keil GUI 断点**、**板卡照片/PCB 修订**。
+- 项目根已有标准 git 仓库；本机**没有 git 命令行**（用 dulwich 创建/提交，见 ISSUE-0001）。
 
-## 环境事实（已核验，2026-11-23）
+## 环境事实（已核验，2026-11-24）
 - CubeMX 6.16.1-RC2：`D:\STM32CubeMX\STM32CubeMX.exe`。无界面：`jre\bin\java.exe -jar STM32CubeMX.exe -q <脚本>`。
   **`loadboard` 会弹 “Board Project Options” 对话框导致命令行挂起** → 用 `config load <ioc>`；
   `project toolchain` 合法值是 `EWARM`/`MDK-ARM`。
-- Keil MDK 5.42（MDK Plus）：`D:\Keil_v5\UV4\UV4.exe`，命令行 `-r/-b ... -j0 -o <log>` 可构建。
+- Keil MDK 5.42（MDK Plus）：`D:\Keil_v5\UV4\UV4.exe`，命令行 `-r/-b` 构建、`-f` 烧录（`-j0 -o <log>`）。
 - AC6.23：`D:\Keil_v5\ARM\ARMCLANG\bin\armclang.exe`。**AC5 无许可**（`C9555E … compiler5`），
   所以 uvprojx 必须带 `<uAC6>1</uAC6>`：`tools/set_ac6.ps1`（UTF-8 无 BOM），`tools/build_firmware.cmd` 自动调用。
 - Keil 包根：`D:\Local\Arm\Packs`（TOOLS.INI 的 RTEPATH）。已装 `Keil.STM32H7xx_DFP 4.1.3`
@@ -38,9 +42,13 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 - STM32Cube H7 固件：`D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1`（ST 官方 GitHub tag v1.12.1 +
   固定子模块 commit 组装；596 文件/62 MB；缺 `Projects/`、`Middlewares/`，见 ISSUE-0003）。
   CubeMX 实测识别为 `STM32Cube FW_H7 V1.12.1`。
+- **ST-LINK 已连接**：STLINK-V3，`USB\VID_0483&PID_374F`，序列号 `000400264D46500920373033`，
+  固件 `V3J17M10B6S1`（未升级）；VCP = **COM5**（`...&MI_02`）。COM3/COM4 是蓝牙，别选错。
+- **Keil 命令行 `-f` 下载后目标不自动运行**，需按 RESET（ISSUE-0004）；建议在 Keil GUI 勾选
+  Flash Download 的 “Reset and Run”。
+- 验证辅助工具：pyocd 0.46.1（DSH 运行时 Python），只做复位/断点/GPIO 采样（ADR-0006）；不替代 Keil。
 - 网络：`st.com` 软件需要交互式 “Get Software”；GitHub **release 资产**下载被重置，
   但 `raw.githubusercontent.com`/`codeload.github.com`/API 可用；PyPI 可用。
-- ST-LINK：**未连接**。串口工具：VS Code Serial Monitor 可用。没有 CubeProgrammer/CubeIDE。
 - 其他：MinGW 13.1.0 是 x86 主机编译器，不能编译 MCU；VMware/Ubuntu 存在但本阶段不需要。
 
 ## M0 关键设计事实（供核对，不是实测）

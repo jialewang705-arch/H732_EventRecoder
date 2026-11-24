@@ -1,4 +1,18 @@
 # 工具目录
-未来放可重复构建/检查入口和依赖版本说明。当前不添加自动安装、下载或烧录脚本。
-本机PowerShell.ps1受执行策略限制；使用前核实执行方式，不通过全局放宽策略解决。
-命令中使用明确工作目录；不要硬编码Codex临时运行时作为项目永久依赖。
+
+放"可重复构建/检查入口"和依赖版本说明。当前包含：
+
+| 文件 | 作用 |
+|---|---|
+| `build_firmware.cmd` | 一条命令构建：先 `set_ac6.ps1` 切 AC6，再 `UV4 -r` 全量 rebuild，日志写 `records/build/firmware_build.log` |
+| `set_ac6.ps1` | 给 MDK 工程每个 Target 加 `<uAC6>1</uAC6>`（幂等、UTF-8 无 BOM）。CubeMX 重新生成工程后需要 |
+| `cubemx_gen.txt` | CubeMX 无界面生成脚本（`config load` 项目 `.ioc` + `project generate`） |
+| `m0_target_check.py` | **验证用**（pyocd）：复位后断点停在 main、采样 GPIOB_ODR 判断 PB0 是否翻转、确认核心恢复运行。不参与构建/烧录 |
+
+注意：
+- 本机 PowerShell 5.1 有执行策略限制；`.ps1` 用
+  `powershell -NoProfile -ExecutionPolicy Bypass -File ...` 调用（`build_firmware.cmd` 已这样封装）。
+- `m0_target_check.py` 依赖 `pyocd` 与 `pyelftools`（DSH 运行时 Python 已装，见 ADR-0006）。
+  其它机器需 `pip install pyocd pyelftools`；它不是构建依赖，只用于采集可复核的硬件证据。
+- 命令中使用明确工作目录（脚本里是绝对路径 + `%~dp0..`），不要硬编码 Codex/DSH 临时运行时作为项目永久依赖。
+- 构建/烧录主流程始终是 CubeMX + Keil + Arm Compiler 6；pyocd 只做验收辅助。

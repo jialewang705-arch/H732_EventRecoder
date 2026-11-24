@@ -164,21 +164,35 @@ tools\build_firmware.cmd
 
 ---
 
-## 6. 烧录与调试前要核对（未验证项）
+## 6. 烧录与调试（2026-11-24 已实机验证）
 
-工程里已有的调试配置（`MDK-ARM\h723_event_recorder.uvoptx`，CubeMX 生成）：
+工程里的调试配置（`MDK-ARM\h723_event_recorder.uvoptx`，CubeMX 生成）：
 
 - 调试器：ST-LINK（`STLink\ST-LINKIII-KEIL_SWO.dll`，`nTsel=6`）
 - Flash 算法：`STM32H72x-73x_1024.FLM`，`0x08000000`，大小 `0x100000`
-- 复位方式/接口参数由 CubeMX 模板给出
+- 板载 ST-LINK：STLINK-V3，序列号 `000400264D46500920373033`，固件 `V3J17M10B6S1`（**未升级**）
 
-**风险点**：该配置里带了一个具体的 ST-LINK 序列号 `-D00(5BA02477)`，不是本机实测到的调试器（本轮没有
-ST-LINK 连接，这是 CubeMX 模板自带的）。接上板子后第一次进
-`Options for Target → Debug → ST-Link Debugger → Settings` 时：
-- 看左边是否列出你实际插入的 ST-LINK；
-- 若提示找不到 `5BA02477`，取消 “Select by ID / 指定序列号”，改为任意 ST-LINK，保存工程。
+**实机结果**（NUCLEO-H723ZG，2026-11-24）：
+
+```bat
+"D:\Keil_v5\UV4\UV4.exe" -f firmware\h723_event_recorder\MDK-ARM\h723_event_recorder.uvprojx -j0 -o records\build\2026-11-24_flash_attempt1.log
+```
+
+日志显示 `Erase Done. Programming Done. Verify OK. Flash Load finished`，退出码 0 → **烧录/校验通过**。
+注意两点（都已记录为 ISSUE/ADR）：
+
+1. **`-f` 下载后目标不会自动运行**：需要按板上 B2 RESET（或 `pyocd reset -t stm32h723xx`）。
+   这是 Keil Flash Download 的 “Reset and Run” 选项未勾选导致，不是固件问题（ISSUE-0004）。
+   建议在 Keil GUI 里 `Options for Target → Utilities → Settings → Flash Download → Reset and Run` 勾上。
+2. 工程里带模板 ST-LINK 序列号 `-D00(5BA02477)`，但本次实际下载**没有因此失败**（Keil 仍连上了本机 ST-LINK）。
+   为稳妥起见，首次在 GUI 里调试前仍建议在
+   `Options for Target → Debug → ST-Link Debugger → Settings` 确认选中的是实际探针。
 
 不要为了让它“看起来通过”去改 Option Bytes 或升级 ST-LINK 固件。
+
+**串口/调试实测证据**（详见 `records/measurements/2026-11-24_M0_serial/`）：
+COM5 @115200 8N1 捕获到 `BOOT H723_EventRecorder M0 fw=0.1.0` 与递增 `tick=`；
+pyocd 验证断点停在 `main`（PC=0x080033e8）、PB0 采样出现 0/1 翻转、复位可重复启动。
 
 ---
 
@@ -191,14 +205,16 @@ ST-LINK 连接，这是 CubeMX 模板自带的）。接上板子后第一次进
 | CubeMX 生成后 `MX_USART3_UART_Init` 消失 | `.ioc` 里 `PD8/PD9` 是否都有 `.Mode=Asynchronous` |
 | CubeMX 命令行卡住不返回 | 是否用了 `loadboard`（会弹 “Board Project Options” 对话框）；改用 `config load` |
 | CubeMX 报找不到 H7 固件包 | `D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1` 是否存在、`package.xml` 是否完整 |
-| Keil 里设备是空的 / 找不到 STM32H723ZGTx | `D:\Local\Arm\Packs\Keil\STM32H7xx_DFP\4.1.3` 是否安装完整（本轮已装好） |
+| Keil 里设备是空的 / 找不到 STM32H723ZGTx | `D:\Local\Arm\Packs\Keil\STM32H7xx_DFP\4.1.3` 是否安装完整（已装好） |
+| `-f` 烧录成功但串口没输出 | 是否下载后没有复位运行（ISSUE-0004）：按 B2 RESET 再看 |
+| 串口选不到设备 | 选 `USB 串行设备 (COM5)`（VID_0483&PID_374F&MI_02），不是蓝牙 COM3/COM4 |
 
 ---
 
 ## 8. 本轮没有验证的事情
 
-- 烧录、断点、复位、LED 心跳、USART3 日志：**未接板，全部未验证**（详见 `records/STATUS.md`）。
+- **物理 RESET 键、USB 重插、LED 肉眼可见性、Keil GUI 断点**：待用户亲手确认（pyocd/串口已提供对应证据）。
+- 板卡 PCB 修订、跳帽实际状态、正反面照片：待用户确认并归档。
 - 固件包完整性（缺 `Projects/`、`Middlewares/`）：M0 用不到，但不算与官网 ZIP 完全一致。
 - 更高速时钟（HSE 8 MHz 来自 ST-LINK MCO、550 MHz VOS0）：本轮刻意不做，见 `records/decisions/ADR-0003`。
-- 工程改名（`M0_Bringup` → `h723_event_recorder`，ADR-0005）只验证了"固件二进制不变"；
-  改名后 Keil 调试器/Flash 配置未在实物上复测（本来也没有 ST-LINK）。
+- 电压/时钟实测（万用表/示波器）：未做。

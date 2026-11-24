@@ -1,0 +1,2 @@
+# serial capture: COM5 115200 8N1, 8s, 2026-11-24 15:00:53
+# note: timestamps are not per-line; content is raw

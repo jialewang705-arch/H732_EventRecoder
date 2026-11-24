@@ -1,0 +1,1 @@
+# capture starts 15:02:18.608, port COM5 115200 8N1, during+after re-flash

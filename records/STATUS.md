@@ -1,62 +1,59 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-23（会话 2026-11-23_02）
-当前里程碑：**M0 软件部分通过，硬件待验证**。
+更新：2026-11-24（会话 2026-11-24_01，硬件接入）
+当前里程碑：**M0 硬件验收进行中**：烧录/串口/断点/复位/长稳已通过；剩 4 项用户侧确认。
 
 ## 一句话状态
-最小固件已生成、用 Arm Compiler 6 编译链接通过，两次 clean rebuild 的 hex 哈希一致；
-**但还没有烧录、没有断点、没有 LED/串口实物观测**（本机未检测到 ST-LINK）。
+NUCLEO-H723ZG 已连接并成功烧录（`Verify OK`）；COM5 能稳定输出 `BOOT … fw=0.1.0` 与递增 `tick=`；
+SWD 断点能停在 `main`，PB0 寄存器采样证明 LED 在翻转，干净 10 分钟无复位/无停止。
+**尚未**由用户肉眼确认 LED、按物理 RESET ×3、在 Keil GUI 里跑一次断点、提供板卡照片——这 4 项完成前 M0 不结束、不打 `m0` tag。
 
 ## 已完成（有证据）
-- 环境复核：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23 路径/版本实测；
-  `RTEPATH=D:\Local\Arm\Packs`；F1 环境保留未动。
-- **H7 固件包已补齐**：`D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1`
-  （ST 官方 GitHub tag v1.12.1 + 固定子模块 commit；596 文件/62 MB）→ 见 ADR-0001。
-- **Keil H7 DFP 已安装**：`D:\Local\Arm\Packs\Keil\STM32H7xx_DFP\4.1.3`
-  （含设备 `STM32H723ZGTx` 与 Flash 算法 `STM32H72x-73x_1024.FLM`）。
-- **最小工程已生成**：`firmware/h723_event_recorder`（NUCLEO-H723ZG 板配置；USART3 VCP PD8/PD9 115200；
-  LD1 PB0 GPIO 输出；HSI PLL 192 MHz；LDO/VOS2）→ ADR-0003。
-- **工程已改名**：`firmware/M0_Bringup` → `firmware/h723_event_recorder`（ADR-0005）；
-  改名前后 `Src/Inc/startup` 与 **hex 二进制哈希完全一致**，属纯命名重构；历史日志/M0 归档保留旧名。
-- **编译/链接通过**：AC6.23，0 error 0 warning；Code 13,298 B / RO 822 B / RW 16 B / ZI 1,792 B；
-  Flash 占用 14,160 B（1.35%）；hex SHA256 `368D4383…F811`。
-- **可重复构建**：`tools\build_firmware.cmd` 连续两次 clean rebuild，hex 哈希完全相同。
-- 文档：`docs/BUILD.md`（依赖/来源/命令/失败定位）；`firmware/README.md`；构建证据
-  `records/build/2026-11-23_M0_evidence.md`；固件归档 `records/releases/M0_2026-11-23/`。
-- 版本库：项目根已建立标准 git 仓库并做基线提交（用 dulwich，本机无 git，见 ISSUE-0001）。
+- 环境复核：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；`RTEPATH=D:\Local\Arm\Packs`；F1 环境未动。
+- **H7 固件包 V1.12.1** 与 **Keil H7 DFP 4.1.3** 已补齐（ADR-0001）。
+- **最小工程** `firmware/h723_event_recorder`（USART3 VCP PD8/PD9 115200；LD1 PB0；HSI PLL 192 MHz；LDO/VOS2）。
+- **改名** `M0_Bringup` → `h723_event_recorder`（ADR-0005）：改名前后 hex 哈希一致。
+- **编译/链接通过**：AC6.23，0 error 0 warning；hex SHA256 `368D4383…F811`；可重复构建已验证。
+- **ST-LINK 识别**：STLINK-V3 `000400264D46500920373033`，固件 `V3J17M10B6S1`（未升级）；VCP=**COM5**。
+- **烧录/校验通过**（2026-11-24，用户确认旧固件不需要保留）：
+  `UV4 -f …` → `Erase Done. Programming Done. Verify OK.`（`records/build/2026-11-24_flash_attempt1.log`）。
+- **串口验证**：`BOOT H723_EventRecorder M0 fw=0.1.0` + `tick=1..`；60 s 墙钟平均周期 0.501 s（≈2.00 Hz）。
+- **断点验证（SWD/pyocd）**：复位后停在 `main` 0x080033e8；PB0 采样 `[1,1,0,0,1,1]`（LED 引脚在翻转）。
+- **复位重复（pyocd ×3）**：每次复位重新 `BOOT`、`tick` 归 1。
+- **10 分钟干净长稳**：600 s，0 次 BOOT、1239 条连续 tick、无跳号。
+- 测量原始数据：`records/measurements/2026-11-24_M0_serial/`（含 README、raw 日志、target_check）。
+- 版本库：项目根标准 git 仓库；本机无 git 命令行（dulwich 提交，ISSUE-0001）。
 
 ## 未完成 / 未验证（不要写成通过）
-- **烧录、断点、复位重复性**：未验证（无 ST-LINK）。
-- **LED 心跳、USART3 日志、运行 10 分钟**：未验证（无实物连接）。
-- 板型号/PCB 修订/跳帽状态、旧固件是否保留：**未知**，未做任何擦除或下载。
-- 供电/时钟实测（万用表/示波器）：未做；当前只是“按 UM2407 与生成代码核对”。
+- **LED 肉眼可见**：未验证（寄存器证据已有，但没让人眼看灯）。
+- **物理 RESET 键 ×3 / USB 重插**：未验证（pyocd 复位已通过）。
+- **Keil GUI 断点**：未验证（SWD 断点已通过；需用户在 Keil 里 `Ctrl+F5` 停 `main`）。
+- **板卡型号/PCB 修订/正反面照片/跳帽实际状态**：未提供。
+- 第一次 10 分钟采集开头有 4 次未归因 BOOT（干净复测为 0 次）；若用户当时按过复位，需记录确认。
+- 10 分钟采集的 tick 计数与 60 s 周期测量约差 3%（ISSUE-0005，未定论，不影响“能运行”结论）。
+- 电压/时钟实测（万用表/示波器）：未做。
 - 固件包缺 `Projects/`、`Middlewares/`（ISSUE-0003），M0 不阻塞。
 - 本机缺 git 命令行（ISSUE-0001）。
 
 ## 当前事实（新窗口不要按旧状态猜）
-- ST-LINK：**2026-11-24 14:52 复查仍未连接**：`VID_0483` 设备为空，PnP 无 STM/ST-LINK，
-  串口只有蓝牙 COM3/COM4。快照 `records/environment/2026-11-24_01_stlink_recheck.txt`。
-  首次上电（不烧录）的检查表见 `hardware/BOARD_CHECKLIST.md`。
-- 工程必须用 AC6：CubeMX 生成的是 AC5 配置且本机无 AC5 许可；`tools\build_firmware.cmd` 会自动补
-  `uAC6=1`。**CubeMX 每次重新生成后都要重新补**（ADR-0002）。
-- CubeMX 命令行不能用 `loadboard`（会弹 GUI 对话框挂起）；用 `config load <ioc>`。
-- 生成/构建可重复，但“可重复”只到主机侧；目标板行为未知。
+- **ST-LINK 已连接**：`USB\VID_0483&PID_374F`，VCP=COM5（COM3/COM4 是蓝牙）；未升级调试器固件。
+- **Keil 命令行 `-f` 下载后目标不自动运行**，需按 RESET（ISSUE-0004）；建议 GUI 勾选 “Reset and Run”。
+- 工程必须用 AC6：`tools\build_firmware.cmd` 每次幂等补 `uAC6=1`（ADR-0002）。
+- CubeMX 命令行不能用 `loadboard`（弹对话框挂起）；用 `config load <ioc>`。
+- pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
+- 固件 hex 与 `records/releases/M0_2026-11-23/M0_Bringup.hex` 哈希相同（改名不改二进制）。
 
 ## 唯一下一步
-用户把 NUCLEO-H723ZG 的 **CN1（ST-LINK USB）** 用数据线接到电脑，按
-`records/issues/ISSUE-0002_board_not_connected.md` 执行硬件验收：
-设备管理器确认 ST-LINK + VCP → 确认旧固件是否保留 → 下载 → 断点停 `main` → LED 1 Hz →
-115200 串口看到 `BOOT … fw=0.1.0` 与递增 `tick=` → 复位/重插 ≥3 次 → 10 分钟观察。
-通过后 M0 才算完成，再进入 M1（软件数据源 + 有限事件窗口）。
+用户在板前完成 4 项确认：
+1. 看 **LD1（绿色）是否约 1 Hz 闪烁**（PB0 已证实在翻转）；
+2. **按 RESET 键 3 次**（每次间隔约 2 s；配合串口采集，应每次重新出现 BOOT、tick 归 1）；
+3. 在 Keil 里打开工程 → `Ctrl+F5` 调试 → 在 `main()` 或 `USER CODE BEGIN 2` 设断点 → 确认停放；
+4. 拍板卡正反面照片（含 PCB 修订丝印）并放到 `hardware/photos/`。
+4 项完成后：更新 STATUS → 打 `m0` annotated tag（不移动 `m0-build-only`）→ 关闭 ISSUE-0002 → 进入 M1。
 
 ## 最近记录
-- [2026-11-23 M0 最小固件](sessions/2026-11-23_02_m0_bringup.md)
-- [2026-11-23 环境准备](sessions/2026-11-23_01_setup.md)
-- 版本管理规则：[docs/VERSIONING.md](../docs/VERSIONING.md)；当前里程碑 tag：`m0-build-only`
-  （只完成构建/链接，硬件未验证；硬件验收通过后再打 `m0`，不移动旧 tag，见 ADR-0004）
-- 决策：[ADR-0001 H7 包来源与版本](decisions/ADR-0001_h7_firmware_source_and_version.md)｜
-  [ADR-0002 强制 AC6](decisions/ADR-0002_keil_ac6_forced.md)｜
-  [ADR-0003 时钟/供电/内存](decisions/ADR-0003_clock_power_memory_m0.md)｜
-  [ADR-0004 里程碑版本管理](decisions/ADR-0004_milestone_versioning.md)
-- 问题：[ISSUE-0001 无 git](issues/ISSUE-0001_no_git_binary.md)｜
-  [ISSUE-0002 板未连接](issues/ISSUE-0002_board_not_connected.md)｜
-  [ISSUE-0003 固件包不完整](issues/ISSUE-0003_h7_package_incomplete.md)
+- [2026-11-24 M0 硬件接入：烧录/串口/断点/长稳](sessions/2026-11-24_01_m0_hardware.md)
+- [2026-11-23 M0 最小固件](sessions/2026-11-23_02_m0_bringup.md)｜[2026-11-23 环境准备](sessions/2026-11-23_01_setup.md)
+- 测量原始数据：[2026-11-24 M0 串口/目标检查](measurements/2026-11-24_M0_serial/README.md)
+- 版本管理：[docs/VERSIONING.md](../docs/VERSIONING.md)；tag `m0-build-only`（只完成构建，硬件通过后再打 `m0`）
+- 决策：[ADR-0001 H7 包](decisions/ADR-0001_h7_firmware_source_and_version.md)｜[ADR-0002 AC6](decisions/ADR-0002_keil_ac6_forced.md)｜[ADR-0003 时钟/供电/内存](decisions/ADR-0003_clock_power_memory_m0.md)｜[ADR-0004 版本管理](decisions/ADR-0004_milestone_versioning.md)｜[ADR-0005 改名](decisions/ADR-0005_rename_to_h723_event_recorder.md)｜[ADR-0006 pyocd 验证](decisions/ADR-0006_pyocd_verification.md)
+- 问题：[ISSUE-0001 无 git](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)
