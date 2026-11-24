@@ -4,8 +4,9 @@
 
 ## 一句话状态
 NUCLEO-H723ZG 已连接并成功烧录（`Verify OK`）；COM5 能稳定输出 `BOOT … fw=0.1.0` 与递增 `tick=`；
-SWD 断点能停在 `main`，**LED 目视约 1 Hz 闪烁**，**物理 RESET ×3 通过**，干净 10 分钟无复位/无停止。
-**尚未**在 Keil GUI 里跑一次断点、提供板卡修订信息——这 2 项完成前 M0 不结束、不打 `m0` tag。
+SWD 断点能停在 `main`，**LED 目视约 1 Hz 闪烁**，**物理 RESET ×3 通过**，干净 10 分钟无复位/无停止；
+板卡照片已核对（贴纸 `NUCLEO-H723ZG`/`NUH723ZG$AT2`，丝印 **`MB1364E`**，对应 `MB1364-H723ZG-E01`）。
+**只剩 1 项**：在 Keil GUI 里亲手跑一次断点；完成前 M0 不结束、不打 `m0` tag。
 
 ## 已完成（有证据）
 - 环境复核：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；`RTEPATH=D:\Local\Arm\Packs`；F1 环境未动。
@@ -24,14 +25,16 @@ SWD 断点能停在 `main`，**LED 目视约 1 Hz 闪烁**，**物理 RESET ×3 
 - **LED 目视确认**：用户确认 LD1 绿色约 1 秒亮灭一次（`led_visual_user_confirm.txt`）。
 - **MCU 身份读取**（SWD）：DEV_ID 0x483（H72x/73x）、Cortex-M7 r1p2、UID、FLASH_SIZE=1024 KB
   （`mcu_id.txt`）。
+- **板卡照片核对**：贴纸 `NUCLEO-H723ZG` / `NUH723ZG$AT2`；PCB 丝印 **`MB1364E`**
+  → 对应 UM2407 的 `MB1364-H723ZG-E01`；照片与查验记录在 `hardware/photos/`。
 - **10 分钟干净长稳**：600 s，0 次 BOOT、1239 条连续 tick、无跳号。
 - 测量原始数据：`records/measurements/2026-11-24_M0_serial/`（含 README、raw 日志、target_check）。
 - 版本库：项目根标准 git 仓库；本机无 git 命令行（dulwich 提交，ISSUE-0001）。
 
 ## 未完成 / 未验证（不要写成通过）
-- **Keil GUI 断点**：未验证（SWD 断点已通过；需用户在 Keil 里 `Ctrl+F5` 停 `main`）。
-- **板卡修订/序列号信息**：未记录（UM2407 给出该产品主板的 board reference 为 `MB1364-H723ZG-E01`，
-  需要用户读板上贴纸确认，或提供一张照片由 AI 辨认；整板高清照不是必须）。
+- **Keil GUI 断点**：未验证（SWD 断点已通过；需用户在 Keil 里 `Ctrl+F5` 停 `main`）——这是 M0 唯一剩余项。
+- 非阻塞的未核对项：贴纸序列号行、跳帽逐脚位置（照片看不清；板子已在 3V3/USB 下正常工作）、
+  上方红/黑线缆是否接外部电源（见 `hardware/photos/2026-11-24_photo_verification.md`）。
 - 第一次 10 分钟采集开头有 4 次未归因 BOOT（干净复测为 0 次）；若用户当时按过复位，需记录确认。
 - 10 分钟采集的 tick 计数与 60 s 周期测量约差 3%（ISSUE-0005，未定论，不影响“能运行”结论）。
 - 电压/时钟实测（万用表/示波器）：未做。
@@ -47,10 +50,10 @@ SWD 断点能停在 `main`，**LED 目视约 1 Hz 闪烁**，**物理 RESET ×3 
 - 固件 hex 与 `records/releases/M0_2026-11-23/M0_Bringup.hex` 哈希相同（改名不改二进制）。
 
 ## 唯一下一步
-用户在板前完成 2 项确认：
-1. 在 Keil 里打开工程 → `Ctrl+F5` 调试 → 在 `main()` 或 `USER CODE BEGIN 2` 设断点 → 确认停放；
-2. 读板上贴纸的 `MB1364-...` 行/序列号（看不清就随手拍一张放到 `hardware/photos/`，AI 可读图辨认）。
-2 项完成后：更新 STATUS → 打 `m0` annotated tag（不移动 `m0-build-only`）→ 关闭 ISSUE-0002 → 进入 M1。
+在 Keil 里打开 `firmware\h723_event_recorder\MDK-ARM\h723_event_recorder.uvprojx` →
+`Ctrl+F5` 调试 → 在 `main()` 或 `/* USER CODE BEGIN 2 */` 设断点 → F5 运行 → 确认停在断点 → 停止调试。
+建议顺手勾选 `Utilities → Settings → Flash Download → "Reset and Run"`（ISSUE-0004）。
+这一步通过后：更新 STATUS → 打 `m0` annotated tag（不移动 `m0-build-only`）→ 关闭 ISSUE-0002 → 进入 M1。
 
 ## 最近记录
 - [2026-11-24 M0 硬件接入：烧录/串口/断点/长稳](sessions/2026-11-24_01_m0_hardware.md)

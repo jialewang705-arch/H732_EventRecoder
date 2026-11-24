@@ -30,7 +30,9 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 - **物理 RESET 键 ×3 已通过**：`physical_reset_raw.txt`，BOOT 恰好 3 次、每次 tick 归 1。
 - **LED 目视确认**：用户确认 LD1 绿色约 1 秒亮灭一次（`led_visual_user_confirm.txt`）。
 - **MCU 身份（SWD 读）**：DEV_ID 0x483、Cortex-M7 r1p2、UID `00130025…`、Flash 1024 KB（`mcu_id.txt`）。
-- 仍待用户：**Keil GUI 断点**、**板卡修订贴纸信息**（UM2407 给出主板 reference `MB1364-H723ZG-E01`）。
+- **板卡已拍照核对**：贴纸 `NUCLEO-H723ZG`/`NUH723ZG$AT2`；PCB 丝印 `MB1364E`
+  （= UM2407 的 `MB1364-H723ZG-E01`）；记录 `hardware/photos/2026-11-24_photo_verification.md`。
+- 仍待用户：**Keil GUI 断点**（M0 唯一剩余项）。
 - 项目根已有标准 git 仓库；本机**没有 git 命令行**（用 dulwich 创建/提交，见 ISSUE-0001）。
 
 ## 环境事实（已核验，2026-11-24）

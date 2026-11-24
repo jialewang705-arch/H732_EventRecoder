@@ -1,6 +1,6 @@
 # ISSUE-0002：没有检测到 ST-LINK，M0 硬件验收（烧录/调试/LED/串口）全部未验证
 
-状态：**已连接，除 Keil GUI 断点与板卡修订贴纸外全部验证通过**（LED 目视已由用户确认）。
+状态：**已连接，除 Keil GUI 断点外全部验证通过**；该断点为 M0 唯一剩余用户侧项目。
 
 ## 2026-11-24 更新：板子已连接，用户确认旧固件不需要保留
 
@@ -22,7 +22,7 @@
 | 心跳周期 | ✅ 60 s 墙钟实测平均 0.501 s（约 2.00 Hz） | 见 session 记录 §5 |
 | 10 分钟运行 | ✅ 干净采集 600 s：0 BOOT、1239 连续 tick、无跳号 | `soak_10min_clean_raw.txt` |
 | Keil GUI 断点 | ⬜ 待用户 | 需要用户在 Keil 里 Ctrl+F5 操作（SWD 断点已由 pyocd 验证） |
-| 板卡修订/序列号 | ⬜ 待用户 | UM2407：主板 reference `MB1364-H723ZG-E01`；读板上贴纸或提供照片即可 |
+| **板卡识别（照片）** | ✅ 贴纸 `NUCLEO-H723ZG`/`NUH723ZG$AT2`；丝印 **`MB1364E`**（=UM2407 的 `MB1364-H723ZG-E01`） | `hardware/photos/2026-11-24_photo_verification.md` |
 
 补充发现：Keil 命令行 `-f` 下载后目标**不会自动运行**，需按 RESET（ISSUE-0004）；
 而"打开 COM5 串口不会复位目标"已用实验排除（`port_open_reset_test.txt`）。

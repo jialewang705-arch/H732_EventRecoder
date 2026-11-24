@@ -12,8 +12,15 @@
 | 串口输出 | `BOOT H723_EventRecorder M0 fw=0.1.0`、递增 `tick=` | `records/measurements/2026-11-24_M0_serial/` |
 | 断点 | 停在 `main` 0x080033e8（SWD，pyocd 验证） | Keil GUI 仍待用户确认 |
 | LD1(PB0) 电平 | 寄存器采样出现 0/1 翻转 | 肉眼看灯待用户确认 |
+| **产品贴纸** | `NUCLEO-H723ZG` / `NUH723ZG$AT2` | 照片：`hardware/photos/2026-11-24_NUCLEO-H723ZG_top_view.jpg` |
+| **PCB 修订（丝印）** | **`MB1364E`** | UM2407 §10.3 对应 `MB1364-H723ZG-E01`；本地原理图 `H723_MB1364_E01.pdf` |
+| MCU 封装 | LQFP144（板中央） | 与工程器件 `STM32H723ZGTx` 一致 |
+| ST-LINK 指示灯 | LD5 绿色常亮；LD4 红色（COM 默认色，正常） | UM2407 §7.6.1 |
+| 照片查验记录 | 见 `hardware/photos/2026-11-24_photo_verification.md` | 原图 SHA256 `EEC75831…76F5` |
 
-仍待用户确认：**PCB 修订/正反面照片**、**跳帽实际状态**、**物理 RESET 键 ×3**、**Keil GUI 断点**。
+仍待确认：**Keil GUI 断点**（用户在 Keil 里 Ctrl+F5 停 `main`）。
+照片里看不清的部分：贴纸序列号行、跳帽逐脚位置（IDD 跳帽在位；板子在 3V3/USB 供电下工作正常）、
+上方红/黑线缆是否接外部电源。
 
 ---
 
