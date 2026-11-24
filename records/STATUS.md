@@ -28,13 +28,14 @@ M1 已开始：**T0 工程脚手架完成**——`firmware/app` 骨架、Keil �
   **`m0`（2026-11-24，硬件验收通过；tag 对象 `1ee0be63` → commit `8218bd62`）**。
 - **M1-T0（2026-11-24）**：`firmware/app/app_m1.{h,c}` 骨架 + `tools/sync_keil_sources.ps1`（幂等注入
   Keil 源码组/include 路径）+ `tests/host` 主机单测 runner；`build_firmware.cmd` 改为
-  sync→AC6→rebuild 三步；Keil 0 error 0 warning（Code 13,322 B），主机单测通过
-  （`records/build/2026-11-24_m1_t0_evidence.md`）。
+  sync→AC6→rebuild 三步；Keil 0 error 0 warning（Code 13,322 B），主机单测通过；
+  **19:33 已烧录并做板上回归**（`Verify OK`、复位后 BOOT+tick、main 断点命中、PB0 翻转、
+  map 证明 app 模块被调用）。
+  证据：`records/build/2026-11-24_m1_t0_evidence.md`、`records/measurements/2026-11-24_M1_T0_flash/`。
 
 ## 未完成 / 未验证（不阻塞 M0，属 M1+ 或非必需）
 - M1 剩余任务：T1 时间基准 → T2 环形缓存 → T3 240 Hz 合成源 → T4 事件窗口 → T5 帧协议/导出 →
   T6 主机解析 → T7 验收 → T8 文档/tag `m1`（进度见 `docs/M1_PLAN.md`）。
-- M1-T0 未烧录：Keil GUI 仍占着 ST-LINK；T0 只承诺构建/主机测试，固件行为与 M0 相同。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
@@ -43,7 +44,8 @@ M1 已开始：**T0 工程脚手架完成**——`firmware/app` 骨架、Keil �
 
 ## 当前事实（新窗口不要按旧状态猜）
 - ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）；
-  2026-11-24 晚 Keil GUI 调试会话仍占用探针（pyocd 无法连接），上板前先在 Keil 里 `Ctrl+F5` 退出。
+  2026-11-24 19:33 已成功烧录 T0 固件（`Verify OK`），pyocd 可正常访问探针。
+  注意：Keil GUI 进程可能仍开着；**烧录/调试前确认它没有停在调试会话里**。
 - **Keil 命令行 `-f` 下载后目标不自动运行**，需按 RESET（ISSUE-0004）；建议 GUI 勾选 “Reset and Run”。
 - 工程必须用 AC6：`tools\build_firmware.cmd` 每次幂等补 `uAC6=1`（ADR-0002）。
 - **构建前会同步自定义源码组**：`tools/sync_keil_sources.ps1` 按 `tools/keil_sources.json` 注入
@@ -55,12 +57,11 @@ M1 已开始：**T0 工程脚手架完成**——`firmware/app` 骨架、Keil �
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
 ## 唯一下一步（T1 时间基准）
-1. 先关掉 Keil 调试会话（释放 ST-LINK），否则无法烧录验证。
-2. `.ioc` 增加 TIM2（1 MHz 自由运行 + 溢出中断）、TIM6（240 Hz 更新中断）、PC13 EXTI 与所需 NVIC；
+1. `.ioc` 增加 TIM2（1 MHz 自由运行 + 溢出中断）、TIM6（240 Hz 更新中断）、PC13 EXTI 与所需 NVIC；
    重新生成 → `tools\build_firmware.cmd`（自动 sync+AC6）→ 构建通过。
-3. 实现 `firmware/bsp/timebase.{h,c}`（64 位 µs，32 位回绕扩展）与 `boot_id`（RTC 备份寄存器 + UID），
+2. 实现 `firmware/bsp/timebase.{h,c}`（64 位 µs，32 位回绕扩展）与 `boot_id`（RTC 备份寄存器 + UID），
    主机回绕单测 + 板上串口打印时间戳/复位计数验证。
-4. 预估 3 h；完成后再进 T2 环形缓存。
+3. 预估 3 h；完成后再进 T2 环形缓存。
 
 ## 最近记录
 - [2026-11-24 M1-T0 工程脚手架](sessions/2026-11-24_03_m1_t0.md)

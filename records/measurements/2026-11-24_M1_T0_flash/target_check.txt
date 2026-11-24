@@ -1,0 +1,10 @@
+ELF main() address = 0x080033f9 (breakpoint at 0x080033f8)
+target state after connect: State.HALTED
+after reset+run: halted=True state=State.HALTED pc=0x080033f8
+PB0 samples while running: [1, 1, 0, 0, 1, 1]
+while running: pc=0x08000648 (inside firmware loop, not at main)
+after final resume: running=True
+
+RESULT breakpoint_at_main = True
+RESULT led_pin_toggles   = True
+RESULT core_left_running = True

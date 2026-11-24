@@ -1,0 +1,15 @@
+# M1-T0 firmware flash regression: COM5 115200 8N1, capture after pyocd reset
+# time: 2026-11-24 19:33:25
+# hex sha256: 2B1BC1F68E2E46083003780E12D4B80D36B67F025F30FDABEEBF47BE5E760523
+tick=4
+tick=5
+tick=6
+tick=7
+tick=8
+tick=9
+tick=10
+tick=11
+tick=12
+tick=13
+tick=14
+tick=15
