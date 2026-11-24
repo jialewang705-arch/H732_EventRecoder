@@ -1,0 +1,16 @@
+{
+  "_comment": "Keil uvprojx 自定义源码组清单；由 tools/sync_keil_sources.ps1 幂等注入（CubeMX 重新生成工程后重跑）。路径相对于 MDK-ARM 目录。",
+  "include_paths": [
+    "../../app",
+    "../../protocol",
+    "../../bsp"
+  ],
+  "groups": [
+    {
+      "name": "M1/App",
+      "files": [
+        "../../app/app_m1.c"
+      ]
+    }
+  ]
+}

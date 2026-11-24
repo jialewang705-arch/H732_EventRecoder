@@ -22,6 +22,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <string.h>
+#include "app_m1.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -135,6 +136,9 @@ int main(void)
    */
   app_log_str("\r\n");
   app_log_str("BOOT H723_EventRecorder M0 fw=" APP_FW_VERSION "\r\n");
+
+  /* M1 应用层初始化（时间基准/环缓存/窗口状态机；当前为 T0 空实现） */
+  app_m1_init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -144,6 +148,8 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    app_m1_poll();
+
     HAL_GPIO_TogglePin(LD1_GREEN_GPIO_Port, LD1_GREEN_Pin);
 
     g_boot_tick++;

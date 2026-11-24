@@ -4,10 +4,13 @@
 
 | 文件 | 作用 |
 |---|---|
-| `build_firmware.cmd` | 一条命令构建：先 `set_ac6.ps1` 切 AC6，再 `UV4 -r` 全量 rebuild，日志写 `records/build/firmware_build.log` |
+| `build_firmware.cmd` | 一条命令构建：`sync_keil_sources.ps1` 注入自定义源码 → `set_ac6.ps1` 切 AC6 → `UV4 -r` 全量 rebuild，日志写 `records/build/firmware_build.log` |
 | `set_ac6.ps1` | 给 MDK 工程每个 Target 加 `<uAC6>1</uAC6>`（幂等、UTF-8 无 BOM）。CubeMX 重新生成工程后需要 |
+| `sync_keil_sources.ps1` / `.cmd` | 按 `tools/keil_sources.json` 幂等注入自定义源码组与 include 路径（CubeMX 重生成工程后恢复）；内部会校验 XML 合法、无 BOM 写回 |
+| `keil_sources.json` | 上面脚本的清单：组名、源文件（相对 MDK-ARM 路径）、include 路径 |
 | `cubemx_gen.txt` | CubeMX 无界面生成脚本（`config load` 项目 `.ioc` + `project generate`） |
 | `m0_target_check.py` | **验证用**（pyocd）：复位后断点停在 main、采样 GPIOB_ODR 判断 PB0 是否翻转、确认核心恢复运行。不参与构建/烧录 |
+| `../tests/host/run_tests.cmd` | 主机侧纯 C 单元测试（MinGW gcc），不占板子；产物在 `tests/host/build/`（gitignore） |
 
 注意：
 - 本机 PowerShell 5.1 有执行策略限制；`.ps1` 用

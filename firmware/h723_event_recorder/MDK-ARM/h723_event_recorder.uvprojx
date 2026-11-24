@@ -333,7 +333,7 @@
               <MiscControls />
               <Define>USE_PWR_LDO_SUPPLY,USE_HAL_DRIVER,STM32H723xx</Define>
               <Undefine />
-              <IncludePath>../Inc;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include</IncludePath>
+              <IncludePath>../Inc;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include;../../app;../../protocol;../../bsp</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -626,6 +626,18 @@
               <FileName>system_stm32h7xx.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Src/system_stm32h7xx.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+              
+        
+        <Group>
+          <GroupName>M1/App</GroupName>
+          <Files>
+            <File>
+              <FileName>app_m1.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../app/app_m1.c</FilePath>
             </File>
           </Files>
         </Group>

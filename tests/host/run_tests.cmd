@@ -1,0 +1,41 @@
+@echo off
+rem run_tests.cmd - host-side pure C unit tests (MinGW gcc)
+rem
+rem Notes:
+rem   * compiles only HAL-free modules from firmware/app|protocol|bsp;
+rem   * test binaries go to tests\host\build (git-ignored);
+rem   * when adding tests, append their .c files to the compile command below.
+rem
+rem Usage: tests\host\run_tests.cmd from any directory.
+
+setlocal
+set ROOT=%~dp0..\..
+set GCC=D:\MinGW\x86_64-13.1.0-release-win32-seh-msvcrt-rt_v11-rev1\mingw64\bin\gcc.exe
+if not exist "%GCC%" set GCC=gcc
+
+set OUT=%ROOT%\tests\host\build
+if not exist "%OUT%" mkdir "%OUT%"
+
+set INCLUDES=-I"%ROOT%\firmware\app" -I"%ROOT%\firmware\protocol" -I"%ROOT%\firmware\bsp"
+set CFLAGS=-std=c11 -Wall -Wextra -Werror -O1 -g
+
+echo [1/2] compiling tests ...
+"%GCC%" %CFLAGS% %INCLUDES% ^
+  "%ROOT%\tests\host\test_smoke.c" ^
+  "%ROOT%\firmware\app\app_m1.c" ^
+  -o "%OUT%\test_smoke.exe"
+if errorlevel 1 (
+  echo [FAIL] compile
+  exit /b 1
+)
+
+echo [2/2] running tests ...
+"%OUT%\test_smoke.exe"
+if errorlevel 1 (
+  echo [FAIL] test_smoke
+  exit /b 1
+)
+
+echo.
+echo ALL HOST TESTS PASSED
+exit /b 0

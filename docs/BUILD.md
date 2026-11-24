@@ -138,7 +138,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\set_ac6.ps1 -Project f
 tools\build_firmware.cmd
 ```
 
-内部做三件事：跑 `set_ac6.ps1` → `UV4.exe -r <uvprojx> -j0 -o records\build\firmware_build.log` → 打印日志。
+内部做三件事：
+1. `tools/sync_keil_sources.ps1`：把 `firmware/app|protocol|bsp` 的自定义源码组/include 路径
+   幂等注入 `uvprojx`（CubeMX 重新生成工程后也不会丢）；
+2. `tools/set_ac6.ps1`：切到 Arm Compiler 6；
+3. `UV4.exe -r <uvprojx> -j0 -o records\build\firmware_build.log`：全量 rebuild 并打印日志。
 `-r` 是 rebuild all（clean build），保证每次都是全量编译，便于对比。
 
 **本轮实测结果（2026-11-23，AC6.23，0 error 0 warning；工程改名后复验一致）**：

@@ -25,14 +25,21 @@ if not exist "%PROJ%" (
 if not exist "%LOGDIR%" mkdir "%LOGDIR%"
 if exist "%LOG%" del /f /q "%LOG%"
 
-echo [1/2] selecting Arm Compiler 6 ...
+echo [1/3] syncing custom source groups into Keil project ...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT%\tools\sync_keil_sources.ps1" -Project "%PROJ%"
+if errorlevel 1 (
+  echo [ERROR] sync_keil_sources.ps1 failed
+  exit /b 1
+)
+
+echo [2/3] selecting Arm Compiler 6 ...
 powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT%\tools\set_ac6.ps1" -Project "%PROJ%"
 if errorlevel 1 (
   echo [ERROR] set_ac6.ps1 failed
   exit /b 1
 )
 
-echo [2/2] rebuilding with Keil uVision ...
+echo [3/3] rebuilding with Keil uVision ...
 rem -r = rebuild all target files (clean build), so the result is comparable run to run
 "D:\Keil_v5\UV4\UV4.exe" -r "%PROJ%" -j0 -o "%LOG%"
 set RC=%ERRORLEVEL%

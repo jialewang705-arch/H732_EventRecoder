@@ -1,11 +1,12 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-24（会话 2026-11-24_01，M0 完成）
-当前里程碑：**M0 完成**（构建链路 + 硬件验收全部通过）；下一阶段 **M1 软件数据源 + 有限事件窗口**。
+更新：2026-11-24（会话 2026-11-24_03，M1-T0 完成）
+当前里程碑：**M1 进行中**（M0 已完成并 tag `m0`）；当前在 M1 的 T0 之后，下一步 **T1 时间基准**。
 
 ## 一句话状态
-NUCLEO-H723ZG 上跑通了本项目自建固件：烧录/校验、USART3 日志、LED 1 Hz 心跳、SWD 与 **Keil GUI 断点命中**、
-物理 RESET ×3、10 分钟连续运行全部有证据；板卡/芯片身份（`MB1364E`、`NUH723ZG$AT2`、DEV_ID 0x483、1 MB Flash）
-已核对。**M0 通过。**
+M0 全部通过（构建/烧录/串口/LED/断点/复位/长稳/板卡核对，tag `m0`）。
+M1 已开始：**T0 工程脚手架完成**——`firmware/app` 骨架、Keil 源码幂等注入脚本、
+主机单测 runner 全部打通；Keil 构建 0 error 0 warning，主机冒烟测试通过。
+下一步 T1：TIM2 1 MHz 时间基准 + boot_id。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -25,8 +26,15 @@ NUCLEO-H723ZG 上跑通了本项目自建固件：烧录/校验、USART3 日志�
 - 版本库：git 仓库；**Git 2.56.1 已安装**（`D:\Tools\PortableGit`，用户 PATH），历史/提交/tag 已验证；
   里程碑 tag：`m0-build-only`（2026-11-23，仅构建，commit `51e886b4`）→
   **`m0`（2026-11-24，硬件验收通过；tag 对象 `1ee0be63` → commit `8218bd62`）**。
+- **M1-T0（2026-11-24）**：`firmware/app/app_m1.{h,c}` 骨架 + `tools/sync_keil_sources.ps1`（幂等注入
+  Keil 源码组/include 路径）+ `tests/host` 主机单测 runner；`build_firmware.cmd` 改为
+  sync→AC6→rebuild 三步；Keil 0 error 0 warning（Code 13,322 B），主机单测通过
+  （`records/build/2026-11-24_m1_t0_evidence.md`）。
 
 ## 未完成 / 未验证（不阻塞 M0，属 M1+ 或非必需）
+- M1 剩余任务：T1 时间基准 → T2 环形缓存 → T3 240 Hz 合成源 → T4 事件窗口 → T5 帧协议/导出 →
+  T6 主机解析 → T7 验收 → T8 文档/tag `m1`（进度见 `docs/M1_PLAN.md`）。
+- M1-T0 未烧录：Keil GUI 仍占着 ST-LINK；T0 只承诺构建/主机测试，固件行为与 M0 相同。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
@@ -34,19 +42,28 @@ NUCLEO-H723ZG 上跑通了本项目自建固件：烧录/校验、USART3 日志�
 - 固件包缺 `Projects/`、`Middlewares/`（ISSUE-0003）：M0 不阻塞，M2/M3 前补齐。
 
 ## 当前事实（新窗口不要按旧状态猜）
-- ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）。
+- ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）；
+  2026-11-24 晚 Keil GUI 调试会话仍占用探针（pyocd 无法连接），上板前先在 Keil 里 `Ctrl+F5` 退出。
 - **Keil 命令行 `-f` 下载后目标不自动运行**，需按 RESET（ISSUE-0004）；建议 GUI 勾选 “Reset and Run”。
 - 工程必须用 AC6：`tools\build_firmware.cmd` 每次幂等补 `uAC6=1`（ADR-0002）。
+- **构建前会同步自定义源码组**：`tools/sync_keil_sources.ps1` 按 `tools/keil_sources.json` 注入
+  `M1/App` 等组与 `../../app;../../protocol;../../bsp` include 路径（CubeMX 重生成工程后也不会丢）。
+- 自定义代码目录：`firmware/app`（纯 C，可主机单测）、`firmware/protocol`、`firmware/bsp`；
+  主机测试 `tests/host/run_tests.cmd`（MinGW gcc，产物 `tests/host/build/` 不入库）。
 - CubeMX 命令行不能用 `loadboard`（弹对话框挂起）；用 `config load <ioc>`。
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M1 起点）
-M1 计划草案：[`docs/M1_PLAN.md`](../docs/M1_PLAN.md)（软件数据源 + 有限事件窗口，约 25 h）。
-计划已列出 5 个默认决策待用户确认；确认后从 **T0 工程脚手架**开始（目录骨架 + Keil 源码注入脚本 + 主机单测 runner）。
-M1 第一个可验收点：板上能按 240 Hz 产生带序号/时间戳的样本，并在串口看到统计。
+## 唯一下一步（T1 时间基准）
+1. 先关掉 Keil 调试会话（释放 ST-LINK），否则无法烧录验证。
+2. `.ioc` 增加 TIM2（1 MHz 自由运行 + 溢出中断）、TIM6（240 Hz 更新中断）、PC13 EXTI 与所需 NVIC；
+   重新生成 → `tools\build_firmware.cmd`（自动 sync+AC6）→ 构建通过。
+3. 实现 `firmware/bsp/timebase.{h,c}`（64 位 µs，32 位回绕扩展）与 `boot_id`（RTC 备份寄存器 + UID），
+   主机回绕单测 + 板上串口打印时间戳/复位计数验证。
+4. 预估 3 h；完成后再进 T2 环形缓存。
 
 ## 最近记录
+- [2026-11-24 M1-T0 工程脚手架](sessions/2026-11-24_03_m1_t0.md)
 - [2026-11-24 安装 Git 并接管版本库](sessions/2026-11-24_02_git_install.md)
 - [2026-11-24 M0 硬件接入：烧录/串口/断点/复位/长稳](sessions/2026-11-24_01_m0_hardware.md)
 - [2026-11-23 M0 最小固件](sessions/2026-11-23_02_m0_bringup.md)｜[2026-11-23 环境准备](sessions/2026-11-23_01_setup.md)

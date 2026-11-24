@@ -5,6 +5,19 @@
 `docs/PROTOCOL_DRAFT.md`、`references/planning/project_specs.md`（§3/§4/§6）。
 本计划里的速率/窗口/缓存大小是**候选目标**，最终以实测与资源预算为准，目标与实测分开记录。
 
+## 实施进度（每完成一项勾选并写证据）
+
+- [x] **T0 工程脚手架**（2026-11-24）：`firmware/app` 骨架 + Keil 源码注入脚本 + 主机单测 runner；
+      主机冒烟测试通过；Keil 0 error 0 warning；证据见 `records/sessions/2026-11-24_03_m1_t0.md`
+- [ ] T1 时间基准（TIM2 1 MHz + boot_id）
+- [ ] T2 环形缓存
+- [ ] T3 240 Hz 合成源
+- [ ] T4 事件窗口 + 按键/UART 触发
+- [ ] T5 帧协议 + CRC32 + UART 导出
+- [ ] T6 主机解析工具
+- [ ] T7 验收测试（A1–A8）
+- [ ] T8 文档/记录/tag `m1`
+
 ---
 
 ## 1. 目标与完成定义（M1 DoD）

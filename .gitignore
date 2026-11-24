@@ -35,3 +35,6 @@ records/build/*.map
 records/build/*.axf
 # Keil auto-generated Event Recorder stub (created when a debug session starts)
 firmware/**/MDK-ARM/EventRecorderStub.scvd
+
+# Host unit-test build products (tests/host/run_tests.cmd)
+tests/host/build/
