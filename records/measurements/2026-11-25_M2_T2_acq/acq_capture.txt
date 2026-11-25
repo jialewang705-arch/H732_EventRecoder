@@ -1,0 +1,11 @@
+
+BOOT H723_EventRecorder M2 fw=0.7.2-rtos-t2 boot=0x65020015 bk=1 tbclk=96000000 tb_rc=0
+HEALTH t=0 hal=10 heap=19968 min=19968 | ring p=0 ovw=0 cnt=0 isr=0 | acq=1(479) cmd=0(351) win=0(479) exp=0(479) | q smp=016 drop=0 trig=04 uart=032 exp=02 led=1
+HEALTH t=1000 hal=1010 heap=19968 min=19968 | ring p=240 ovw=0 cnt=240 isr=240 | acq=241(478) cmd=1(351) win=1(479) exp=1(479) | q smp=016 drop=0 trig=04 uart=032 exp=02 led=0
+HEALTH t=2000 hal=2010 heap=19968 min=19968 | ring p=479 ovw=0 cnt=479 isr=479 | acq=481(478) cmd=2(351) win=2(479) exp=2(479) | q smp=016 drop=0 trig=04 uart=032 exp=02 led=1
+HEALTH t=3000 hal=3010 heap=19968 min=19968 | ring p=719 ovw=0 cnt=719 isr=719 | acq=721(478) cmd=3(351) win=3(479) exp=3(479) | q smp=016 drop=0 trig=04 uart=032 exp=02 led=0
+HEALTH t=4000 hal=4010 heap=19968 min=19968 | ring p=959 ovw=0 cnt=959 isr=959 | acq=961(478) cmd=4(351) win=4(479) exp=4(479) | q smp=016 drop=0 trig=04 uart=032 exp=02 led=1
+HEALTH t=5000 hal=5010 heap=19968 min=19968 | ring p=1199 ovw=0 cnt=1199 isr=1199 | acq=1201(478) cmd=5(351) win=5(479) exp=5(479) | q smp=016 drop=0 trig=04 uart=032 exp=02 led=0
+HEALTH t=6000 hal=6010 heap=19968 min=19968 | ring p=1439 ovw=0 cnt=1439 isr=1439 | acq=1441(478) cmd=6(351) win=6(479) exp=6(479) | q smp=016 drop=0 trig=04 uart=032 exp=02 led=1
+HEALTH t=7000 hal=7010 heap=19968 min=19968 | ring p=1679 ovw=0 cnt=1679 isr=1679 | acq=1681(478) cmd=7(351) win=7(479) exp=7(479) | q smp=016 drop=0 trig=04 uart=032 exp=02 led=0
+HEALTH t=8000 hal=8010 heap=19968 min=19968 | ring p=1919 ovw=0 cnt=1919 isr=1919 | acq=1921(478) cmd=8(351) win=8(479) exp=8(479) | q smp=016 drop=0 trig=04 uart=032 exp=02 led=1

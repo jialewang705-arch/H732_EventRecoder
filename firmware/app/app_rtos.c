@@ -8,12 +8,17 @@
 #include <string.h>
 
 #include "main.h"
+#include "app_m1.h"
+#include "tim6_sample.h"
 
 extern UART_HandleTypeDef huart3;
 
 QueueHandle_t g_q_trigger = NULL;
 QueueHandle_t g_q_uart_rx = NULL;
 QueueHandle_t g_q_export = NULL;
+QueueHandle_t g_q_sample_ts = NULL;
+
+volatile uint32_t g_acq_ts_drops = 0U;
 
 TaskHandle_t g_task_acq = NULL;
 TaskHandle_t g_task_cmd = NULL;
@@ -78,9 +83,14 @@ void app_rtos_init(void)
     g_q_trigger = xQueueCreate(APP_Q_TRIGGER_DEPTH, sizeof(app_trigger_msg_t));
     g_q_uart_rx = xQueueCreate(APP_Q_UART_RX_DEPTH, sizeof(uint8_t));
     g_q_export = xQueueCreate(APP_Q_EXPORT_DEPTH, sizeof(app_export_msg_t));
-    if ((g_q_trigger == NULL) || (g_q_uart_rx == NULL) || (g_q_export == NULL)) {
+    g_q_sample_ts = xQueueCreate(APP_Q_SAMPLE_DEPTH, sizeof(uint64_t));
+    if ((g_q_trigger == NULL) || (g_q_uart_rx == NULL) ||
+        (g_q_export == NULL) || (g_q_sample_ts == NULL)) {
         rtos_fatal("queue");
     }
+
+    /* M1 的环/窗口静态缓冲在 RTOS 下也要初始化（T2 起由 acq 任务生产样本） */
+    app_m1_init();
 
     create_task(task_acq, "acq", APP_TASK_ACQ_STACK, APP_TASK_ACQ_PRIO, &g_task_acq);
     create_task(task_cmd, "cmd", APP_TASK_CMD_STACK, APP_TASK_CMD_PRIO, &g_task_cmd);
@@ -89,8 +99,26 @@ void app_rtos_init(void)
     create_task(task_health, "hlth", APP_TASK_HEALTH_STACK, APP_TASK_HEALTH_PRIO, &g_task_health);
 }
 
+/* TIM6 ISR 回调：只把时间戳送入队列并让更高优先级任务就绪（ISR 保持极短） */
+static void app_rtos_sample_isr(uint64_t ts_us)
+{
+    BaseType_t woken = pdFALSE;
+
+    if (xQueueSendFromISR(g_q_sample_ts, &ts_us, &woken) != pdPASS) {
+        g_acq_ts_drops++;
+    }
+    portYIELD_FROM_ISR(woken);
+}
+
 void app_rtos_start(void)
 {
+    uint32_t rc = tim6_sample_start(app_rtos_sample_isr);
+    if (rc != 0U) {
+        app_rtos_log_str("RTOS INIT FAIL: tim6_sample_start rc=");
+        app_rtos_log_u32(rc);
+        app_rtos_log_str("\r\n");
+        for (;;) { }
+    }
     vTaskStartScheduler();
     for (;;) { }
 }

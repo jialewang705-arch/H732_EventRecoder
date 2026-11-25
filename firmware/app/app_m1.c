@@ -31,6 +31,11 @@ static uint32_t s_last_trigger_reason = APP_M1_TRIG_NONE;
 /* 采样中断上下文：生成样本并压入环缓存（不打印、不阻塞）。 */
 static void app_m1_on_sample(uint64_t ts_us)
 {
+    app_m1_produce_sample(ts_us);
+}
+
+void app_m1_produce_sample(uint64_t ts_us)
+{
     event_record_t rec;
     uint32_t next_seq;
 

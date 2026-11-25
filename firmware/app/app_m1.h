@@ -111,6 +111,12 @@ uint32_t app_m1_start_source(void);
 /** @brief 读取采样源/环统计（可在主循环任意时刻调用）。 */
 void app_m1_get_src_stats(app_m1_src_stats_t *out);
 
+/**
+ * @brief M2：在任务上下文生产一条合成样本（取时间戳→synth→ring_push）。
+ * @param ts_us 样本时间戳（通常由 TIM6 ISR 捕获后经队列传过来）
+ */
+void app_m1_produce_sample(uint64_t ts_us);
+
 
 /** 环形缓存自检结果（T2 板上诊断用；失败字段清零/置 ok=0）。 */
 typedef struct

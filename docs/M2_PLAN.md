@@ -15,7 +15,10 @@ M1 验收报告（`records/acceptance/2026-11-25_M1_acceptance.md`）、ADR-0008
       （trigger 4/uart 32/export 2）创建；健康任务每秒打印 heap/栈 HWM/队列/计数；
       构建 0/0，heap 空闲 20,184 B、5 任务栈 HWM 均有余量。证据
       `records/build/2026-11-25_m2t1_evidence.md`、`records/sessions/2026-11-25_08_m2_t1.md`
-- [ ] T2 采集任务化
+- [x] **T2 采集任务化**（2026-11-25）：新增 `g_q_sample_ts`（16 深，u64 时间戳）；
+      TIM6 ISR→队列→acq 任务→`app_m1_produce_sample`；恢复 ring/synth 静态缓冲；
+      8 s 平均 239.875 Hz、`isr==produced`、`ovw=0`、`drop=0`；ZI 156,600 B，AXI 余量 171,056 B。
+      证据 `records/build/2026-11-25_m2t2_evidence.md`、`records/sessions/2026-11-25_09_m2_t2.md`
 - [ ] T3 命令/触发路径
 - [ ] T4 窗口任务 + 双缓冲
 - [ ] T5 导出任务（DMA 非阻塞）

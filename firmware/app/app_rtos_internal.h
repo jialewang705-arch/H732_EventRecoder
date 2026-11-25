@@ -31,6 +31,7 @@
 #define APP_Q_TRIGGER_DEPTH    4U
 #define APP_Q_UART_RX_DEPTH    32U
 #define APP_Q_EXPORT_DEPTH     2U
+#define APP_Q_SAMPLE_DEPTH     16U
 
 /* ---- 消息类型（T2/T3/T4 会扩展） ---- */
 typedef struct
@@ -47,6 +48,10 @@ typedef struct
 extern QueueHandle_t g_q_trigger;
 extern QueueHandle_t g_q_uart_rx;
 extern QueueHandle_t g_q_export;
+extern QueueHandle_t g_q_sample_ts; /* TIM6 ISR -> acq task 的时间戳队列 */
+
+/* ---- 统计（T2 起） ---- */
+extern volatile uint32_t g_acq_ts_drops; /* ISR 入队失败（队列满）计数 */
 
 /* ---- 任务句柄（用于栈高水位查询） ---- */
 extern TaskHandle_t g_task_acq;

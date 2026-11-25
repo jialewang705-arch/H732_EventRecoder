@@ -1,15 +1,19 @@
 /**
  * @file    task_acq.c
- * @brief   M2-T1：采集任务骨架（T2 接入 TIM6 通知 + synth + 环缓存）。
+ * @brief   M2-T2：采集任务——从 TIM6 时间戳队列取时间戳，生成合成样本并压入环缓存。
  */
 #include "app_rtos_internal.h"
+#include "app_m1.h"
 
 void task_acq(void *arg)
 {
+    uint64_t ts_us;
+
     (void)arg;
     for (;;) {
-        /* T2：这里改为等待 TIM6 的 xTaskNotifyGiveFromISR，然后取时间戳→synth→ring_push */
-        (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(1000));
-        g_acq_loops++;
+        if (xQueueReceive(g_q_sample_ts, &ts_us, pdMS_TO_TICKS(1000)) == pdPASS) {
+            app_m1_produce_sample(ts_us);
+            g_acq_loops++;
+        }
     }
 }

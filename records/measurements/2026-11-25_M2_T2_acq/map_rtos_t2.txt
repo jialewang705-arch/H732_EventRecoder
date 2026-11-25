@@ -1,0 +1,18 @@
+# M2-T2 map excerpt (fw 0.7.2-rtos-t2)
+
+app_m1.o(.text.app_m1_init) refers to app_m1.o(.bss.s_ring_storage) for s_ring_storage
+app_m1.o(.text.app_m1_init) refers to app_m1.o(.bss.s_window_storage) for s_window_storage
+app_m1.o(.text.app_m1_window_records) refers to app_m1.o(.bss.s_window_storage) for s_window_storage
+heap_4.o(.text.pvPortMalloc) refers to heap_4.o(.bss.ucHeap) for ucHeap
+s_ring_storage                           0x24000388   Data       98304  app_m1.o(.bss.s_ring_storage)
+[Anonymous Symbol]                       0x24000388   Section        0  app_m1.o(.bss.s_ring_storage)
+s_window_storage                         0x24018388   Data       23040  app_m1.o(.bss.s_window_storage)
+[Anonymous Symbol]                       0x24018388   Section        0  app_m1.o(.bss.s_window_storage)
+ucHeap                                   0x2401dd88   Data       32768  heap_4.o(.bss.ucHeap)
+[Anonymous Symbol]                       0x2401dd88   Section        0  heap_4.o(.bss.ucHeap)
+Execution Region RW_IRAM2 (Exec base: 0x24000000, Load base: 0x08006858, Size: 0x000263d0, Max: 0x00050000, ABSOLUTE)
+0x24000388        -       0x00018000   Zero   RW         1108    .bss.s_ring_storage  app_m1.o
+0x24018388        -       0x00005a00   Zero   RW         1109    .bss.s_window_storage  app_m1.o
+0x2401dd88        -       0x00008000   Zero   RW         1727    .bss.ucHeap         heap_4.o
+Total RW  Size (RW Data + ZI Data)            156624 ( 152.95kB)
+Total ROM Size (Code + RO Data + RW Data)      26736 (  26.11kB)

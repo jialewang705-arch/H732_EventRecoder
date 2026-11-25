@@ -1,13 +1,13 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-25（M2-T1 完成：5 任务 + 3 队列骨架）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 进行中**（T0/T1 完成，下一步 T2）；master 固件 0.7.1-rtos-t1。
+更新：2026-11-25（M2-T2 完成：采集任务化 240 Hz）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 进行中**（T0–T2 完成，下一步 T3）；master 固件 0.7.2-rtos-t2。
 
 ## 一句话状态
 M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有效）。M1 交付：240 Hz 合成源 → 96 KiB 环 →
 事件窗口（960 条）→ 二进制帧 + CRC32 串口导出，A1–A8 全部通过。
-**M2-T0/T1 完成**：FreeRTOS V10.3.1 + GCC/ARM_CM4F（AC6）、SysTick 归 RTOS、HAL 时基 TIM7；
-5 个任务（acq/cmd/window/export/health）+ 3 队列已创建；健康任务每秒打印 heap/栈 HWM/队列/计数；
-构建 0/0，heap 空闲 20,184 B。下一步 **M2-T2**：TIM6 通知 → acq 任务 → synth/ring 生产。
+**M2-T0/T1/T2 完成**：FreeRTOS + TIM7 时基 + 5 任务/队列骨架；TIM6 ISR→时间戳队列→acq 任务→synth/ring，
+8 s 平均 **239.875 Hz**、`isr==produced`、`ovw=0`、`drop=0`；ZI 156,600 B，AXI 余量 171,056 B。
+下一步 **M2-T3**：USART3 RX 中断 + B1 EXTI → cmd 任务 → 触发队列。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -107,10 +107,17 @@ M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有�
   HWM acq 487/cmd 351/win 479/exp 479（word）。
   证据：`records/build/2026-11-25_m2t1_evidence.md`、
   `records/measurements/2026-11-25_M2_T1_tasks/`。
+- **M2-T2（2026-11-25）**：TIM6 ISR→`g_q_sample_ts`（16 深 u64）→acq 任务→
+  `app_m1_produce_sample`；恢复 ring/synth 静态缓冲；健康行加 ring/队列统计。
+  8 s 平均 **239.875 Hz**、`isr==produced=1919`、`ovw=0`、`drop=0`、队列无积压；
+  heap 空闲 19,968 B；ZI 156,600 B（环 98,304 @0x24000388 + 窗口 23,040 @0x24018388 +
+  heap 32,768 @0x2401DD88），AXI 余量 171,056 B；hex 75,246 B SHA256 `66C2C340…CC49`。
+  证据：`records/build/2026-11-25_m2t2_evidence.md`、
+  `records/measurements/2026-11-25_M2_T2_acq/`。
 
 ## 未完成 / 未验证（M2 进行中 + 非阻塞项）
-- **M2 剩余**：T2 采集任务化 → T3 命令/触发 → T4 窗口任务+双缓冲 →
-  T5 导出 DMA 非阻塞 → T6 健康监测 → T7 验收/回归 → T8 文档/tag `m2`。
+- **M2 剩余**：T3 命令/触发 → T4 窗口任务+双缓冲 → T5 导出 DMA 非阻塞 → T6 健康监测 →
+  T7 验收/回归 → T8 文档/tag `m2`。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
@@ -119,12 +126,12 @@ M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有�
 
 ## 当前事实（新窗口不要按旧状态猜）
 - ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）；
-  2026-11-25 已多次烧录/运行（0.6.0 → 0.6.2 → 0.7.0-rtos-t0 → 0.7.1-rtos-t1，`Verify OK`），pyocd 可正常访问探针。
+  2026-11-25 已多次烧录/运行（0.6.0 → 0.6.2 → 0.7.0-rtos-t0 → 0.7.1-rtos-t1 → 0.7.2-rtos-t2，`Verify OK`），pyocd 可正常访问探针。
   注意：Keil GUI 进程可能仍开着；**烧录/调试前确认它没有停在调试会话里**。
-- **固件当前行为（master 0.7.1-rtos-t1）**：启动横幅 `BOOT H723_EventRecorder M2 fw=0.7.1-rtos-t1 …`；
-  启动 FreeRTOS 后，**健康任务每秒**打印
-  `HEALTH t= hal= heap= min= | acq=..(hwm) cmd=..(hwm) win=..(hwm) exp=..(hwm) | q trig=.. uart=.. exp=.. led=..`，
-  并翻转 LD1；M1 的合成源/窗口/帧导出**尚未迁入任务**（T2–T5 逐步恢复）。
+- **固件当前行为（master 0.7.2-rtos-t2）**：启动横幅 `BOOT H723_EventRecorder M2 fw=0.7.2-rtos-t2 …`；
+  启动 FreeRTOS + TIM6 后，acq 任务按 240 Hz 生产 synth 样本入环；**健康任务每秒**打印
+  `HEALTH t= hal= heap= min= | ring p=… ovw=… cnt=… isr=… | acq=..(hwm) cmd=..(hwm) win=..(hwm) exp=..(hwm) | q smp=../.. drop=.. trig=.. uart=.. exp=.. led=..`；
+  窗口/触发/帧导出**尚未迁入任务**（T3–T5 逐步恢复）。
 - **B1 按键（已修复）**：高电平有效（SB51→PC13、R64 100k 下拉、SB58 DNF）；0.6.2 用内部下拉+上升沿，
   物理按键实测可触发 `EVT trig=1`。tag `m1` 的 0.6.0 固件是旧极性（按了没反应），归档保持不变。
 - **帧协议**：`docs/PROTOCOL_M1.md`（v1 冻结）；主机解析 `host_tools/m1_frame_parser.py`；
@@ -134,9 +141,10 @@ M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有�
   使用说明 `host_tools/README.md`、学习/定位指南 `docs/HOST_TOOL.md`；
   依赖 pyserial 3.5（本机 DSH Python 已装）。
 - **RAM 预算**：M1 构建（0.6.2）96 KiB 环 + 23 KiB 窗口 + 栈 1 KiB + 堆 512 B，ZI 123,316 B；
-  **M2-T1 构建（0.7.1-rtos-t1）ZI 35,148 B**：FreeRTOS heap 32,768 B + 5 任务栈/队列 + 调度器；
-  实测 heap 空闲 20,184 B（已用 12,584 B），最低值相同 → 无运行期增长；
-  M1 数据缓冲（环/窗口/TX）在 T4/T5 迁入后需重新核对余量。
+  **M2-T2 构建（0.7.2-rtos-t2）ZI 156,600 B**：环 98,304 @0x24000388 + 窗口 23,040 @0x24018388 +
+  FreeRTOS heap 32,768 @0x2401DD88 + 5 任务栈/队列/调度器；RW_IRAM2 156,624 / 327,680，
+  **AXI 余量 171,056 B（≈167 KiB）**；实测 heap 空闲 19,968 B 且 min 相同。
+  T4/T5 加双窗口/TX 缓冲后需重新核对余量。
 - **FreeRTOS 依赖（2026-11-25 已补）**：`D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1\Middlewares\
   Third_Party\FreeRTOS`；V10.3.1（ST STM32CubeH7 v1.12.1，commit `f5c0b7a2…`），
   167 文件 / 3,009,492 B，manifest `records/environment/2026-11-25_freeRTOS_manifest.txt`
@@ -144,8 +152,9 @@ M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有�
 - **FreeRTOS 集成事实（T0/T1）**：SysTick 归 FreeRTOS；HAL 时基 = **TIM7**（`hal_timebase_tim7.c`
   强定义 `HAL_InitTick`）；`it.c` 已删除 SVC/PendSV/SysTick 生成实现（CubeMX 若重生成需重删）；
   heap_4 32 KiB；tick 1 kHz；实测 RTOS tick 与 HAL tick 各 +1000/s（约 10 ms 固定偏移）。
-- **M2 任务/队列（T1）**：acq(512w,prio6) / cmd(384w,5) / window(512w,4) / export(512w,3) / health(384w,1)；
-  队列 trigger(4)、uart_rx(32)、export(2)；只有 health 写串口；5 任务 HWM 均有余量（实测见测量记录）。
+- **M2 任务/队列（T1/T2）**：acq(512w,prio6) / cmd(384w,5) / window(512w,4) / export(512w,3) / health(384w,1)；
+  队列 trigger(4)、uart_rx(32)、export(2)、sample_ts(16, u64)；只有 health 写串口；
+  T2 起 TIM6 ISR→sample_ts 队列→acq 任务→synth/ring（ISR 只入队+yield）。
 - **M1 归档与 tag**：`records/releases/M1_2026-11-25/`（hex/map + SHA256，重建哈希一致）；
   annotated tag **`m1`**（tag 对象 `15985dd3` → commit `32a471b5`）；`m0` 为上一里程碑
   （tag 对象 `1ee0be63` → commit `8218bd62`）。
@@ -161,13 +170,16 @@ M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有�
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M2-T2：采集任务化）
-1. TIM6 ISR 改为 `vTaskNotifyGiveFromISR(g_task_acq)`（ISR 保持极短）；
-2. `task_acq` 收到通知后：取 TIM2 µs → `synth_source_fill` → `ring_buffer_push`；统计通知溢出；
-3. 恢复 M1 的 ring/synth 静态缓冲（当前被 `APP_USE_RTOS` 排除），健康行加入生产计数/覆盖计数；
-4. 验证 240 Hz、seq 连续、heap/栈 HWM；之后 T3 接 UART/按键命令路径。
+## 唯一下一步（M2-T3：命令/触发路径）
+1. USART3 RX 改为 RXNE 中断：ISR 把字节投入 `g_q_uart_rx`（优先级 ≥5，调用 FromISR 安全）；
+2. B1 EXTI（上升沿，PC13）改为 FromISR 通知/置事件，cmd 任务去抖后产生 `app_trigger_msg_t`
+   投入 `g_q_trigger`；
+3. 健康行加入 uart/trigger 队列计数与丢弃统计；
+4. 验证 `'T'`/B1 触发能进入 trigger 队列（窗口状态机 T4 再接）。
 
 ## 最近记录
+- [2026-11-25 M2-T2 采集任务化](sessions/2026-11-25_09_m2_t2.md)
+- [M2-T2 构建证据](build/2026-11-25_m2t2_evidence.md)｜[T2 采集/资源测量](measurements/2026-11-25_M2_T2_acq/README.md)
 - [2026-11-25 M2-T1 任务骨架/队列/资源](sessions/2026-11-25_08_m2_t1.md)
 - [M2-T1 构建证据](build/2026-11-25_m2t1_evidence.md)｜[T1 健康行/资源测量](measurements/2026-11-25_M2_T1_tasks/README.md)
 - [2026-11-25 M2-T0 FreeRTOS 接入 + TIM7 时基 + 最小任务](sessions/2026-11-25_07_m2_t0.md)
