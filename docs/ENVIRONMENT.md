@@ -1,7 +1,7 @@
 # 开发环境核验
 更新：2026-11-24（会话 2026-11-24_01，硬件接入）
 结论：**主机侧构建/链接链路闭合；ST-LINK 已识别并成功烧录；串口/断点/复位已做自动验证，**
-**待用户做目视 LED、物理复位键、Keil GUI 断点与板卡照片确认。**
+**M0/M1 已完成；M2 准备中**（FreeRTOS 依赖已补，`docs/M2_PLAN.md` 待确认 6 个默认项后开始 M2-T0）。
 
 原始清单见 `../records/environment/2026-11-23_inventory.json`；编译器探针见同目录 txt/c。
 本轮变更与证据见 `../records/sessions/2026-11-23_02_m0_bringup.md`、`2026-11-24_01_m0_hardware.md`、`BUILD.md`。
@@ -14,6 +14,7 @@
 | Keil/MDK | 5.42.0.0，MDK Plus 许可；`D:\Keil_v5\UV4\UV4.exe` | 命令行 `-r/-b/-f` 构建、烧录均可用 |
 | Arm Compiler 6 | 6.23（armclang，MDK Plus 许可） | **当前唯一可用编译器**；AC5 无许可（见 ADR-0002） |
 | STM32H7 固件包 | **已装 V1.12.1**，`D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1`；596 文件/62 MB；CubeMX 实测识别 | 满足 M0；不完整处见 ISSUE-0003 |
+| FreeRTOS（Middlewares） | **已补 V10.3.1**（ST STM32CubeH7 v1.12.1 自带，commit `f5c0b7a2…`）；`Middlewares/Third_Party/FreeRTOS`，167 文件/3,009,492 B；manifest `95BD733A…37A1` | 满足 M2 依赖；port 拟 `GCC/ARM_CM4F`（AC6，待 T0 验证），ADR-0009 |
 | Keil H7 DFP | **已装 4.1.3**，`D:\Local\Arm\Packs\Keil\STM32H7xx_DFP\4.1.3`；含 STM32H723ZGTx + `STM32H72x-73x_1024.FLM` | 满足 M0 |
 | ST-LINK | **已识别**（2026-11-24 14:59）：`USB\VID_0483&PID_374F`，STLINK-V3，序列号 `000400264D46500920373033`，固件 `V3J17M10B6S1`（2025-10-17 构建，**未升级**） | 烧录已验证；串口/断点/复位见测量记录 |
 | VCP 串口 | **COM5**（`USB\VID_0483&PID_374F&MI_02`，"USB 串行设备 (COM5)"）；COM3/COM4 是蓝牙端口 | 115200 8N1 日志已验证 |

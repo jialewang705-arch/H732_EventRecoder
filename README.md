@@ -1,8 +1,8 @@
 # H723 Event Recorder
 STM32H723 多传感器事件记录与故障诊断终端。
 项目根目录：D:\Embedded\Projects\H723_EventRecorder
-建立日期：2026-11-23。当前状态：**M1 完成**（软件数据源 + 有限事件窗口 + 二进制帧导出，已验收）。
-下一阶段：**M2 RTOS 分工**（采集/处理/输出/健康任务）。
+建立日期：2026-11-23。当前状态：**M1 完成**（软件数据源 + 有限事件窗口 + 二进制帧导出，已验收）；
+**M2 准备中**（FreeRTOS V10.3.1 依赖已补，计划见 `docs/M2_PLAN.md`，待确认后开始 M2-T0）。
 
 **从这里开始：[START_HERE.md](START_HERE.md)。新AI窗口先读 [AI_HANDOFF.md](AI_HANDOFF.md) 和 [AGENTS.md](AGENTS.md)。**
 
@@ -32,6 +32,7 @@ M1 已知限制：导出阻塞约 2.01 s、无 ACK/重传、数据为 synthetic�
 - [M1 帧协议 v1](docs/PROTOCOL_M1.md)：头/样本/flags/CRC/限制（已冻结）。
 - [主机工具说明](docs/HOST_TOOL.md)：数据流、report 字段、失败定位顺序。
 - [M1 计划与进度](docs/M1_PLAN.md)：T0–T8 任务、验收标准、实施总结。
+- [M2 计划（草案）](docs/M2_PLAN.md)：RTOS 任务/队列/内存预算、M2-A1–A8 验收、风险与待确认项。
 - [构建说明](docs/BUILD.md)：依赖版本/来源、CubeMX 无界面生成、AC6 补丁、构建命令、失败定位。
 - [版本与里程碑管理](docs/VERSIONING.md)：单工程演进、里程碑 tag 命名、release 归档规则。
 - [环境核验](docs/ENVIRONMENT.md)：实际路径、版本、缺项、证据边界。

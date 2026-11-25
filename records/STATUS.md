@@ -1,14 +1,14 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-25（B1 按键诊断与修复完成，ISSUE-0006 关闭）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；master 固件 **0.6.2**（含 B1 修复）；下一阶段 **M2 RTOS 分工**。
+更新：2026-11-25（M2 依赖已补 + M2 计划草案；B1 已修复）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 准备中**（FreeRTOS 已补、计划待确认）；master 固件 0.6.2。
 
 ## 一句话状态
 M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → 事件窗口（960 条）→ 二进制帧 + CRC32
-串口导出，主机工具自动校验；**A1–A8 全部达到合格条件**（10 分钟长稳 avg 239.982 Hz、0 BOOT、
-3 次复位 event=1、坏帧拒绝、AXI 余量 204,344 B）。
-**B1 按键问题已定位并修复**：根因是旧固件极性配反（B1 实际高电平有效，原理图 SB51→PC13、R64 100k 下拉），
-不是硬件损坏；0.6.2 改为内部下拉+上升沿后，物理按键实测可触发 `EVT trig=1`。
-归档 `records/releases/M1_2026-11-25/`，tag **`m1`**（annotated，指向 0.6.0 验收/归档提交）。
+串口导出，主机工具自动校验；A1–A8 全部达到合格条件。
+B1 按键问题已定位并修复（0.6.2，高电平有效）。
+**M2 准备**：FreeRTOS **V10.3.1**（STM32CubeH7 v1.12.1，167 文件 / 3,009,492 B，
+manifest `95BD733A…37A1`）已补入 H7 仓库；`docs/M2_PLAN.md` 草案完成（任务/队列/内存/验收/风险），
+待用户确认 6 个默认项后从 **M2-T0（port 编译 + TIM7 时基 + 最小任务）** 开始。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -89,15 +89,19 @@ M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → �
   修复：`button.c` 改内部下拉 + 上升沿，固件 **0.6.2**；物理按键实测 `EVT trig=1`、960 条、CRC/seq/ts 通过。
   ISSUE-0006 关闭。证据：`records/measurements/2026-11-25_B1_button_diag/`、
   `records/sessions/2026-11-25_05_b1_diag_and_fix.md`。
+- **M2 准备（2026-11-25）**：补 FreeRTOS Middlewares（ST STM32CubeH7 v1.12.1，commit `f5c0b7a2…`，
+  FreeRTOS **V10.3.1**，167 文件 / 3,009,492 B，manifest `95BD733A…37A1`，ISSUE-0003 部分关闭）；
+  新增 ADR-0009（来源/版本/port 决策）与 `docs/M2_PLAN.md`（任务/队列/内存/验收/风险，约 29 h）。
+  证据：`records/environment/2026-11-25_freeRTOS_manifest.txt`、
+  `records/sessions/2026-11-25_06_m2_kickoff.md`。
 
 ## 未完成 / 未验证（M2 起点 + 非阻塞项）
-- **M2 起点**：先补 `Middlewares/Third_Party/FreeRTOS`（ISSUE-0003）→ 写 M2 计划（任务/队列/通知/
-  栈水位/超时）→ 设计评审后改代码；验收目标见 `docs/MILESTONES.md` M2。
+- **M2**：`docs/M2_PLAN.md` 草案待确认 6 个默认项 → 然后 M2-T0…T8（FreeRTOS 接入/任务/验收/tag `m2`）。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
 - 提交身份仍是占位值（`H723 EventRecorder <baseline@localhost>`）；需要时设置真实姓名/邮箱。
-- 固件包缺 `Projects/`、`Middlewares/`（ISSUE-0003）：M2 前补齐 Middlewares。
+- 固件包缺 `Projects/`、`Utilities/`、`Drivers/BSP/`（ISSUE-0003 部分解决）：M3/M4 前补齐。
 
 ## 当前事实（新窗口不要按旧状态猜）
 - ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）；
@@ -119,6 +123,10 @@ M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → �
   依赖 pyserial 3.5（本机 DSH Python 已装）。
 - **RAM 预算**：96 KiB 环（@0x240001C0）+ 23 KiB 窗口（@0x240181C0）+ 栈 1 KiB + 堆 512 B；
   ZI 123,316 B；AXI SRAM 用 0x1E1C8 / 0x50000，**余量 204,344 B（≈199.6 KiB）**，以 map 为准。
+- **FreeRTOS 依赖（2026-11-25 已补）**：`D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1\Middlewares\
+  Third_Party\FreeRTOS`；V10.3.1（ST STM32CubeH7 v1.12.1，commit `f5c0b7a2…`），
+  167 文件 / 3,009,492 B，manifest `records/environment/2026-11-25_freeRTOS_manifest.txt`
+  （`95BD733A…37A1`）。M2 port 拟用 `GCC/ARM_CM4F`（AC6，待 T0 编译验证），见 ADR-0009。
 - **M1 归档与 tag**：`records/releases/M1_2026-11-25/`（hex/map + SHA256，重建哈希一致）；
   annotated tag **`m1`**（tag 对象 `15985dd3` → commit `32a471b5`）；`m0` 为上一里程碑
   （tag 对象 `1ee0be63` → commit `8218bd62`）。
@@ -134,14 +142,16 @@ M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → �
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M2 RTOS 分工）
-1. 补依赖：从 ST 官方 GitHub tag v1.12.1 获取 `Middlewares/Third_Party/FreeRTOS`（+ CMSIS-RTOS 封装），
-   记录来源/版本/SHA256，更新 ISSUE-0003；
-2. 写 M2 计划（任务划分、队列/通知、超时、栈水位、慢消费者隔离、导出非阻塞），先设计评审再改代码；
-3. M2 验收目标：慢消费者不拖死采集、资源有界、超时可定位；重评估 ADR-0008 的阻塞导出；
-4. 保持 M1 证据与 tag `m1` 不动，M2 在 `m1` 之后演进。
+## 唯一下一步（M2 计划确认 → M2-T0）
+1. 用户确认 `docs/M2_PLAN.md` §12 的 6 个默认项（port/API/内存/导出/队列策略/优先级）；
+2. **M2-T0**：GCC/ARM_CM4F port 在 AC6 下编译验证；写 `FreeRTOSConfig.h`；HAL 时基改 TIM7；
+   最小任务（LED/串口心跳）跑起来；记录 map 中 FreeRTOS 段/堆大小；
+3. 之后按计划 T1–T8 逐步推进；M1 证据与 tag `m1` 保持不动。
+4. 注意：M2 先设计后改代码；每个可验收小步停下给证据。
 
 ## 最近记录
+- [2026-11-25 M2 启动：FreeRTOS 依赖 + M2 计划](sessions/2026-11-25_06_m2_kickoff.md)
+- [M2 计划（草案）](../docs/M2_PLAN.md)｜[ADR-0009 FreeRTOS 来源/port](decisions/ADR-0009_freertos_source_and_port.md)
 - [2026-11-25 B1 按键诊断与修复](sessions/2026-11-25_05_b1_diag_and_fix.md)
 - [B1 诊断/原理图/修复证据](measurements/2026-11-25_B1_button_diag/README.md)
 - [2026-11-25 M1-T8 收尾/归档/tag m1](sessions/2026-11-25_04_m1_close.md)
@@ -168,4 +178,4 @@ M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → �
   [B1 按键诊断与修复](measurements/2026-11-25_B1_button_diag/README.md)
 - 版本管理：[docs/VERSIONING.md](../docs/VERSIONING.md)
 - 决策：[ADR-0001 H7 包](decisions/ADR-0001_h7_firmware_source_and_version.md)｜[ADR-0002 AC6](decisions/ADR-0002_keil_ac6_forced.md)｜[ADR-0003 时钟/供电/内存](decisions/ADR-0003_clock_power_memory_m0.md)｜[ADR-0004 版本管理](decisions/ADR-0004_milestone_versioning.md)｜[ADR-0005 改名](decisions/ADR-0005_rename_to_h723_event_recorder.md)｜[ADR-0006 pyocd 验证](decisions/ADR-0006_pyocd_verification.md)｜[ADR-0007 BSP 定时器初始化](decisions/ADR-0007_timer_init_in_bsp.md)｜[ADR-0008 M1 单线程/阻塞导出](decisions/ADR-0008_m1_single_thread_blocking_export.md)
-- 问题：[ISSUE-0001 无 git（已关闭）](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收（已关闭）](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)｜[ISSUE-0006 B1 按键极性（已关闭）](issues/ISSUE-0006_b1_button_not_connected.md)
+- 问题：[ISSUE-0001 无 git（已关闭）](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收（已关闭）](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整（部分解决）](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)｜[ISSUE-0006 B1 按键极性（已关闭）](issues/ISSUE-0006_b1_button_not_connected.md)

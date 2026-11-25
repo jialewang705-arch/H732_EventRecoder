@@ -13,9 +13,12 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-25：M1 完成）
+## 当前状态（2026-11-25：M1 完成，M2 准备中）
 **M0 与 M1 均已验收**；tag：`m0-build-only` → `m0`（M0）→ **`m1`（M1，2026-11-25）**。
+master 固件 **0.6.2**（含 B1 高有效修复）。
 下一阶段：**M2 RTOS 分工**（采集/处理/输出/健康任务，队列/通知，超时与栈水位）。
+M2 依赖已补：FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，
+manifest `95BD733A…37A1`），见 `docs/M2_PLAN.md` 与 ADR-0009；**待用户确认 6 个默认项后开始 M2-T0**。
 
 M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5E14FB11BFA332DF44DFEA1DEAC6A36AC`；
   2026-11-25 之后 master 上已有 0.6.2：修复 B1 按键极性，见下）：
@@ -38,8 +41,9 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   物理按键实测 `EVT trig=1`、960 条帧、CRC/seq/ts 通过。诊断细节见
   `records/measurements/2026-11-25_B1_button_diag/` 与 ISSUE-0006。
 - 导出阻塞约 2.01 s、无 ACK/重传、synthetic 数据、32 位 seq 回绕未处理（ADR-0008、PROTOCOL_M1）。
-- H7 固件包缺 `Projects/`、`Middlewares/`（ISSUE-0003）：M2 引入 FreeRTOS 前必须补齐
-  `Middlewares/Third_Party/FreeRTOS`（从 ST 官方 GitHub tag v1.12.1 获取并记录 SHA256/来源）。
+- H7 固件包 `Middlewares/Third_Party/FreeRTOS` **已于 2026-11-25 补齐**（V10.3.1，ST STM32CubeH7
+  v1.12.1 commit `f5c0b7a2…`，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
+  `Projects/`、`Utilities/`、`Drivers/BSP/` 仍缺（M3/M4 前补，ISSUE-0003 部分解决）。
 - 提交身份仍是占位 `H723 EventRecorder <baseline@localhost>`，需要时改真实姓名/邮箱。
 
 ## 环境事实（已核验，2026-11-25）
@@ -86,13 +90,12 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
 - 主机测试：`tests/host/run_tests.cmd`（12 步，MinGW gcc，纯 C 模块）。
 
 ## 下一步（唯一）：M2 RTOS 分工
-1. **先补依赖**：获取 STM32Cube_FW_H7 的 `Middlewares/Third_Party/FreeRTOS`（以及 CMSIS-RTOS 封装），
-   记录来源/版本/SHA256，更新 ISSUE-0003；不要凭记忆手写 FreeRTOS 配置。
-2. 读 `docs/MILESTONES.md` M2 行、`references/planning/project_specs.md` §3/§6，写 M2 计划
-   （任务划分、队列/通知、超时、栈水位、慢消费者隔离），先设计后改代码。
-3. M2 目标（验收闸门）：采集/处理/输出/健康任务；慢消费者不拖死采集；资源占用有界（栈/队列/堆）；
-   导出改非阻塞（重评估 ADR-0008）。
-4. 保持 M1 验收证据与 tag `m1` 不动；M2 在 `m1` 之后演进，不复制工程目录。
+1. **依赖已补**（2026-11-25）：FreeRTOS V10.3.1 + CMSIS_RTOS_V2 已就位；port 拟用
+   `GCC/ARM_CM4F`（AC6，ST 示例 AC5 用的 RVDS port 不能用于 armclang，见 ADR-0009）。
+2. 用户确认 `docs/M2_PLAN.md` §12 的 6 个默认项后，从 **M2-T0** 开始：
+   FreeRTOS 源码组注入 Keil、`FreeRTOSConfig.h`、GCC port 编译验证、HAL 时基改 TIM7、最小任务跑通。
+3. 之后 T1–T8（任务/队列/双窗口/非阻塞导出/健康监测/验收/tag `m2`）；先设计后改代码，
+   每个可验收小步停下给证据。
 
 ## 快速命令
 ```bat
