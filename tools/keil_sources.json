@@ -37,7 +37,12 @@
     {
       "name": "M2/App",
       "files": [
-        "../../app/app_rtos.c"
+        "../../app/app_rtos.c",
+        "../../app/task_acq.c",
+        "../../app/task_cmd.c",
+        "../../app/task_window.c",
+        "../../app/task_export.c",
+        "../../app/task_health.c"
       ]
     },
     {

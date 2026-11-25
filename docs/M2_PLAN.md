@@ -11,7 +11,10 @@ M1 验收报告（`records/acceptance/2026-11-25_M1_acceptance.md`）、ADR-0008
       HAL 时基改 TIM7；最小任务（LED+串口心跳）跑通；0 error 0 warning；
       map：`ucHeap` 32,768 B、SysTick/PendSV/SVC 来自 port；证据
       `records/build/2026-11-25_m2t0_evidence.md`、`records/sessions/2026-11-25_07_m2_t0.md`
-- [ ] T1 任务骨架/队列/资源创建
+- [x] **T1 任务骨架/队列/资源**（2026-11-25）：5 任务（acq/cmd/window/export/health）+ 3 队列
+      （trigger 4/uart 32/export 2）创建；健康任务每秒打印 heap/栈 HWM/队列/计数；
+      构建 0/0，heap 空闲 20,184 B、5 任务栈 HWM 均有余量。证据
+      `records/build/2026-11-25_m2t1_evidence.md`、`records/sessions/2026-11-25_08_m2_t1.md`
 - [ ] T2 采集任务化
 - [ ] T3 命令/触发路径
 - [ ] T4 窗口任务 + 双缓冲

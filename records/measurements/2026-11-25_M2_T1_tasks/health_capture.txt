@@ -1,0 +1,9 @@
+
+BOOT H723_EventRecorder M2 fw=0.7.1-rtos-t1 boot=0x65020013 bk=1 tbclk=96000000 tb_rc=0
+HEALTH t=0 hal=10 heap=20184 min=20184 | acq=0(487) cmd=0(351) win=0(479) exp=0(479) | q trig=04 uart=032 exp=02 led=1
+HEALTH t=1000 hal=1010 heap=20184 min=20184 | acq=1(487) cmd=1(351) win=1(479) exp=1(479) | q trig=04 uart=032 exp=02 led=0
+HEALTH t=2000 hal=2010 heap=20184 min=20184 | acq=2(487) cmd=2(351) win=2(479) exp=2(479) | q trig=04 uart=032 exp=02 led=1
+HEALTH t=3000 hal=3010 heap=20184 min=20184 | acq=3(487) cmd=3(351) win=3(479) exp=3(479) | q trig=04 uart=032 exp=02 led=0
+HEALTH t=4000 hal=4010 heap=20184 min=20184 | acq=4(487) cmd=4(351) win=4(479) exp=4(479) | q trig=04 uart=032 exp=02 led=1
+HEALTH t=5000 hal=5010 heap=20184 min=20184 | acq=5(487) cmd=5(351) win=5(479) exp=5(479) | q trig=04 uart=032 exp=02 led=0
+HEALTH t=6000 hal=6010 heap=20184 min=20184 | acq=6(487) cmd=6(351) win=6(479) exp=6(479) | q trig=04 uart=032 exp=02 led=1
