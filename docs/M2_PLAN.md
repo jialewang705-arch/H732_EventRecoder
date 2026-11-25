@@ -23,7 +23,12 @@ M1 验收报告（`records/acceptance/2026-11-25_M1_acceptance.md`）、ADR-0008
       cmd 去抖→`g_q_trigger`；window 任务消费计数。UART `'T'`×3 → 3/3/0；B1 单次 → 1/1/0
       （180 s 窗口）；多次 5→5/5/0。证据 `records/build/2026-11-25_m2t3_evidence.md`、
       `records/sessions/2026-11-25_10_m2_t3.md`
-- [ ] T4 窗口任务 + 双缓冲
+- [x] **T4 窗口任务 + 双缓冲**（2026-11-25）：window 任务接窗口状态机（480+480）；
+      `event_window_t[2]` + `s_storage[2][960]`（46,080 B）；free-slot 队列；READY→`g_q_export`；
+      export 占位校验 960/seq 连续后归还。单次触发 `rd=1 ok=1 bad=0`（span 241..1200）；
+      15 次风暴 → `uart b=15`、`trig q=5 drop=10`（深度 4 按设计丢弃）、`rd=5 ok=5 bad=0`；
+      ZI 179,832 B，AXI 余量 147,824 B。证据 `records/build/2026-11-25_m2t4_evidence.md`、
+      `records/sessions/2026-11-25_11_m2_t4.md`
 - [ ] T5 导出任务（DMA 非阻塞）
 - [ ] T6 健康监测
 - [ ] T7 验收与回归

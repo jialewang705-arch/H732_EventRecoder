@@ -19,6 +19,7 @@ QueueHandle_t g_q_trigger = NULL;
 QueueHandle_t g_q_uart_rx = NULL;
 QueueHandle_t g_q_export = NULL;
 QueueHandle_t g_q_sample_ts = NULL;
+QueueHandle_t g_q_free_slots = NULL;
 
 volatile uint32_t g_acq_ts_drops = 0U;
 volatile uint32_t g_trigger_queued = 0U;
@@ -27,6 +28,13 @@ volatile uint32_t g_trigger_drops = 0U;
 volatile uint32_t g_uart_rx_bytes = 0U;
 volatile uint32_t g_uart_rx_drops = 0U;
 volatile uint32_t g_uart_errors = 0U;
+volatile uint32_t g_window_ready = 0U;
+volatile uint32_t g_window_ok = 0U;
+volatile uint32_t g_window_bad = 0U;
+volatile uint32_t g_window_drop = 0U;
+volatile uint32_t g_export_done = 0U;
+volatile uint32_t g_last_win_first = 0U;
+volatile uint32_t g_last_win_last = 0U;
 
 static void app_button_isr_hook(void);
 
@@ -94,13 +102,22 @@ void app_rtos_init(void)
     g_q_uart_rx = xQueueCreate(APP_Q_UART_RX_DEPTH, sizeof(uint8_t));
     g_q_export = xQueueCreate(APP_Q_EXPORT_DEPTH, sizeof(app_export_msg_t));
     g_q_sample_ts = xQueueCreate(APP_Q_SAMPLE_DEPTH, sizeof(uint64_t));
+    g_q_free_slots = xQueueCreate(APP_Q_FREE_SLOT_DEPTH, sizeof(uint8_t));
     if ((g_q_trigger == NULL) || (g_q_uart_rx == NULL) ||
-        (g_q_export == NULL) || (g_q_sample_ts == NULL)) {
+        (g_q_export == NULL) || (g_q_sample_ts == NULL) || (g_q_free_slots == NULL)) {
         rtos_fatal("queue");
     }
 
-    /* M1 的环/窗口静态缓冲在 RTOS 下也要初始化（T2 起由 acq 任务生产样本） */
-    app_m1_init();
+    /* 两个窗口槽位先全部空闲 */
+    {
+        uint8_t slot;
+        for (slot = 0U; slot < APP_WINDOW_SLOTS; slot++) {
+            (void)xQueueSend(g_q_free_slots, &slot, 0);
+        }
+    }
+
+    /* M1 的环在 RTOS 下也要初始化；窗口缓冲由 window 任务自己管理（双缓冲） */
+    app_m1_init_streaming();
 
     create_task(task_acq, "acq", APP_TASK_ACQ_STACK, APP_TASK_ACQ_PRIO, &g_task_acq);
     create_task(task_cmd, "cmd", APP_TASK_CMD_STACK, APP_TASK_CMD_PRIO, &g_task_cmd);

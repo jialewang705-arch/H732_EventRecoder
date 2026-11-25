@@ -13,6 +13,7 @@
 #include <stdint.h>
 
 #include "event_record.h"
+#include "ring_buffer.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -136,6 +137,16 @@ typedef struct
  * @note  在 main() 的外设初始化完成之后调用。
  */
 void app_m1_init(void);
+
+/**
+ * @brief M2：只初始化环形缓存（不创建 M1 的单窗口缓冲；窗口由 RTOS window 任务管理）。
+ */
+void app_m1_init_streaming(void);
+
+/**
+ * @brief M2：取得环形缓存句柄（window 任务用；只读访问约定见 ring_buffer.h）。
+ */
+ring_buffer_t *app_m1_ring(void);
 
 /** @brief 返回 APP_M1_VERSION，供启动自检与主机测试使用。 */
 uint32_t app_m1_version(void);

@@ -32,6 +32,10 @@
 #define APP_Q_UART_RX_DEPTH    32U
 #define APP_Q_EXPORT_DEPTH     2U
 #define APP_Q_SAMPLE_DEPTH     16U
+#define APP_Q_FREE_SLOT_DEPTH  2U
+
+/* ---- 窗口缓冲槽位 ---- */
+#define APP_WINDOW_SLOTS       2U
 
 /* ---- 消息类型（T2/T3/T4 会扩展） ---- */
 typedef struct
@@ -41,7 +45,13 @@ typedef struct
 
 typedef struct
 {
-    uint8_t slot; /* 窗口缓冲槽位（双缓冲），T4 使用 */
+    uint8_t slot; /* 窗口缓冲槽位（0..APP_WINDOW_SLOTS-1） */
+    uint8_t reason;
+    uint8_t pre_truncated;
+    uint8_t post_lost;
+    uint32_t count;
+    uint32_t seq_first;
+    uint32_t seq_last;
 } app_export_msg_t;
 
 /* ---- 队列句柄（app_rtos.c 创建） ---- */
@@ -49,6 +59,7 @@ extern QueueHandle_t g_q_trigger;
 extern QueueHandle_t g_q_uart_rx;
 extern QueueHandle_t g_q_export;
 extern QueueHandle_t g_q_sample_ts; /* TIM6 ISR -> acq task 的时间戳队列 */
+extern QueueHandle_t g_q_free_slots; /* window 槽位空闲令牌（T4） */
 
 /* ---- 统计（T2 起） ---- */
 extern volatile uint32_t g_acq_ts_drops;    /* ISR 入队失败（队列满）计数 */
@@ -58,6 +69,13 @@ extern volatile uint32_t g_trigger_drops;   /* trigger 队列满丢弃 */
 extern volatile uint32_t g_uart_rx_bytes;   /* USART3 RX 中断收到的字节数 */
 extern volatile uint32_t g_uart_rx_drops;   /* uart_rx 队列满丢弃 */
 extern volatile uint32_t g_uart_errors;     /* USART3 ORE 等错误 */
+extern volatile uint32_t g_window_ready;    /* window 任务产出的 READY 窗口数 */
+extern volatile uint32_t g_window_ok;       /* export 校验通过（960 条/seq 连续） */
+extern volatile uint32_t g_window_bad;      /* export 校验失败 */
+extern volatile uint32_t g_window_drop;     /* 无空闲槽位/入队失败丢弃的触发 */
+extern volatile uint32_t g_export_done;     /* export 任务处理完的窗口数 */
+extern volatile uint32_t g_last_win_first;  /* 最近一次窗口首 seq */
+extern volatile uint32_t g_last_win_last;   /* 最近一次窗口末 seq */
 
 /* ---- 任务句柄（用于栈高水位查询） ---- */
 extern TaskHandle_t g_task_acq;

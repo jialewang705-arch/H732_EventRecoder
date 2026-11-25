@@ -13,11 +13,11 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-25：M1 完成，M2-T3 完成）
+## 当前状态（2026-11-25：M1 完成，M2-T4 完成）
 **M0 与 M1 均已验收**；tag：`m0-build-only` → `m0`（M0）→ **`m1`（M1，2026-11-25）**。
-master 固件 **0.7.3-rtos-t3**（FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz；UART/B1→cmd→trigger 已通；
-窗口/导出未迁入）。
-下一阶段：**M2-T4**（窗口任务 + 双缓冲 + 触发风暴）。
+master 固件 **0.7.4-rtos-t4**（FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz；UART/B1→cmd→trigger；
+window 双缓冲产出 960 条窗口；帧导出尚未实现）。
+下一阶段：**M2-T5**（导出任务：组帧 + UART DMA/IT 非阻塞 + 超时/确认）。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
 
@@ -90,15 +90,13 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（12 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：M2-T4 窗口任务 + 双缓冲
-1. **T3 已完成**（2026-11-25）：USART3 RXNE 中断、B1 EXTI 钩子、cmd 去抖→`g_q_trigger`；
-   `'T'`×3→3/3/0、B1 单次→1/1/0（180 s）、多次 5→5/5/0（证据
-   `records/build/2026-11-25_m2t3_evidence.md`）。
-2. **T4**：window 任务接窗口状态机（ARMED→CAPTURING→READY），按 trigger 从环取 960 条；
-   双窗口缓冲 READY→`g_q_export`（深度 2，满丢最旧并计数）；触发风暴测试；
-   健康行加窗口状态/READY/丢窗口。
-3. 之后 T5–T8（DMA 非阻塞导出/健康/验收/tag `m2`）；先设计后改代码，
-   每个可验收小步停下给证据。
+## 下一步（唯一）：M2-T5 导出 DMA 非阻塞
+1. **T4 已完成**（2026-11-25）：window 双缓冲（2×23,040 B）+ free-slot 队列 + export 队列；
+   单次 `rd=1 ok=1 bad=0`（span 241..1200），15 次风暴 `rd=5 ok=5 bad=0`、`trig drop=10`
+   （深度 4 按设计）；ZI 179,832 B，AXI 余量 147,824 B（证据 `records/build/2026-11-25_m2t4_evidence.md`）。
+2. **T5**：export 任务静态 23,088 B 组帧（复用 protocol/frame+crc32）；UART 发送改 DMA/IT
+   非阻塞 + 完成信号量/超时；超时/错误丢帧计数、归还槽位；主机 parser 校验帧。
+3. 之后 T6–T8（健康监测/验收/tag `m2`）；先设计后改代码，每个可验收小步停下给证据。
 
 ## 快速命令
 ```bat

@@ -58,6 +58,21 @@ void task_health(void *arg)
         app_rtos_log_str(" btn=");
         app_rtos_log_u32(button_press_count());
 
+        app_rtos_log_str(" | win rd=");
+        app_rtos_log_u32(g_window_ready);
+        app_rtos_log_str(" ok=");
+        app_rtos_log_u32(g_window_ok);
+        app_rtos_log_str(" bad=");
+        app_rtos_log_u32(g_window_bad);
+        app_rtos_log_str(" drop=");
+        app_rtos_log_u32(g_window_drop);
+        app_rtos_log_str(" exp=");
+        app_rtos_log_u32(g_export_done);
+        app_rtos_log_str(" last=");
+        app_rtos_log_u32(g_last_win_first);
+        app_rtos_log_str("-");
+        app_rtos_log_u32(g_last_win_last);
+
         app_rtos_log_str(" | acq=");
         app_rtos_log_u32(g_acq_loops);
         app_rtos_log_str("(");
@@ -82,6 +97,9 @@ void task_health(void *arg)
         app_rtos_log_str(" uartq=");
         app_rtos_log_u32((uint32_t)uxQueueMessagesWaiting(g_q_uart_rx));
         app_rtos_log_u32((uint32_t)uxQueueSpacesAvailable(g_q_uart_rx));
+        app_rtos_log_str(" free=");
+        app_rtos_log_u32((uint32_t)uxQueueMessagesWaiting(g_q_free_slots));
+        app_rtos_log_u32((uint32_t)uxQueueSpacesAvailable(g_q_free_slots));
         app_rtos_log_str(" led=");
         app_rtos_log_u32(led);
         app_rtos_log_str("\r\n");

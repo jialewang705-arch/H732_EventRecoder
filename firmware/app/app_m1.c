@@ -66,6 +66,19 @@ void app_m1_init(void)
     s_last_trigger_reason = APP_M1_TRIG_NONE;
 }
 
+void app_m1_init_streaming(void)
+{
+    s_ring_ready = (ring_buffer_init(&s_ring, s_ring_storage, APP_M1_RING_CAPACITY) == 0U) ? 1U : 0U;
+    s_trigger_pending = 0U;
+    s_trigger_reason = APP_M1_TRIG_NONE;
+    s_last_trigger_reason = APP_M1_TRIG_NONE;
+}
+
+ring_buffer_t *app_m1_ring(void)
+{
+    return &s_ring;
+}
+
 uint32_t app_m1_version(void)
 {
     return APP_M1_VERSION;
