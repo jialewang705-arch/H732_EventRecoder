@@ -68,6 +68,14 @@ void task_health(void *arg)
         app_rtos_log_u32(g_window_drop);
         app_rtos_log_str(" exp=");
         app_rtos_log_u32(g_export_done);
+        app_rtos_log_str(" ok=");
+        app_rtos_log_u32(g_export_ok);
+        app_rtos_log_str(" to=");
+        app_rtos_log_u32(g_export_timeout);
+        app_rtos_log_str(" err=");
+        app_rtos_log_u32(g_export_err);
+        app_rtos_log_str(" logdrop=");
+        app_rtos_log_u32(g_uart_log_drops);
         app_rtos_log_str(" last=");
         app_rtos_log_u32(g_last_win_first);
         app_rtos_log_str("-");

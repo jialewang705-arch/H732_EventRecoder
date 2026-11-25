@@ -29,7 +29,11 @@ M1 验收报告（`records/acceptance/2026-11-25_M1_acceptance.md`）、ADR-0008
       15 次风暴 → `uart b=15`、`trig q=5 drop=10`（深度 4 按设计丢弃）、`rd=5 ok=5 bad=0`；
       ZI 179,832 B，AXI 余量 147,824 B。证据 `records/build/2026-11-25_m2t4_evidence.md`、
       `records/sessions/2026-11-25_11_m2_t4.md`
-- [ ] T5 导出任务（DMA 非阻塞）
+- [x] **T5 导出任务（IT 非阻塞）**（2026-11-25）：`app_uart` 加 TXE/TC 中断异步发送 + 完成信号量 +
+      发送互斥；`task_export` 静态 23,088 B 组帧（复用 frame/crc32），4 s 超时/错误计数，归还槽位。
+      单帧解析 CRC ok、seq 241..1200、239.98 Hz；双帧均 ok；导出期间采集 `ovw=0`；
+      AXI 余量 127,440 B。证据 `records/build/2026-11-25_m2t5_evidence.md`、
+      `records/sessions/2026-11-25_12_m2_t5.md`
 - [ ] T6 健康监测
 - [ ] T7 验收与回归
 - [ ] T8 文档/tag `m2`

@@ -75,6 +75,7 @@ void task_window(void *arg)
         exp.seq_last = s_win[slot].seq_last;
         exp.pre_truncated = (uint8_t)s_win[slot].pre_truncated;
         exp.post_lost = (uint8_t)s_win[slot].post_lost;
+        exp.records = s_storage[slot];
         g_window_ready++;
 
         if (xQueueSend(g_q_export, &exp, 0) != pdPASS) {

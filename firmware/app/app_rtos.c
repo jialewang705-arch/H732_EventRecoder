@@ -33,8 +33,15 @@ volatile uint32_t g_window_ok = 0U;
 volatile uint32_t g_window_bad = 0U;
 volatile uint32_t g_window_drop = 0U;
 volatile uint32_t g_export_done = 0U;
+volatile uint32_t g_export_ok = 0U;
+volatile uint32_t g_export_timeout = 0U;
+volatile uint32_t g_export_err = 0U;
+volatile uint32_t g_uart_log_drops = 0U;
 volatile uint32_t g_last_win_first = 0U;
 volatile uint32_t g_last_win_last = 0U;
+
+SemaphoreHandle_t g_uart_tx_done = NULL;
+SemaphoreHandle_t g_uart_tx_mutex = NULL;
 
 static void app_button_isr_hook(void);
 
@@ -49,10 +56,10 @@ volatile uint32_t g_cmd_loops = 0U;
 volatile uint32_t g_window_loops = 0U;
 volatile uint32_t g_export_loops = 0U;
 
-/* ---- 共享日志（只有健康任务/初始化错误路径调用） ---- */
+/* ---- 共享日志（health 任务用；内部通过 app_uart_log 串行化 UART 发送） ---- */
 void app_rtos_log_str(const char *s)
 {
-    (void)HAL_UART_Transmit(&huart3, (const uint8_t *)s, (uint16_t)strlen(s), 100U);
+    app_uart_log((const uint8_t *)s, (uint16_t)strlen(s));
 }
 
 void app_rtos_log_u32(uint32_t v)
@@ -106,6 +113,12 @@ void app_rtos_init(void)
     if ((g_q_trigger == NULL) || (g_q_uart_rx == NULL) ||
         (g_q_export == NULL) || (g_q_sample_ts == NULL) || (g_q_free_slots == NULL)) {
         rtos_fatal("queue");
+    }
+
+    g_uart_tx_done = xSemaphoreCreateBinary();
+    g_uart_tx_mutex = xSemaphoreCreateMutex();
+    if ((g_uart_tx_done == NULL) || (g_uart_tx_mutex == NULL)) {
+        rtos_fatal("uart sem/mutex");
     }
 
     /* 两个窗口槽位先全部空闲 */

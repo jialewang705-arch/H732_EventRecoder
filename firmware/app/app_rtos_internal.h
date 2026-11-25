@@ -13,6 +13,7 @@
 #include "task.h"
 #include "queue.h"
 #include "semphr.h"
+#include "event_record.h"
 
 /* ---- 任务配置（word 为 4 B；优先级数值越大越高） ---- */
 #define APP_TASK_ACQ_STACK     512U
@@ -52,6 +53,7 @@ typedef struct
     uint32_t count;
     uint32_t seq_first;
     uint32_t seq_last;
+    const event_record_t *records; /* 槽位内 960 条记录（槽位占用期间有效） */
 } app_export_msg_t;
 
 /* ---- 队列句柄（app_rtos.c 创建） ---- */
@@ -60,6 +62,8 @@ extern QueueHandle_t g_q_uart_rx;
 extern QueueHandle_t g_q_export;
 extern QueueHandle_t g_q_sample_ts; /* TIM6 ISR -> acq task 的时间戳队列 */
 extern QueueHandle_t g_q_free_slots; /* window 槽位空闲令牌（T4） */
+extern SemaphoreHandle_t g_uart_tx_done;  /* UART 异步发送完成（T5） */
+extern SemaphoreHandle_t g_uart_tx_mutex; /* UART 发送互斥：health 日志 vs 帧导出 */
 
 /* ---- 统计（T2 起） ---- */
 extern volatile uint32_t g_acq_ts_drops;    /* ISR 入队失败（队列满）计数 */
@@ -74,6 +78,10 @@ extern volatile uint32_t g_window_ok;       /* export 校验通过（960 条/seq
 extern volatile uint32_t g_window_bad;      /* export 校验失败 */
 extern volatile uint32_t g_window_drop;     /* 无空闲槽位/入队失败丢弃的触发 */
 extern volatile uint32_t g_export_done;     /* export 任务处理完的窗口数 */
+extern volatile uint32_t g_export_ok;       /* 帧发送完成（UART 异步） */
+extern volatile uint32_t g_export_timeout;  /* 发送等待超时/互斥获取失败 */
+extern volatile uint32_t g_export_err;      /* 组帧/启动发送失败 */
+extern volatile uint32_t g_uart_log_drops;  /* 健康日志因等不到发送锁被丢弃 */
 extern volatile uint32_t g_last_win_first;  /* 最近一次窗口首 seq */
 extern volatile uint32_t g_last_win_last;   /* 最近一次窗口末 seq */
 

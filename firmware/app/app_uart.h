@@ -1,9 +1,11 @@
 /**
  * @file    app_uart.h
- * @brief   M2-T3：USART3 接收中断（RXNE）初始化。
+ * @brief   M2：USART3 RX 中断 + 非阻塞 TX（T5）。
  */
 #ifndef APP_UART_H
 #define APP_UART_H
+
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -11,6 +13,22 @@ extern "C" {
 
 /** @brief 使能 USART3 RX 中断（RXNE），中断里只投队列 + 通知 cmd 任务。 */
 void app_uart_rx_init(void);
+
+/**
+ * @brief 阻塞式日志发送（带发送互斥，避免与帧导出交错）。
+ * @note  只应在任务上下文调用；调度器未启动时直接发送。
+ */
+void app_uart_log(const uint8_t *buf, uint16_t len);
+
+/**
+ * @brief 启动一次非阻塞发送（TXE/TC 中断驱动）。
+ * @note  调用者必须已持有 g_uart_tx_mutex；完成后 g_uart_tx_done 被 give。
+ * @retval 0 成功启动；1 参数非法/已有发送在进行
+ */
+uint32_t app_uart_send_async(const uint8_t *buf, uint16_t len);
+
+/** @brief 中止当前异步发送（超时/错误路径），清 TXE/TC 中断。 */
+void app_uart_abort_tx(void);
 
 #ifdef __cplusplus
 }
