@@ -38,3 +38,6 @@ firmware/**/MDK-ARM/EventRecorderStub.scvd
 
 # Host unit-test build products (tests/host/run_tests.cmd)
 tests/host/build/
+
+# Vendor FreeRTOS sources copied by tools/setup_freertos.ps1 (reproducible from H7 package)
+firmware/**/Middlewares/

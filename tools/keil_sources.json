@@ -3,7 +3,9 @@
   "include_paths": [
     "../../app",
     "../../protocol",
-    "../../bsp"
+    "../../bsp",
+    "../Middlewares/Third_Party/FreeRTOS/Source/include",
+    "../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F"
   ],
   "groups": [
     {
@@ -30,6 +32,31 @@
         "../../bsp/boot_id.c",
         "../../bsp/tim6_sample.c",
         "../../bsp/button.c"
+      ]
+    },
+    {
+      "name": "M2/App",
+      "files": [
+        "../../app/app_rtos.c"
+      ]
+    },
+    {
+      "name": "M2/Bsp",
+      "files": [
+        "../../bsp/hal_timebase_tim7.c"
+      ]
+    },
+    {
+      "name": "M2/FreeRTOS",
+      "files": [
+        "../Middlewares/Third_Party/FreeRTOS/Source/tasks.c",
+        "../Middlewares/Third_Party/FreeRTOS/Source/queue.c",
+        "../Middlewares/Third_Party/FreeRTOS/Source/list.c",
+        "../Middlewares/Third_Party/FreeRTOS/Source/timers.c",
+        "../Middlewares/Third_Party/FreeRTOS/Source/event_groups.c",
+        "../Middlewares/Third_Party/FreeRTOS/Source/stream_buffer.c",
+        "../Middlewares/Third_Party/FreeRTOS/Source/portable/MemMang/heap_4.c",
+        "../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/port.c"
       ]
     }
   ]

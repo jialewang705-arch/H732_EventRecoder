@@ -1,9 +1,26 @@
 # M2 计划：RTOS 分工（草案 v1）
 
-状态：**草案，待用户确认后开始**。日期：2026-11-25。
+状态：**进行中（T0 已完成，2026-11-25；其余待做）**。
 上游依据：`docs/MILESTONES.md`（M2 闸门）、`references/planning/project_specs.md` §3/§6、
 M1 验收报告（`records/acceptance/2026-11-25_M1_acceptance.md`）、ADR-0008/ADR-0009。
 目标与实测分开记录；本文的任务/优先级/内存数字是**候选设计**，以实测与 map 为准。
+
+## 实施进度
+
+- [x] **T0 FreeRTOS 接入**（2026-11-25）：GCC/ARM_CM4F port 在 AC6 编译通过；FreeRTOSConfig；
+      HAL 时基改 TIM7；最小任务（LED+串口心跳）跑通；0 error 0 warning；
+      map：`ucHeap` 32,768 B、SysTick/PendSV/SVC 来自 port；证据
+      `records/build/2026-11-25_m2t0_evidence.md`、`records/sessions/2026-11-25_07_m2_t0.md`
+- [ ] T1 任务骨架/队列/资源创建
+- [ ] T2 采集任务化
+- [ ] T3 命令/触发路径
+- [ ] T4 窗口任务 + 双缓冲
+- [ ] T5 导出任务（DMA 非阻塞）
+- [ ] T6 健康监测
+- [ ] T7 验收与回归
+- [ ] T8 文档/tag `m2`
+
+> 说明：用户已确认 §12 的 6 个默认项（按默认开始 M2）。
 
 ## 1. 目标与完成定义（M2 DoD）
 

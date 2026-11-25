@@ -138,12 +138,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\set_ac6.ps1 -Project f
 tools\build_firmware.cmd
 ```
 
-内部做三件事：
-1. `tools/sync_keil_sources.ps1`：把 `firmware/app|protocol|bsp` 的自定义源码组/include 路径
-   幂等注入 `uvprojx`（CubeMX 重新生成工程后也不会丢）；
-2. `tools/set_ac6.ps1`：切到 Arm Compiler 6；
-3. `UV4.exe -r <uvprojx> -j0 -o records\build\firmware_build.log`：全量 rebuild 并打印日志。
+内部做四件事：
+1. `tools/setup_freertos.ps1`（M2 起）：若工程 `Middlewares/Third_Party/FreeRTOS` 不存在，从
+   `D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1` 复制（167 文件 / 3,009,492 B）；
+   该目录 gitignore（可由脚本重建，来源/版本见 ADR-0009）；
+2. `tools/sync_keil_sources.ps1`：把 `firmware/app|protocol|bsp` 与 `Middlewares/.../FreeRTOS` 的
+   源码组/include 路径幂等注入 `uvprojx`（CubeMX 重新生成工程后也不会丢）；
+3. `tools/set_ac6.ps1`：切到 Arm Compiler 6；
+4. `UV4.exe -r <uvprojx> -j0 -o records\build\firmware_build.log`：全量 rebuild 并打印日志。
 `-r` 是 rebuild all（clean build），保证每次都是全量编译，便于对比。
+
+M2 起特别注意（ADR-0010）：
+- FreeRTOS port 用 `portable/GCC/ARM_CM4F`（AC6 可编译；ST 示例的 RVDS port 是 AC5 专用）；
+- SysTick 归 FreeRTOS，HAL 时基改 **TIM7**（`firmware/bsp/hal_timebase_tim7.c` 强定义 `HAL_InitTick`）；
+- `Src/stm32h7xx_it.c` 里已删除 `SVC_Handler/PendSV_Handler/SysTick_Handler` 的生成实现；
+  如果未来用 CubeMX 重新生成 `it.c`，必须再删一次，否则与 FreeRTOS port 重复定义。
 
 **本轮实测结果（2026-11-23，AC6.23，0 error 0 warning；工程改名后复验一致）**：
 
@@ -165,6 +174,11 @@ tools\build_firmware.cmd
 
 **可重复性**：连续两次 `tools\build_firmware.cmd`（都是全量 rebuild）生成的 hex SHA256 完全一致。
 为此 `main.c` 里刻意没有用 `__DATE__`/`__TIME__`（否则二进制每次都不同，无法用哈希比对）。
+
+**M2-T0（2026-11-25，FreeRTOS 接入）实测**：0 error 0 warning；Code 23,622 / RO 842 / RW 20 /
+ZI 35,100 B；hex 68,930 B，SHA256 `64A2D4CCFCEEDD127C0358D55F2EE8C73355797BD4DE0464E17751DC0BAB2D2D`；
+map：`ucHeap` 32,768 B，SysTick/PendSV/SVC 来自 `port.o`，TIM7/HAL_InitTick 来自 `bsp`。
+详见 `records/build/2026-11-25_m2t0_evidence.md`。
 
 ---
 

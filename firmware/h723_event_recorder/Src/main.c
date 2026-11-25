@@ -28,6 +28,7 @@
 #include "button.h"
 #include "crc32.h"
 #include "frame.h"
+#include "app_rtos.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -38,7 +39,9 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 /* 应用层版本号：改代码后手动递增，用于串口自报与后续回归对比 */
-#define APP_FW_VERSION      "0.6.2"
+#define APP_FW_VERSION      "0.7.0-rtos-t0"
+/* M2 起使用 FreeRTOS；M1 的裸机主循环代码保留在 #else 分支，便于对照/回退 */
+#define APP_USE_RTOS        1
 /* 串口发送超时：故意给小值，VCP 没接/没打开时也不会把 LED 心跳拖得太慢 */
 #define APP_LOG_TIMEOUT_MS  20U
 /* 帧导出时单块发送超时（512 B @115200 约 45 ms，留余量） */
@@ -61,11 +64,13 @@
 UART_HandleTypeDef huart3;
 
 /* USER CODE BEGIN PV */
+#if !APP_USE_RTOS
 /* 复位后从 0 开始递增；串口日志里的计数跨复位归零，用来证明真的重新启动了 */
 static uint32_t g_boot_tick = 0U;
 /* 采样源速率统计的基线（上一次打印时的序号/时间，每 ~2 s 更新一次） */
 static uint64_t g_last_stats_ts_us = 0ULL;
 static uint32_t g_last_stats_seq = 0U;
+#endif
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -76,10 +81,14 @@ static void MX_USART3_UART_Init(void);
 /* USER CODE BEGIN PFP */
 static void app_log_str(const char *text);
 static void app_log_u32(uint32_t value);
+#if !APP_USE_RTOS
 static void app_log_u64(uint64_t value);
+#endif
 static void app_log_hex32(uint32_t value);
+#if !APP_USE_RTOS
 static uint32_t app_uart_poll_byte(uint8_t *out);
 static uint32_t app_export_window_frame(uint32_t boot_id);
+#endif
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -112,6 +121,7 @@ static void app_log_u32(uint32_t value)
   app_log_str(&buf[pos]);
 }
 
+#if !APP_USE_RTOS
 static void app_log_u64(uint64_t value)
 {
   char buf[21];              /* 20 位十进制 + '\0' */
@@ -126,6 +136,7 @@ static void app_log_u64(uint64_t value)
 
   app_log_str(&buf[pos]);
 }
+#endif
 
 static void app_log_hex32(uint32_t value)
 {
@@ -142,6 +153,7 @@ static void app_log_hex32(uint32_t value)
   app_log_str(buf);
 }
 
+#if !APP_USE_RTOS
 /*
  * M1-T4：轮询 USART3 接收寄存器，取一个字节（不启用 RX 中断，避免与 CubeMX 生成的中断表纠缠）。
  * 返回 1 表示读到一个字节；'T' 作为“调试触发窗口”的命令（仅 M1，正式协议在 M2/M3）。
@@ -276,6 +288,7 @@ static uint32_t app_export_window_frame(uint32_t boot_id)
   app_log_str("us\r\n");
   return hdr.frame_len;
 }
+#endif /* !APP_USE_RTOS */
 /* USER CODE END 0 */
 
 /**
@@ -288,6 +301,7 @@ int main(void)
   /* USER CODE BEGIN 1 */
   uint32_t tb_rc;
   uint32_t boot_id_val;
+#if !APP_USE_RTOS
   uint32_t src_rc;
   app_m1_src_stats_t src_st;
   app_m1_window_info_t win_info;
@@ -298,6 +312,7 @@ int main(void)
   uint64_t now_us;
   uint32_t events;
   uint8_t rx_byte;
+#endif
   /* USER CODE END 1 */
 
   /* MPU Configuration--------------------------------------------------------*/
@@ -332,7 +347,7 @@ int main(void)
   boot_id_val = boot_id_init();
 
   app_log_str("\r\n");
-  app_log_str("BOOT H723_EventRecorder M1 fw=" APP_FW_VERSION " boot=0x");
+  app_log_str("BOOT H723_EventRecorder M2 fw=" APP_FW_VERSION " boot=0x");
   app_log_hex32(boot_id_val);
   app_log_str(" bk=");
   app_log_u32(boot_id_backup_ok());
@@ -342,6 +357,12 @@ int main(void)
   app_log_u32(tb_rc);
   app_log_str("\r\n");
 
+#if APP_USE_RTOS
+  /* M2-T0：FreeRTOS 最小任务（LED 心跳 + 健康行）。M1 数据通路在 T1 起逐步迁移。 */
+  app_rtos_init();
+  app_rtos_start();          /* vTaskStartScheduler 不返回 */
+  for (;;) { }
+#else
   /* M1 应用层初始化（环形缓存；窗口状态机在 T4 加入） */
   app_m1_init();
 
@@ -385,8 +406,10 @@ int main(void)
 
   g_last_stats_ts_us = timebase_now_us();
   g_last_stats_seq = 0U;
+#endif /* APP_USE_RTOS */
   /* USER CODE END 2 */
 
+#if !APP_USE_RTOS
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
@@ -489,6 +512,7 @@ int main(void)
 
     HAL_Delay(APP_LOOP_DELAY_MS);
   }
+#endif /* !APP_USE_RTOS */
   /* USER CODE END 3 */
 }
 

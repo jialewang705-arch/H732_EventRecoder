@@ -1,0 +1,71 @@
+# M2-T0 FreeRTOS build map (firmware 0.7.0-rtos-t0)
+
+startup_stm32h723xx.o(RESET) refers to port.o(.text.SysTick_Handler) for SysTick_Handler
+startup_stm32h723xx.o(RESET) refers to hal_timebase_tim7.o(.text.TIM7_IRQHandler) for TIM7_IRQHandler
+stm32h7xx_hal_rcc.o(.text.HAL_RCC_DeInit) refers to hal_timebase_tim7.o(.text.HAL_InitTick) for HAL_InitTick
+stm32h7xx_hal_rcc.o(.text.HAL_RCC_ClockConfig) refers to hal_timebase_tim7.o(.text.HAL_InitTick) for HAL_InitTick
+stm32h7xx_hal.o(.text.HAL_Init) refers to hal_timebase_tim7.o(.text.HAL_InitTick) for HAL_InitTick
+stm32h7xx_hal.o(.text.HAL_InitTick) refers to stm32h7xx_hal.o(.data..L_MergedGlobals) for .L_MergedGlobals
+stm32h7xx_hal.o(.text.HAL_InitTick) refers to system_stm32h7xx.o(.data..L_MergedGlobals) for SystemCoreClock
+stm32h7xx_hal.o(.text.HAL_InitTick) refers to stm32h7xx_hal_cortex.o(.text.HAL_SYSTICK_Config) for HAL_SYSTICK_Config
+stm32h7xx_hal.o(.text.HAL_InitTick) refers to stm32h7xx_hal_cortex.o(.text.HAL_NVIC_SetPriority) for HAL_NVIC_SetPriority
+stm32h7xx_hal.o(.ARM.exidx.text.HAL_InitTick) refers to stm32h7xx_hal.o(.text.HAL_InitTick) for [Anonymous Symbol]
+stm32h7xx_hal.o(.text.HAL_SetTickFreq) refers to hal_timebase_tim7.o(.text.HAL_InitTick) for HAL_InitTick
+app_rtos.o(.text.app_rtos_start) refers to tasks.o(.text.vTaskStartScheduler) for vTaskStartScheduler
+hal_timebase_tim7.o(.text.TIM7_IRQHandler) refers to stm32h7xx_hal.o(.text.HAL_IncTick) for HAL_IncTick
+hal_timebase_tim7.o(.ARM.exidx.text.TIM7_IRQHandler) refers to hal_timebase_tim7.o(.text.TIM7_IRQHandler) for [Anonymous Symbol]
+hal_timebase_tim7.o(.text.HAL_InitTick) refers to stm32h7xx_hal_rcc.o(.text.HAL_RCC_GetPCLK1Freq) for HAL_RCC_GetPCLK1Freq
+hal_timebase_tim7.o(.text.HAL_InitTick) refers to stm32h7xx_hal_rcc.o(.text.HAL_RCC_GetHCLKFreq) for HAL_RCC_GetHCLKFreq
+hal_timebase_tim7.o(.text.HAL_InitTick) refers to stm32h7xx_hal_cortex.o(.text.HAL_NVIC_SetPriority) for HAL_NVIC_SetPriority
+hal_timebase_tim7.o(.text.HAL_InitTick) refers to stm32h7xx_hal_cortex.o(.text.HAL_NVIC_EnableIRQ) for HAL_NVIC_EnableIRQ
+hal_timebase_tim7.o(.text.HAL_InitTick) refers to stm32h7xx_hal.o(.data..L_MergedGlobals) for uwTickFreq
+hal_timebase_tim7.o(.ARM.exidx.text.HAL_InitTick) refers to hal_timebase_tim7.o(.text.HAL_InitTick) for [Anonymous Symbol]
+tasks.o(.text.vTaskStartScheduler) refers to tasks.o(.bss..L_MergedGlobals) for .L_MergedGlobals
+tasks.o(.text.vTaskStartScheduler) refers to tasks.o(.text.prvIdleTask) for prvIdleTask
+tasks.o(.text.vTaskStartScheduler) refers to tasks.o(.text.xTaskCreate) for xTaskCreate
+tasks.o(.text.vTaskStartScheduler) refers to timers.o(.text.xTimerCreateTimerTask) for xTimerCreateTimerTask
+tasks.o(.text.vTaskStartScheduler) refers to port.o(.text.xPortStartScheduler) for xPortStartScheduler
+tasks.o(.ARM.exidx.text.vTaskStartScheduler) refers to tasks.o(.text.vTaskStartScheduler) for [Anonymous Symbol]
+tasks.o(.text.prvIdleTask) refers to tasks.o(.bss..L_MergedGlobals) for .L_MergedGlobals
+tasks.o(.text.prvIdleTask) refers to tasks.o(.bss.pxReadyTasksLists) for pxReadyTasksLists
+tasks.o(.text.prvIdleTask) refers to port.o(.text.vPortEnterCritical) for vPortEnterCritical
+tasks.o(.text.prvIdleTask) refers to list.o(.text.uxListRemove) for uxListRemove
+tasks.o(.text.prvIdleTask) refers to port.o(.text.vPortExitCritical) for vPortExitCritical
+tasks.o(.text.prvIdleTask) refers to heap_4.o(.text.vPortFree) for vPortFree
+tasks.o(.ARM.exidx.text.prvIdleTask) refers to tasks.o(.text.prvIdleTask) for [Anonymous Symbol]
+heap_4.o(.text.pvPortMalloc) refers to heap_4.o(.bss.ucHeap) for ucHeap
+port.o(.text.SVC_Handler) refers to tasks.o(.bss..L_MergedGlobals) for pxCurrentTCB
+port.o(.text.PendSV_Handler) refers to tasks.o(.bss..L_MergedGlobals) for pxCurrentTCB
+port.o(.text.SysTick_Handler) refers to tasks.o(.text.xTaskIncrementTick) for xTaskIncrementTick
+port.o(.ARM.exidx.text.SysTick_Handler) refers to port.o(.text.SysTick_Handler) for [Anonymous Symbol]
+Removing stm32h7xx_hal.o(.text.HAL_InitTick), (80 bytes).
+Removing stm32h7xx_hal.o(.ARM.exidx.text.HAL_InitTick), (8 bytes).
+Removing hal_timebase_tim7.o(.ARM.exidx.text.TIM7_IRQHandler), (8 bytes).
+Removing hal_timebase_tim7.o(.ARM.exidx.text.HAL_InitTick), (8 bytes).
+Removing tasks.o(.ARM.exidx.text.vTaskStartScheduler), (8 bytes).
+Removing tasks.o(.ARM.exidx.text.prvIdleTask), (8 bytes).
+Removing port.o(.ARM.exidx.text.SysTick_Handler), (8 bytes).
+[Anonymous Symbol]                       0x080009f8   Section        0  hal_timebase_tim7.o(.text.HAL_InitTick)
+pxCurrentTCBConst                        0x080027d0   Number         0  port.o(.text.PendSV_Handler)
+pxCurrentTCBConst2                       0x08002a50   Number         0  port.o(.text.SVC_Handler)
+[Anonymous Symbol]                       0x08002a58   Section        0  port.o(.text.SysTick_Handler)
+[Anonymous Symbol]                       0x08002c90   Section        0  hal_timebase_tim7.o(.text.TIM7_IRQHandler)
+prvIdleTask                              0x08003cc1   Thumb Code   100  tasks.o(.text.prvIdleTask)
+[Anonymous Symbol]                       0x08003cc0   Section        0  tasks.o(.text.prvIdleTask)
+[Anonymous Symbol]                       0x08004f88   Section        0  tasks.o(.text.vTaskStartScheduler)
+ucHeap                                   0x240002e8   Data       32768  heap_4.o(.bss.ucHeap)
+[Anonymous Symbol]                       0x240002e8   Section        0  heap_4.o(.bss.ucHeap)
+HAL_InitTick                             0x080009f9   Thumb Code   148  hal_timebase_tim7.o(.text.HAL_InitTick)
+SysTick_Handler                          0x08002a59   Thumb Code    46  port.o(.text.SysTick_Handler)
+TIM7_IRQHandler                          0x08002c91   Thumb Code    26  hal_timebase_tim7.o(.text.TIM7_IRQHandler)
+vTaskStartScheduler                      0x08004f89   Thumb Code   124  tasks.o(.text.vTaskStartScheduler)
+pxCurrentTCB                             0x240000b0   Data           4  tasks.o(.bss..L_MergedGlobals)
+0x080009f8   0x080009f8   0x00000094   Code   RO         1315    .text.HAL_InitTick  hal_timebase_tim7.o
+0x08002a58   0x08002a58   0x0000002e   Code   RO         1699    .text.SysTick_Handler  port.o
+0x08002c90   0x08002c90   0x0000001a   Code   RO         1311    .text.TIM7_IRQHandler  hal_timebase_tim7.o
+0x08003cc0   0x08003cc0   0x00000064   Code   RO         1359    .text.prvIdleTask   tasks.o
+0x08004f88   0x08004f88   0x00000084   Code   RO         1357    .text.vTaskStartScheduler  tasks.o
+Execution Region RW_IRAM2 (Exec base: 0x24000000, Load base: 0x08005f90, Size: 0x00008930, Max: 0x00050000, ABSOLUTE)
+0x240002e8        -       0x00008000   Zero   RW         1667    .bss.ucHeap         heap_4.o
+Total RW  Size (RW Data + ZI Data)             35120 (  34.30kB)
+Total ROM Size (Code + RO Data + RW Data)      24484 (  23.91kB)

@@ -1,0 +1,40 @@
+RTOS t0 tick=5001 hal=5011 heap=29136 min=29136 hwm=227 led=0
+RTOS t0 tick=6001 hal=6011 heap=29136 min=29136 hwm=227 led=1
+RTOS t0 tick=7001 hal=7011 heap=29136 min=29136 hwm=227 led=0
+RTOS t0 tick=8001 hal=8011 heap=29136 min=29136 hwm=227 led=1
+RTOS t0 tick=9001 hal=9011 heap=29136 min=29136 hwm=227 led=0
+RTOS t0 tick=10001 hal=10011 heap=29136 min=29136 hwm=227 led=1
+RTOS t0 tick=11001 hal=11011 heap=29136 min=29136 hwm=227 led=0
+RTOS t0 tick=12001 hal=12011 heap=29136 min=29136 hwm=227 led=1
+RTOS t0 tick=13001 hal=13011 heap=29136 min=29136 hwm=227 led=0
+
+BOOT H723_EventRecorder M2 fw=0.7.0-rtos-t0 boot=0x65020006 bk=1 tbclk=96000000 tb_rc=0
+RTOS t0 tick=1 hal=10 heap=29136 min=29136 hwm=232 led=1
+
+BOOT H723_EventRecorder M2 fw=0.7.0-rtos-t0 boot=0x65020007 bk=1 tbclk=96000000 tb_rc=0
+RTOS t0 tick=1 hal=10 heap=29136 min=29136 hwm=232 led=1
+RTOS t0 tick=1001 hal=1011 heap=29136 min=29136 hwm=227 led=0
+RTOS t0 tick=2001 hal=2011 heap=29136 min=29136 hwm=227 led=1
+RTOS t0 tick=3001 hal=3011 heap=29136 min=29136 hwm=227 led=0
+RTOS t0 tick=4001 hal=4011 heap=29136 min=29136 hwm=227 led=1
+RTOS t0 tick=5001 hal=5011 heap=29136 min=29136 hwm=227 led=0
+RTOS t0 tick=6001 hal=6011 heap=29136 min=29136 hwm=227 led=1
+RTOS t0 tick=7001 hal=7011 heap=29136 min=29136 hwm=227 led=0
+RTOS t0 tick=8001 hal=8011 heap=29136 min=29136 hwm=227 led=1
+RTOS t0 tick=9001 hal=9011 heap=29136 min=29136 hwm=227 led=0
+RTOS t0 tick=10001 hal=10011 heap=29136 min=29136 hwm=227 led=1
+RTOS t0 tick=11001 hal=11011 heap=29136 min=29136 hwm=227 led=0
+RTOS t0 tick=12001 hal=12011 heap=29136 min=29136 hwm=227 led=1
+
+BOOT H723_EventRecorder M2 fw=0.7.0-rtos-t0 boot=0x65020008 bk=1 tbclk=96000000 tb_rc=0
+RTOS t0 tick=1 hal=10 heap=29136 min=29136 hwm=232 led=1
+
+BOOT H723_EventRecorder M2 fw=0.7.0-rtos-t0 boot=0x65020009 bk=1 tbclk=96000000 tb_rc=0
+RTOS t0 tick=1 hal=10 heap=29136 min=29136 hwm=232 led=1
+RTOS t0 tick=1001 hal=1011 heap=29136 min=29136 hwm=227 led=0
+RTOS t0 tick=2001 hal=2011 heap=29136 min=29136 hwm=227 led=1
+RTOS t0 tick=3001 hal=3011 heap=29136 min=29136 hwm=227 led=0
+RTOS t0 tick=4001 hal=4011 heap=29136 min=29136 hwm=227 led=1
+RTOS t0 tick=5001 hal=5011 heap=29136 min=29136 hwm=227 led=0
+RTOS t0 tick=6001 hal=6011 heap=29136 min=29136 hwm=227 led=1
+RTOS t0 tick=7001 hal=7011 heap=29136 min=29136 hwm=227 led=0

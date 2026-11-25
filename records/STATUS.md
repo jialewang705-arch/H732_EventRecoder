@@ -1,14 +1,13 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-25（M2 依赖已补 + M2 计划草案；B1 已修复）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 准备中**（FreeRTOS 已补、计划待确认）；master 固件 0.6.2。
+更新：2026-11-25（M2-T0 完成：FreeRTOS 接入 + TIM7 时基 + 最小任务）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 进行中**（T0 完成，下一步 T1）；master 固件 0.7.0-rtos-t0。
 
 ## 一句话状态
-M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → 事件窗口（960 条）→ 二进制帧 + CRC32
-串口导出，主机工具自动校验；A1–A8 全部达到合格条件。
-B1 按键问题已定位并修复（0.6.2，高电平有效）。
-**M2 准备**：FreeRTOS **V10.3.1**（STM32CubeH7 v1.12.1，167 文件 / 3,009,492 B，
-manifest `95BD733A…37A1`）已补入 H7 仓库；`docs/M2_PLAN.md` 草案完成（任务/队列/内存/验收/风险），
-待用户确认 6 个默认项后从 **M2-T0（port 编译 + TIM7 时基 + 最小任务）** 开始。
+M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有效）。M1 交付：240 Hz 合成源 → 96 KiB 环 →
+事件窗口（960 条）→ 二进制帧 + CRC32 串口导出，A1–A8 全部通过。
+**M2-T0 完成**：FreeRTOS **V10.3.1** + **GCC/ARM_CM4F** port 在 AC6 下 0 error 0 warning；
+SysTick 归 RTOS、HAL 时基改 **TIM7**；最小任务跑通（tick/hal/heap/hwm 每秒打印、LED 翻转）。
+下一步 **M2-T1**：创建 5 个任务 + 队列/通知骨架，逐步迁移 M1 数据通路。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -94,9 +93,17 @@ manifest `95BD733A…37A1`）已补入 H7 仓库；`docs/M2_PLAN.md` 草案完�
   新增 ADR-0009（来源/版本/port 决策）与 `docs/M2_PLAN.md`（任务/队列/内存/验收/风险，约 29 h）。
   证据：`records/environment/2026-11-25_freeRTOS_manifest.txt`、
   `records/sessions/2026-11-25_06_m2_kickoff.md`。
+- **M2-T0（2026-11-25）**：FreeRTOS V10.3.1 + **GCC/ARM_CM4F** port 在 AC6 编译/链接通过（0 error 0 warning）；
+  `FreeRTOSConfig.h`（1 kHz tick、heap_4 32 KiB、栈溢出检查）；**HAL 时基改 TIM7**（强定义
+  `HAL_InitTick`）；删除 `it.c` 里生成的 SVC/PendSV/SysTick 实现，交给 FreeRTOS port；
+  最小任务 `t0` 每秒打印 `tick/hal/heap/min/hwm/led`。构建 Code 23,622 / ZI 35,100 B；
+  hex 68,930 B SHA256 `64A2D4CC…2D2D`；map：`ucHeap` 32,768 B。
+  证据：`records/build/2026-11-25_m2t0_evidence.md`、
+  `records/measurements/2026-11-25_M2_T0_rtos/`；决策 ADR-0010。
 
-## 未完成 / 未验证（M2 起点 + 非阻塞项）
-- **M2**：`docs/M2_PLAN.md` 草案待确认 6 个默认项 → 然后 M2-T0…T8（FreeRTOS 接入/任务/验收/tag `m2`）。
+## 未完成 / 未验证（M2 进行中 + 非阻塞项）
+- **M2 剩余**：T1 任务骨架/队列 → T2 采集任务化 → T3 命令/触发 → T4 窗口任务+双缓冲 →
+  T5 导出 DMA 非阻塞 → T6 健康监测 → T7 验收/回归 → T8 文档/tag `m2`。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
@@ -105,7 +112,7 @@ manifest `95BD733A…37A1`）已补入 H7 仓库；`docs/M2_PLAN.md` 草案完�
 
 ## 当前事实（新窗口不要按旧状态猜）
 - ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）；
-  2026-11-25 已多次烧录/运行（0.6.0 → 0.6.2，`Verify OK`），pyocd 可正常访问探针。
+  2026-11-25 已多次烧录/运行（0.6.0 → 0.6.2 → 0.7.0-rtos-t0，`Verify OK`），pyocd 可正常访问探针。
   注意：Keil GUI 进程可能仍开着；**烧录/调试前确认它没有停在调试会话里**。
 - **固件当前行为（master 0.6.2）**：启动横幅 `BOOT H723_EventRecorder M1 fw=0.6.2 boot=0x… bk=… tbclk=… tb_rc=…`；
   `SRCSTART rc=0`；`EVTREADY trigger: button B1 or UART 'T'`；
@@ -121,12 +128,16 @@ manifest `95BD733A…37A1`）已补入 H7 仓库；`docs/M2_PLAN.md` 草案完�
   `m1_frame_parser.py`（离线解析）、`m1_analyze_raw.py`（raw log 统计）、`capture_serial_raw.ps1`；
   使用说明 `host_tools/README.md`、学习/定位指南 `docs/HOST_TOOL.md`；
   依赖 pyserial 3.5（本机 DSH Python 已装）。
-- **RAM 预算**：96 KiB 环（@0x240001C0）+ 23 KiB 窗口（@0x240181C0）+ 栈 1 KiB + 堆 512 B；
-  ZI 123,316 B；AXI SRAM 用 0x1E1C8 / 0x50000，**余量 204,344 B（≈199.6 KiB）**，以 map 为准。
+- **RAM 预算**：M1 构建（0.6.2）96 KiB 环 + 23 KiB 窗口 + 栈 1 KiB + 堆 512 B，ZI 123,316 B；
+  **M2-T0 构建（0.7.0-rtos-t0）ZI 35,100 B**：FreeRTOS heap 32,768 B + 调度器/任务栈，
+  M1 数据缓冲暂未参与（`APP_USE_RTOS=1`）；T1 起恢复并重新核对余量。
 - **FreeRTOS 依赖（2026-11-25 已补）**：`D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1\Middlewares\
   Third_Party\FreeRTOS`；V10.3.1（ST STM32CubeH7 v1.12.1，commit `f5c0b7a2…`），
   167 文件 / 3,009,492 B，manifest `records/environment/2026-11-25_freeRTOS_manifest.txt`
-  （`95BD733A…37A1`）。M2 port 拟用 `GCC/ARM_CM4F`（AC6，待 T0 编译验证），见 ADR-0009。
+  （`95BD733A…37A1`）。**Port 已确定为 `GCC/ARM_CM4F` 并在 AC6 下验证通过**（ADR-0009/0010）。
+- **FreeRTOS 集成事实（T0）**：SysTick 归 FreeRTOS；HAL 时基 = **TIM7**（`hal_timebase_tim7.c`
+  强定义 `HAL_InitTick`）；`it.c` 已删除 SVC/PendSV/SysTick 生成实现（CubeMX 若重生成需重删）；
+  heap_4 32 KiB；tick 1 kHz；实测 RTOS tick 与 HAL tick 各 +1000/s（约 10 ms 固定偏移）。
 - **M1 归档与 tag**：`records/releases/M1_2026-11-25/`（hex/map + SHA256，重建哈希一致）；
   annotated tag **`m1`**（tag 对象 `15985dd3` → commit `32a471b5`）；`m0` 为上一里程碑
   （tag 对象 `1ee0be63` → commit `8218bd62`）。
@@ -142,14 +153,16 @@ manifest `95BD733A…37A1`）已补入 H7 仓库；`docs/M2_PLAN.md` 草案完�
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M2 计划确认 → M2-T0）
-1. 用户确认 `docs/M2_PLAN.md` §12 的 6 个默认项（port/API/内存/导出/队列策略/优先级）；
-2. **M2-T0**：GCC/ARM_CM4F port 在 AC6 下编译验证；写 `FreeRTOSConfig.h`；HAL 时基改 TIM7；
-   最小任务（LED/串口心跳）跑起来；记录 map 中 FreeRTOS 段/堆大小；
-3. 之后按计划 T1–T8 逐步推进；M1 证据与 tag `m1` 保持不动。
-4. 注意：M2 先设计后改代码；每个可验收小步停下给证据。
+## 唯一下一步（M2-T1：任务骨架/队列/资源）
+1. 创建 5 个任务（acq/cmd/window/export/health）+ 队列/通知骨架，优先级按计划；
+2. 健康任务每秒打印 heap/栈 HWM/队列水位；
+3. 把 M1 的 synth/环/窗口逻辑改为任务调用（先不做非阻塞导出）；
+4. 验证启动顺序、heap 最低水位、任务栈余量；之后 T2 采集任务化。
 
 ## 最近记录
+- [2026-11-25 M2-T0 FreeRTOS 接入 + TIM7 时基 + 最小任务](sessions/2026-11-25_07_m2_t0.md)
+- [M2-T0 构建证据](build/2026-11-25_m2t0_evidence.md)｜[T0 测量/串口/map](measurements/2026-11-25_M2_T0_rtos/README.md)
+- [ADR-0010 FreeRTOS 集成方式](decisions/ADR-0010_freertos_integration.md)
 - [2026-11-25 M2 启动：FreeRTOS 依赖 + M2 计划](sessions/2026-11-25_06_m2_kickoff.md)
 - [M2 计划（草案）](../docs/M2_PLAN.md)｜[ADR-0009 FreeRTOS 来源/port](decisions/ADR-0009_freertos_source_and_port.md)
 - [2026-11-25 B1 按键诊断与修复](sessions/2026-11-25_05_b1_diag_and_fix.md)

@@ -3,8 +3,9 @@ sync_keil_sources.ps1 - idempotently inject custom source groups into a Keil uvp
 
 Why: CubeMX regenerates MDK-ARM/*.uvprojx and drops manually added groups and
 include paths. This script re-applies a manifest (tools/keil_sources.json):
-  * groups whose name starts with "M1/" are removed and rebuilt from the manifest;
-  * custom include paths ("../../...") are removed and re-appended from the manifest;
+  * groups whose name starts with "M1/" or "M2/" are removed and rebuilt from the manifest;
+  * custom include paths are removed from every <IncludePath> element and appended only to
+    the compiler one (the element that contains ../Inc, i.e. Cads/VariousControls);
   * file is written back as UTF-8 without BOM (BOM makes uVision fail with exit code 15);
   * generated XML is validated before writing.
 
@@ -60,26 +61,43 @@ $text = [System.IO.File]::ReadAllText($projPath)
 $original = $text
 
 # ---------------------------------------------------------------- include paths
+# A uvprojx has several <IncludePath> elements: TargetCommonOption's is usually unused/empty,
+# the compiler one lives under Cads/VariousControls and contains ../Inc, ../Drivers...
+# Strategy: strip managed paths from every element, then append them only to the compiler one.
 $ipPattern = '<IncludePath>([^<]*)</IncludePath>'
-$ipMatch = [regex]::Match($text, $ipPattern)
-if (-not $ipMatch.Success) { throw 'IncludePath element not found in project file' }
+$ipMatches = [regex]::Matches($text, $ipPattern)
+if ($ipMatches.Count -eq 0) { throw 'IncludePath element not found in project file' }
 
-$currentPaths = @()
-$rawList = $ipMatch.Groups[1].Value.Trim()
-if ($rawList.Length -gt 0) {
-    $currentPaths = @($rawList -split ';' | Where-Object { $_.Length -gt 0 })
+$compilerIndex = -1
+for ($i = 0; $i -lt $ipMatches.Count; $i++) {
+    $rawList = $ipMatches[$i].Groups[1].Value.Trim()
+    if ($rawList.Contains('../Inc')) { $compilerIndex = $i; break }
 }
-$kept = @($currentPaths | Where-Object { $_ -notmatch '^\.\./\.\./' })
-$merged = @($kept + $managedIncludePaths | Select-Object -Unique)
-$newList = ($merged -join ';')
-$text = $text.Remove($ipMatch.Groups[1].Index, $ipMatch.Groups[1].Length).Insert($ipMatch.Groups[1].Index, $newList)
+if ($compilerIndex -lt 0) { throw 'Compiler IncludePath (../Inc) not found in project file' }
+
+for ($i = $ipMatches.Count - 1; $i -ge 0; $i--) {
+    $m = $ipMatches[$i]
+    $rawList = $m.Groups[1].Value.Trim()
+    $paths = @()
+    if ($rawList.Length -gt 0) {
+        $paths = @($rawList -split ';' | Where-Object { $_.Length -gt 0 })
+    }
+    $kept = @($paths | Where-Object {
+        ($managedIncludePaths -notcontains $_) -and (-not $_.StartsWith('../../'))
+    })
+    if ($i -eq $compilerIndex) {
+        $kept = @($kept + $managedIncludePaths | Select-Object -Unique)
+    }
+    $newList = ($kept -join ';')
+    $text = $text.Remove($m.Groups[1].Index, $m.Groups[1].Length).Insert($m.Groups[1].Index, $newList)
+}
 
 # ---------------------------------------------------------------- groups
-# remove all managed groups (name prefix "M1/") together with the line break and
+# remove all managed groups (name prefix "M1/" or "M2/") together with the line break and
 # indentation in front of them, so repeated runs are byte-identical (idempotent)
 $text = [regex]::Replace(
     $text,
-    '(?s)(?:\r?\n[ \t]*)?<Group>\s*<GroupName>M1/[^<]*</GroupName>.*?</Group\s*>',
+    '(?s)(?:\r?\n[ \t]*)?<Group>\s*<GroupName>M[12]/[^<]*</GroupName>.*?</Group\s*>',
     ''
 )
 
