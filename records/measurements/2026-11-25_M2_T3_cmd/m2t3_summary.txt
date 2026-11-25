@@ -1,0 +1,21 @@
+# M2-T3 parsed summary
+
+## uart_trigger_capture.txt (send 'T' x3)
+HEALTH t=0 hal=10 heap=19968 min=19968 | ring p=0 ovw=0 isr=0 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=2(479) cmd=0(357) win=0(479) exp=0(479) | q smp=016 uartq=032 led=1
+HEALTH t=1000 hal=1010 heap=19968 min=19968 | ring p=240 ovw=0 isr=240 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=242(479) cmd=50(357) win=1(479) exp=1(479) | q smp=016 uartq=032 led=0
+HEALTH t=2000 hal=2010 heap=19968 min=19968 | ring p=479 ovw=0 isr=479 | trig q=3 rx=3 drop=0 uart b=3 drop=0 err=0 btn=0 | acq=482(479) cmd=102(357) win=4(479) exp=2(479) | q smp=016 uartq=032 led=1
+HEALTH t=3000 hal=3010 heap=19968 min=19968 | ring p=719 ovw=0 isr=719 | trig q=3 rx=3 drop=0 uart b=3 drop=0 err=0 btn=0 | acq=722(478) cmd=152(357) win=5(479) exp=3(479) | q smp=016 uartq=032 led=0
+HEALTH t=4000 hal=4010 heap=19968 min=19968 | ring p=959 ovw=0 isr=959 | trig q=3 rx=3 drop=0 uart b=3 drop=0 err=0 btn=0 | acq=962(478) cmd=202(357) win=6(479) exp=4(479) | q smp=016 uartq=032 led=1
+HEALTH t=5000 hal=5010 heap=19968 min=19968 | ring p=1199 ovw=0 isr=1199 | trig q=3 rx=3 drop=0 uart b=3 drop=0 err=0 btn=0 | acq=1202(478) cmd=252(357) win=7(479) exp=5(479) | q smp=016 uartq=032 led=0
+
+## button_single_capture.txt (single B1 press, event lines only)
+HEALTH t=79000 hal=79010 heap=19968 min=19968 | ring p=18958 ovw=14862 isr=18958 | trig q=1 rx=1 drop=0 uart b=0 drop=0 err=0 btn=1 | acq=18961(478) cmd=3951(351) win=79(473) exp=79(479) | q smp=016 uartq=032 led=0
+HEALTH t=80000 hal=80010 heap=19968 min=19968 | ring p=19198 ovw=15102 isr=19198 | trig q=1 rx=1 drop=0 uart b=0 drop=0 err=0 btn=1 | acq=19201(478) cmd=4001(351) win=80(473) exp=80(479) | q smp=016 uartq=032 led=1
+HEALTH t=81000 hal=81010 heap=19968 min=19968 | ring p=19438 ovw=15342 isr=19438 | trig q=1 rx=1 drop=0 uart b=0 drop=0 err=0 btn=1 | acq=19441(478) cmd=4051(351) win=81(473) exp=81(479) | q smp=016 uartq=032 led=0
+
+## button_trigger_capture.txt (multiple presses, event lines only)
+HEALTH t=17000 hal=17010 heap=19968 min=19968 | ring p=4079 ovw=0 isr=4079 | trig q=1 rx=1 drop=0 uart b=0 drop=0 err=0 btn=1 | acq=4082(478) cmd=851(351) win=18(479) exp=17(479) | q smp=016 uartq=032 led=0
+HEALTH t=18000 hal=18010 heap=19968 min=19968 | ring p=4319 ovw=223 isr=4319 | trig q=1 rx=1 drop=0 uart b=0 drop=0 err=0 btn=1 | acq=4322(478) cmd=901(351) win=19(479) exp=18(479) | q smp=016 uartq=032 led=1
+HEALTH t=19000 hal=19010 heap=19968 min=19968 | ring p=4559 ovw=463 isr=4559 | trig q=2 rx=2 drop=0 uart b=0 drop=0 err=0 btn=2 | acq=4562(478) cmd=951(351) win=20(479) exp=19(479) | q smp=016 uartq=032 led=0
+HEALTH t=20000 hal=20010 heap=19968 min=19968 | ring p=4799 ovw=703 isr=4799 | trig q=2 rx=2 drop=0 uart b=0 drop=0 err=0 btn=2 | acq=4802(478) cmd=1001(351) win=21(479) exp=20(479) | q smp=016 uartq=032 led=1
+HEALTH t=21000 hal=21010 heap=19968 min=19968 | ring p=5039 ovw=943 isr=5039 | trig q=3 rx=3 drop=0 uart b=0 drop=0 err=0 btn=3 | acq=5042(478) cmd=1051(351) win=23(479) exp=21(479) | q smp=016 uartq=032 led=0

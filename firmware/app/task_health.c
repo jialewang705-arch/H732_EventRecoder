@@ -1,13 +1,14 @@
 /**
  * @file    task_health.c
- * @brief   M2-T1：健康监测任务（每秒打印 heap/栈水位/队列/任务存活计数）。
+ * @brief   M2-T3：健康监测任务（每秒打印采集/触发/队列/栈水位/堆）。
  *
- * 只有健康任务写串口（避免多个任务争用 UART）；T6 会扩展 CPU 占用/看门狗等。
+ * 只有健康任务写串口（避免多个任务争用 UART）；T6 再扩展 CPU 占用/看门狗等。
  */
 #include "app_rtos_internal.h"
 
 #include "main.h"
 #include "app_m1.h"
+#include "button.h"
 
 void task_health(void *arg)
 {
@@ -38,10 +39,24 @@ void task_health(void *arg)
         app_rtos_log_u32(src.produced);
         app_rtos_log_str(" ovw=");
         app_rtos_log_u32(src.overwritten);
-        app_rtos_log_str(" cnt=");
-        app_rtos_log_u32(src.count);
         app_rtos_log_str(" isr=");
         app_rtos_log_u32(src.isr_count);
+
+        app_rtos_log_str(" | trig q=");
+        app_rtos_log_u32(g_trigger_queued);
+        app_rtos_log_str(" rx=");
+        app_rtos_log_u32(g_trigger_rx);
+        app_rtos_log_str(" drop=");
+        app_rtos_log_u32(g_trigger_drops);
+
+        app_rtos_log_str(" uart b=");
+        app_rtos_log_u32(g_uart_rx_bytes);
+        app_rtos_log_str(" drop=");
+        app_rtos_log_u32(g_uart_rx_drops);
+        app_rtos_log_str(" err=");
+        app_rtos_log_u32(g_uart_errors);
+        app_rtos_log_str(" btn=");
+        app_rtos_log_u32(button_press_count());
 
         app_rtos_log_str(" | acq=");
         app_rtos_log_u32(g_acq_loops);
@@ -64,17 +79,9 @@ void task_health(void *arg)
         app_rtos_log_str(" | q smp=");
         app_rtos_log_u32((uint32_t)uxQueueMessagesWaiting(g_q_sample_ts));
         app_rtos_log_u32((uint32_t)uxQueueSpacesAvailable(g_q_sample_ts));
-        app_rtos_log_str(" drop=");
-        app_rtos_log_u32(g_acq_ts_drops);
-        app_rtos_log_str(" trig=");
-        app_rtos_log_u32((uint32_t)uxQueueMessagesWaiting(g_q_trigger));
-        app_rtos_log_u32((uint32_t)uxQueueSpacesAvailable(g_q_trigger));
-        app_rtos_log_str(" uart=");
+        app_rtos_log_str(" uartq=");
         app_rtos_log_u32((uint32_t)uxQueueMessagesWaiting(g_q_uart_rx));
         app_rtos_log_u32((uint32_t)uxQueueSpacesAvailable(g_q_uart_rx));
-        app_rtos_log_str(" exp=");
-        app_rtos_log_u32((uint32_t)uxQueueMessagesWaiting(g_q_export));
-        app_rtos_log_u32((uint32_t)uxQueueSpacesAvailable(g_q_export));
         app_rtos_log_str(" led=");
         app_rtos_log_u32(led);
         app_rtos_log_str("\r\n");

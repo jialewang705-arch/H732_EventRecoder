@@ -1,0 +1,33 @@
+
+BOOT H723_EventRecorder M2 fw=0.7.3-rtos-t3 boot=0x65020003 bk=1 tbclk=96000000 tb_rc=0
+HEALTH t=0 hal=10 heap=19968 min=19968 | ring p=0 ovw=0 isr=0 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=2(479) cmd=0(357) win=0(479) exp=0(479) | q smp=016 uartq=032 led=1
+HEALTH t=1000 hal=1010 heap=19968 min=19968 | ring p=240 ovw=0 isr=240 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=242(479) cmd=50(357) win=1(479) exp=1(479) | q smp=016 uartq=032 led=0
+HEALTH t=2000 hal=2010 heap=19968 min=19968 | ring p=479 ovw=0 isr=479 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=482(479) cmd=100(357) win=2(479) exp=2(479) | q smp=016 uartq=032 led=1
+HEALTH t=3000 hal=3010 heap=19968 min=19968 | ring p=719 ovw=0 isr=719 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=722(478) cmd=150(357) win=3(479) exp=3(479) | q smp=016 uartq=032 led=0
+HEALTH t=4000 hal=4010 heap=19968 min=19968 | ring p=959 ovw=0 isr=959 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=962(478) cmd=200(357) win=4(479) exp=4(479) | q smp=016 uartq=032 led=1
+HEALTH t=5000 hal=5010 heap=19968 min=19968 | ring p=1199 ovw=0 isr=1199 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=1202(478) cmd=250(357) win=5(479) exp=5(479) | q smp=016 uartq=032 led=0
+HEALTH t=6000 hal=6010 heap=19968 min=19968 | ring p=1439 ovw=0 isr=1439 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=1442(478) cmd=300(357) win=6(479) exp=6(479) | q smp=016 uartq=032 led=1
+HEALTH t=7000 hal=7010 heap=19968 min=19968 | ring p=1679 ovw=0 isr=1679 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=1682(478) cmd=350(357) win=7(479) exp=7(479) | q smp=016 uartq=032 led=0
+HEALTH t=8000 hal=8010 heap=19968 min=19968 | ring p=1919 ovw=0 isr=1919 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=1922(478) cmd=400(357) win=8(479) exp=8(479) | q smp=016 uartq=032 led=1
+HEALTH t=9000 hal=9010 heap=19968 min=19968 | ring p=2159 ovw=0 isr=2159 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=2162(478) cmd=450(357) win=9(479) exp=9(479) | q smp=016 uartq=032 led=0
+HEALTH t=10000 hal=10010 heap=19968 min=19968 | ring p=2399 ovw=0 isr=2399 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=2402(478) cmd=500(357) win=10(479) exp=10(479) | q smp=016 uartq=032 led=1
+HEALTH t=11000 hal=11010 heap=19968 min=19968 | ring p=2639 ovw=0 isr=2639 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=2642(478) cmd=550(351) win=11(479) exp=11(479) | q smp=016 uartq=032 led=0
+HEALTH t=12000 hal=12010 heap=19968 min=19968 | ring p=2879 ovw=0 isr=2879 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=2882(478) cmd=600(351) win=12(479) exp=12(479) | q smp=016 uartq=032 led=1
+HEALTH t=13000 hal=13010 heap=19968 min=19968 | ring p=3119 ovw=0 isr=3119 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=3122(478) cmd=650(351) win=13(479) exp=13(479) | q smp=016 uartq=032 led=0
+HEALTH t=14000 hal=14010 heap=19968 min=19968 | ring p=3359 ovw=0 isr=3359 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=3362(478) cmd=700(351) win=14(479) exp=14(479) | q smp=016 uartq=032 led=1
+HEALTH t=15000 hal=15010 heap=19968 min=19968 | ring p=3599 ovw=0 isr=3599 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=3602(478) cmd=750(351) win=15(479) exp=15(479) | q smp=016 uartq=032 led=0
+HEALTH t=16000 hal=16010 heap=19968 min=19968 | ring p=3839 ovw=0 isr=3839 | trig q=0 rx=0 drop=0 uart b=0 drop=0 err=0 btn=0 | acq=3842(478) cmd=801(351) win=17(479) exp=16(479) | q smp=016 uartq=032 led=1
+HEALTH t=17000 hal=17010 heap=19968 min=19968 | ring p=4079 ovw=0 isr=4079 | trig q=1 rx=1 drop=0 uart b=0 drop=0 err=0 btn=1 | acq=4082(478) cmd=851(351) win=18(479) exp=17(479) | q smp=016 uartq=032 led=0
+HEALTH t=18000 hal=18010 heap=19968 min=19968 | ring p=4319 ovw=223 isr=4319 | trig q=1 rx=1 drop=0 uart b=0 drop=0 err=0 btn=1 | acq=4322(478) cmd=901(351) win=19(479) exp=18(479) | q smp=016 uartq=032 led=1
+HEALTH t=19000 hal=19010 heap=19968 min=19968 | ring p=4559 ovw=463 isr=4559 | trig q=2 rx=2 drop=0 uart b=0 drop=0 err=0 btn=2 | acq=4562(478) cmd=951(351) win=20(479) exp=19(479) | q smp=016 uartq=032 led=0
+HEALTH t=20000 hal=20010 heap=19968 min=19968 | ring p=4799 ovw=703 isr=4799 | trig q=2 rx=2 drop=0 uart b=0 drop=0 err=0 btn=2 | acq=4802(478) cmd=1001(351) win=21(479) exp=20(479) | q smp=016 uartq=032 led=1
+HEALTH t=21000 hal=21010 heap=19968 min=19968 | ring p=5039 ovw=943 isr=5039 | trig q=3 rx=3 drop=0 uart b=0 drop=0 err=0 btn=3 | acq=5042(478) cmd=1051(351) win=23(479) exp=21(479) | q smp=016 uartq=032 led=0
+HEALTH t=22000 hal=22010 heap=19968 min=19968 | ring p=5279 ovw=1183 isr=5279 | trig q=3 rx=3 drop=0 uart b=0 drop=0 err=0 btn=3 | acq=5282(478) cmd=1101(351) win=24(479) exp=22(479) | q smp=016 uartq=032 led=1
+HEALTH t=23000 hal=23010 heap=19968 min=19968 | ring p=5519 ovw=1423 isr=5519 | trig q=4 rx=4 drop=0 uart b=0 drop=0 err=0 btn=4 | acq=5522(478) cmd=1152(351) win=25(479) exp=23(479) | q smp=016 uartq=032 led=0
+HEALTH t=24000 hal=24010 heap=19968 min=19968 | ring p=5759 ovw=1663 isr=5759 | trig q=4 rx=4 drop=0 uart b=0 drop=0 err=0 btn=4 | acq=5762(478) cmd=1202(351) win=26(479) exp=24(479) | q smp=016 uartq=032 led=1
+HEALTH t=25000 hal=25010 heap=19968 min=19968 | ring p=5999 ovw=1903 isr=5999 | trig q=5 rx=5 drop=0 uart b=0 drop=0 err=0 btn=5 | acq=6002(478) cmd=1253(351) win=27(479) exp=25(479) | q smp=016 uartq=032 led=0
+HEALTH t=26000 hal=26010 heap=19968 min=19968 | ring p=6239 ovw=2143 isr=6239 | trig q=5 rx=5 drop=0 uart b=0 drop=0 err=0 btn=5 | acq=6242(478) cmd=1303(351) win=28(479) exp=26(479) | q smp=016 uartq=032 led=1
+HEALTH t=27000 hal=27010 heap=19968 min=19968 | ring p=6479 ovw=2383 isr=6479 | trig q=5 rx=5 drop=0 uart b=0 drop=0 err=0 btn=5 | acq=6482(478) cmd=1353(351) win=29(479) exp=27(479) | q smp=016 uartq=032 led=0
+HEALTH t=28000 hal=28010 heap=19968 min=19968 | ring p=6719 ovw=2623 isr=6719 | trig q=5 rx=5 drop=0 uart b=0 drop=0 err=0 btn=5 | acq=6722(478) cmd=1403(351) win=30(479) exp=28(479) | q smp=016 uartq=032 led=1
+HEALTH t=29000 hal=29010 heap=19968 min=19968 | ring p=6959 ovw=2863 isr=6959 | trig q=5 rx=5 drop=0 uart b=0 drop=0 err=0 btn=5 | acq=6962(478) cmd=1453(351) win=31(479) exp=29(479) | q smp=016 uartq=032 led=0
+HEALTH t=30000 hal=30010 heap=19968 min=19968 | ring p=7199 ovw=3103 isr=7199 | trig q=5 rx=5 drop=0 uart b=0 drop=0 err=0 btn=5 | acq=7202(478) cmd=1503(351) win=32(479) exp=30(479) | q smp=016 uartq=032 led=1

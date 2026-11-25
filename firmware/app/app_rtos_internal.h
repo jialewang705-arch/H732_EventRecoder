@@ -51,7 +51,13 @@ extern QueueHandle_t g_q_export;
 extern QueueHandle_t g_q_sample_ts; /* TIM6 ISR -> acq task 的时间戳队列 */
 
 /* ---- 统计（T2 起） ---- */
-extern volatile uint32_t g_acq_ts_drops; /* ISR 入队失败（队列满）计数 */
+extern volatile uint32_t g_acq_ts_drops;    /* ISR 入队失败（队列满）计数 */
+extern volatile uint32_t g_trigger_queued;  /* cmd 任务成功投入 trigger 队列 */
+extern volatile uint32_t g_trigger_rx;      /* window 任务消费的触发数 */
+extern volatile uint32_t g_trigger_drops;   /* trigger 队列满丢弃 */
+extern volatile uint32_t g_uart_rx_bytes;   /* USART3 RX 中断收到的字节数 */
+extern volatile uint32_t g_uart_rx_drops;   /* uart_rx 队列满丢弃 */
+extern volatile uint32_t g_uart_errors;     /* USART3 ORE 等错误 */
 
 /* ---- 任务句柄（用于栈高水位查询） ---- */
 extern TaskHandle_t g_task_acq;

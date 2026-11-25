@@ -24,6 +24,12 @@
 static volatile uint32_t s_press_events = 0U;
 static volatile uint8_t s_pending = 0U;
 static uint64_t s_last_accept_us = 0ULL;
+static button_irq_hook_t s_irq_hook = 0;
+
+void button_set_irq_hook(button_irq_hook_t hook)
+{
+    s_irq_hook = hook;
+}
 
 static void button_common_isr(uint32_t line_mask)
 {
@@ -31,6 +37,9 @@ static void button_common_isr(uint32_t line_mask)
         EXTI->PR1 = line_mask; /* 写 1 清挂起 */
         s_press_events++;
         s_pending = 1U;
+        if (s_irq_hook != 0) {
+            s_irq_hook(); /* M2：通知 cmd 任务（钩子内调用 FreeRTOS FromISR API） */
+        }
     }
 }
 

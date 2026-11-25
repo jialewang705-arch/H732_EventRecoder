@@ -1,13 +1,13 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-25（M2-T2 完成：采集任务化 240 Hz）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 进行中**（T0–T2 完成，下一步 T3）；master 固件 0.7.2-rtos-t2。
+更新：2026-11-25（M2-T3 完成：UART/B1 → cmd → trigger 队列）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 进行中**（T0–T3 完成，下一步 T4）；master 固件 0.7.3-rtos-t3。
 
 ## 一句话状态
 M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有效）。M1 交付：240 Hz 合成源 → 96 KiB 环 →
 事件窗口（960 条）→ 二进制帧 + CRC32 串口导出，A1–A8 全部通过。
-**M2-T0/T1/T2 完成**：FreeRTOS + TIM7 时基 + 5 任务/队列骨架；TIM6 ISR→时间戳队列→acq 任务→synth/ring，
-8 s 平均 **239.875 Hz**、`isr==produced`、`ovw=0`、`drop=0`；ZI 156,600 B，AXI 余量 171,056 B。
-下一步 **M2-T3**：USART3 RX 中断 + B1 EXTI → cmd 任务 → 触发队列。
+**M2-T0–T3 完成**：FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz（8 s 平均 239.875 Hz，无丢样）；
+USART3 RXNE 中断与 B1 EXTI 钩子→cmd 去抖→trigger 队列已通：`'T'`×3 → 3/3/0，
+B1 单次 → 1/1/0（180 s 窗口），无抖动重复。下一步 **M2-T4**：窗口任务 + 双缓冲 + 触发风暴。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -114,9 +114,16 @@ M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有�
   heap 32,768 @0x2401DD88），AXI 余量 171,056 B；hex 75,246 B SHA256 `66C2C340…CC49`。
   证据：`records/build/2026-11-25_m2t2_evidence.md`、
   `records/measurements/2026-11-25_M2_T2_acq/`。
+- **M2-T3（2026-11-25）**：`app_uart.c`（USART3 RXNE 中断→`g_q_uart_rx`）、
+  `button_set_irq_hook`（EXTI→通知 cmd）、`task_cmd`（`'T'`/B1 去抖→`g_q_trigger`）、
+  `task_window` 消费计数；HEALTH 加 trig/uart/btn 统计。构建 Code 27,102 / ZI 156,632 B，
+  hex 78,846 B SHA256 `A66D9529…868B`；测试：`'T'`×3→3/3/0；B1 单次→1/1/0（180 s）；
+  多次 5→5/5/0；无空闲误触发；heap 稳定 19,968 B；cmd HWM 351–357/384 words。
+  证据：`records/build/2026-11-25_m2t3_evidence.md`、
+  `records/measurements/2026-11-25_M2_T3_cmd/`。
 
 ## 未完成 / 未验证（M2 进行中 + 非阻塞项）
-- **M2 剩余**：T3 命令/触发 → T4 窗口任务+双缓冲 → T5 导出 DMA 非阻塞 → T6 健康监测 →
+- **M2 剩余**：T4 窗口任务+双缓冲 → T5 导出 DMA 非阻塞 → T6 健康监测 →
   T7 验收/回归 → T8 文档/tag `m2`。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
@@ -126,12 +133,13 @@ M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有�
 
 ## 当前事实（新窗口不要按旧状态猜）
 - ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）；
-  2026-11-25 已多次烧录/运行（0.6.0 → 0.6.2 → 0.7.0-rtos-t0 → 0.7.1-rtos-t1 → 0.7.2-rtos-t2，`Verify OK`），pyocd 可正常访问探针。
+  2026-11-25 已多次烧录/运行（0.6.0 → 0.6.2 → 0.7.0-rtos-t0 → 0.7.1-rtos-t1 → 0.7.2-rtos-t2 → 0.7.3-rtos-t3，`Verify OK`），pyocd 可正常访问探针。
   注意：Keil GUI 进程可能仍开着；**烧录/调试前确认它没有停在调试会话里**。
-- **固件当前行为（master 0.7.2-rtos-t2）**：启动横幅 `BOOT H723_EventRecorder M2 fw=0.7.2-rtos-t2 …`；
-  启动 FreeRTOS + TIM6 后，acq 任务按 240 Hz 生产 synth 样本入环；**健康任务每秒**打印
-  `HEALTH t= hal= heap= min= | ring p=… ovw=… cnt=… isr=… | acq=..(hwm) cmd=..(hwm) win=..(hwm) exp=..(hwm) | q smp=../.. drop=.. trig=.. uart=.. exp=.. led=..`；
-  窗口/触发/帧导出**尚未迁入任务**（T3–T5 逐步恢复）。
+- **固件当前行为（master 0.7.3-rtos-t3）**：启动横幅 `BOOT H723_EventRecorder M2 fw=0.7.3-rtos-t3 …`；
+  启动 FreeRTOS + TIM6 后，acq 任务按 240 Hz 生产 synth 样本入环；USART3 RXNE 中断与 B1 EXTI
+  把命令/触发送给 cmd 任务；**健康任务每秒**打印
+  `HEALTH t= hal= heap= min= | ring p=… ovw=… isr=… | trig q=… rx=… drop=… uart b=… drop=… err=… btn=… | acq=..(hwm) … | q smp=../.. uartq=../.. led=..`；
+  窗口状态机/帧导出**尚未迁入任务**（T4/T5）；`'T'` 目前只入触发队列，无 ACK/帧。
 - **B1 按键（已修复）**：高电平有效（SB51→PC13、R64 100k 下拉、SB58 DNF）；0.6.2 用内部下拉+上升沿，
   物理按键实测可触发 `EVT trig=1`。tag `m1` 的 0.6.0 固件是旧极性（按了没反应），归档保持不变。
 - **帧协议**：`docs/PROTOCOL_M1.md`（v1 冻结）；主机解析 `host_tools/m1_frame_parser.py`；
@@ -170,14 +178,16 @@ M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有�
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M2-T3：命令/触发路径）
-1. USART3 RX 改为 RXNE 中断：ISR 把字节投入 `g_q_uart_rx`（优先级 ≥5，调用 FromISR 安全）；
-2. B1 EXTI（上升沿，PC13）改为 FromISR 通知/置事件，cmd 任务去抖后产生 `app_trigger_msg_t`
-   投入 `g_q_trigger`；
-3. 健康行加入 uart/trigger 队列计数与丢弃统计；
-4. 验证 `'T'`/B1 触发能进入 trigger 队列（窗口状态机 T4 再接）。
+## 唯一下一步（M2-T4：窗口任务 + 双缓冲）
+1. window 任务接 app_m1 的窗口状态机（ARMED→CAPTURING→READY），收到 trigger 后按时间戳/序号
+   从环里取 960 条；
+2. 双窗口缓冲：READY 后把槽位投入 `g_q_export`（深度 2，满则丢最旧并计数）；
+3. 触发风暴：连发 `'T'`/多次按键，验证丢窗口计数与窗口完整性；
+4. 健康行加窗口状态/READY/丢窗口；验证 960 条与时间戳单调；之后 T5 接 DMA 导出。
 
 ## 最近记录
+- [2026-11-25 M2-T3 命令/触发路径](sessions/2026-11-25_10_m2_t3.md)
+- [M2-T3 构建证据](build/2026-11-25_m2t3_evidence.md)｜[T3 UART/B1 测量](measurements/2026-11-25_M2_T3_cmd/README.md)
 - [2026-11-25 M2-T2 采集任务化](sessions/2026-11-25_09_m2_t2.md)
 - [M2-T2 构建证据](build/2026-11-25_m2t2_evidence.md)｜[T2 采集/资源测量](measurements/2026-11-25_M2_T2_acq/README.md)
 - [2026-11-25 M2-T1 任务骨架/队列/资源](sessions/2026-11-25_08_m2_t1.md)

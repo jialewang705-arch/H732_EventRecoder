@@ -16,6 +16,12 @@ extern "C" {
 /** 去抖窗口（微秒）：小于此间隔的重复按下视为抖动。 */
 #define BUTTON_DEBOUNCE_US 50000ULL
 
+/** @brief EXTI 中断钩子（M2：在 ISR 里通知 cmd 任务；钩子必须短小、可调用 FromISR API）。 */
+typedef void (*button_irq_hook_t)(void);
+
+/** @brief 注册 EXTI 中断钩子（传 NULL 取消）。 */
+void button_set_irq_hook(button_irq_hook_t hook);
+
 /**
  * @brief 配置 PC13 为上拉输入 + EXTI 下降沿中断（NVIC 优先级 7）。
  * @note  重复调用安全（幂等）。

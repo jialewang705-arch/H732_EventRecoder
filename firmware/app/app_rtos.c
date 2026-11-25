@@ -9,6 +9,8 @@
 
 #include "main.h"
 #include "app_m1.h"
+#include "app_uart.h"
+#include "button.h"
 #include "tim6_sample.h"
 
 extern UART_HandleTypeDef huart3;
@@ -19,6 +21,14 @@ QueueHandle_t g_q_export = NULL;
 QueueHandle_t g_q_sample_ts = NULL;
 
 volatile uint32_t g_acq_ts_drops = 0U;
+volatile uint32_t g_trigger_queued = 0U;
+volatile uint32_t g_trigger_rx = 0U;
+volatile uint32_t g_trigger_drops = 0U;
+volatile uint32_t g_uart_rx_bytes = 0U;
+volatile uint32_t g_uart_rx_drops = 0U;
+volatile uint32_t g_uart_errors = 0U;
+
+static void app_button_isr_hook(void);
 
 TaskHandle_t g_task_acq = NULL;
 TaskHandle_t g_task_cmd = NULL;
@@ -97,6 +107,19 @@ void app_rtos_init(void)
     create_task(task_window, "win", APP_TASK_WINDOW_STACK, APP_TASK_WINDOW_PRIO, &g_task_window);
     create_task(task_export, "exp", APP_TASK_EXPORT_STACK, APP_TASK_EXPORT_PRIO, &g_task_export);
     create_task(task_health, "hlth", APP_TASK_HEALTH_STACK, APP_TASK_HEALTH_PRIO, &g_task_health);
+
+    /* T3：按键 EXTI 钩子 -> 通知 cmd 任务；按键仍走 B1 高有效配置 */
+    button_init();
+    button_set_irq_hook(app_button_isr_hook);
+}
+
+/* 按键 EXTI 钩子：只通知 cmd 任务（去抖/触发在任务里做） */
+static void app_button_isr_hook(void)
+{
+    BaseType_t woken = pdFALSE;
+
+    vTaskNotifyGiveFromISR(g_task_cmd, &woken);
+    portYIELD_FROM_ISR(woken);
 }
 
 /* TIM6 ISR 回调：只把时间戳送入队列并让更高优先级任务就绪（ISR 保持极短） */
@@ -119,6 +142,9 @@ void app_rtos_start(void)
         app_rtos_log_str("\r\n");
         for (;;) { }
     }
+
+    app_uart_rx_init();
+
     vTaskStartScheduler();
     for (;;) { }
 }

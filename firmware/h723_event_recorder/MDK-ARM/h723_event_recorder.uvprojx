@@ -709,6 +709,11 @@
               <FilePath>../../app/app_rtos.c</FilePath>
             </File>
             <File>
+              <FileName>app_uart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../app/app_uart.c</FilePath>
+            </File>
+            <File>
               <FileName>task_acq.c</FileName>
               <FileType>1</FileType>
               <FilePath>../../app/task_acq.c</FilePath>

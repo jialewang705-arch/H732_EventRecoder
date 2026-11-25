@@ -19,7 +19,10 @@ M1 验收报告（`records/acceptance/2026-11-25_M1_acceptance.md`）、ADR-0008
       TIM6 ISR→队列→acq 任务→`app_m1_produce_sample`；恢复 ring/synth 静态缓冲；
       8 s 平均 239.875 Hz、`isr==produced`、`ovw=0`、`drop=0`；ZI 156,600 B，AXI 余量 171,056 B。
       证据 `records/build/2026-11-25_m2t2_evidence.md`、`records/sessions/2026-11-25_09_m2_t2.md`
-- [ ] T3 命令/触发路径
+- [x] **T3 命令/触发路径**（2026-11-25）：USART3 RXNE 中断→`g_q_uart_rx`；B1 EXTI 钩子→通知 cmd；
+      cmd 去抖→`g_q_trigger`；window 任务消费计数。UART `'T'`×3 → 3/3/0；B1 单次 → 1/1/0
+      （180 s 窗口）；多次 5→5/5/0。证据 `records/build/2026-11-25_m2t3_evidence.md`、
+      `records/sessions/2026-11-25_10_m2_t3.md`
 - [ ] T4 窗口任务 + 双缓冲
 - [ ] T5 导出任务（DMA 非阻塞）
 - [ ] T6 健康监测

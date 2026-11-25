@@ -1,16 +1,51 @@
 /**
  * @file    task_cmd.c
- * @brief   M2-T1：命令/触发任务骨架（T3 接入 USART3 RX 中断与按键中断）。
+ * @brief   M2-T3：命令/触发任务——UART 命令与 B1 按键 → trigger 队列。
+ *
+ * 数据来源：
+ *   - USART3 RXNE 中断（app_uart.c）：字节入 g_q_uart_rx，并通知本任务；
+ *   - B1 EXTI 钩子（app_rtos.c）：只通知本任务，按键去抖由 button_take_press 完成。
  */
 #include "app_rtos_internal.h"
+
+#include "button.h"
+#include "timebase.h"
+
+#define APP_TRIGGER_REASON_UART   1U
+#define APP_TRIGGER_REASON_BUTTON 2U
+
+static void send_trigger(uint8_t reason)
+{
+    app_trigger_msg_t msg;
+
+    msg.reason = reason;
+    if (xQueueSend(g_q_trigger, &msg, 0) != pdPASS) {
+        g_trigger_drops++;
+    } else {
+        g_trigger_queued++;
+    }
+}
 
 void task_cmd(void *arg)
 {
     uint8_t byte;
+
     (void)arg;
     for (;;) {
-        /* T3：UART RX 中断把字节投入 g_q_uart_rx；按键中断置事件后也在这里处理 */
-        (void)xQueueReceive(g_q_uart_rx, &byte, pdMS_TO_TICKS(1000));
+        /* 被 UART 字节或按键中断唤醒；20 ms 兜底用于去抖时间推进 */
+        (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(20));
+
+        while (xQueueReceive(g_q_uart_rx, &byte, 0) == pdPASS) {
+            if (byte == (uint8_t)'T') {
+                send_trigger(APP_TRIGGER_REASON_UART);
+            }
+            /* 其他字节暂忽略（T3 只保留 'T' 调试触发） */
+        }
+
+        if (button_take_press(timebase_now_us()) != 0U) {
+            send_trigger(APP_TRIGGER_REASON_BUTTON);
+        }
+
         g_cmd_loops++;
     }
 }
