@@ -13,11 +13,13 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-25：M1 完成，M2-T6 完成）
+## 当前状态（2026-11-25：M1 完成，M2-T7 完成，T8 收尾待做）
 **M0 与 M1 均已验收**；tag：`m0-build-only` → `m0`（M0）→ **`m1`（M1，2026-11-25）**。
 master 固件 **0.7.6-rtos-t6**（FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz；UART/B1→cmd→trigger；
 window 双缓冲；23,088 B 帧 + UART IT 非阻塞；健康行整行原子输出）。
-下一阶段：**M2-T7**（验收与 M1 回归：慢消费者/风暴/10 min 长稳/复位/物理 B1 帧）。
+**M2 验收已完成（T7）**：601 s 长稳 239.98 Hz、19/19 帧通过、heap 稳定、M1 host tool 3/3 PASS
+（报告 `records/acceptance/2026-11-25_M2_acceptance.md`）。
+下一阶段：**M2-T8**（归档/tag `m2`）；待补：物理 B1 帧、UART 超时注入（下次先补 B1）。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
 
@@ -90,14 +92,14 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（12 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：M2-T7 验收与 M1 回归
-1. **T6 已完成**（2026-11-25）：DWT CYCCNT runtime stats；health/idle HWM、队列近似高水位、
-   任务状态、按 dt 速率；健康行整行原子发送（修复 T5 日志混帧）；Code 32,550 / ZI 203,624 B
-   （证据 `records/build/2026-11-25_m2t6_evidence.md`）。
-2. **T7**：脚本化慢消费者/触发风暴/10 min 长稳/复位 boot_id/帧 CRC-seq 校验；
-   M1 回归（960 条窗口/协议/parser/240 Hz）；物理 B1 触发一帧（验 flags）；
-   汇总 M2-A1–A8，未验证项如实标注。
-3. 之后 T8（文档/归档/tag `m2`）；先测量后结论，每个可验收小步停下给证据。
+## 下一步（唯一）：M2-T8 收尾/归档/tag
+1. **T7 已完成**（2026-11-25）：`host_tools/m2_accept.py`；601 s 长稳 239.98 Hz、19/19 帧通过、
+   M1 host tool 3/3 PASS、复位 boot_id 递增、风暴丢弃可解释；报告
+   `records/acceptance/2026-11-25_M2_acceptance.md`。
+2. **T8**：归档 hex/map/SHA256 到 `records/releases/M2_2026-11-25/`；M2 总结、STATUS/AI_HANDOFF 收口；
+   打 annotated tag `m2`。
+3. **待补（下次先做）**：物理 B1 触发帧（验 flags bit3）；UART 发送超时注入（标 UNVERIFIED）；
+   然后规划 M3（以太网/lwIP，先补 Drivers/BSP/Projects 依赖）。
 
 ## 快速命令
 ```bat

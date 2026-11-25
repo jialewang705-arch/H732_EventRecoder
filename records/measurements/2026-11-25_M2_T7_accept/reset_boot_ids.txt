@@ -1,0 +1,3 @@
+RESET 0: BOOT H723_EventRecorder M2 fw=0.7.6-rtos-t6 boot=0x6502001B bk=1 tbclk=96000000 tb_rc=0
+RESET 1: BOOT H723_EventRecorder M2 fw=0.7.6-rtos-t6 boot=0x6502001D bk=1 tbclk=96000000 tb_rc=0
+RESET 2: BOOT H723_EventRecorder M2 fw=0.7.6-rtos-t6 boot=0x6502001F bk=1 tbclk=96000000 tb_rc=0

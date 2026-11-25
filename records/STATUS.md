@@ -1,14 +1,15 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-25（M2-T6 完成：健康监测/整行原子日志/队列水位）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 进行中**（T0–T6 完成，下一步 T7）；master 固件 0.7.6-rtos-t6。
+更新：2026-11-25（M2-T7 完成：验收 + M1 回归；两项待补）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 进行中**（T0–T7 完成，T8 收尾/tag 待做）；master 固件 0.7.6-rtos-t6。
 
 ## 一句话状态
 M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有效）。M1 交付：240 Hz 合成源 → 96 KiB 环 →
 事件窗口（960 条）→ 二进制帧 + CRC32 串口导出，A1–A8 全部通过。
-**M2-T0–T6 完成**：FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz；UART/B1→cmd→trigger；
-window 双缓冲 960 条；export 23,088 B 帧 + UART IT 非阻塞（主机解析 CRC/seq/ts 通过，导出期间 ovw=0）；
-健康行每秒输出 CPU 参考/栈 HWM/队列近似高水位/任务状态/全部计数，整行原子发送。
-下一步 **M2-T7**：验收与 M1 回归（脚本化慢消费者/风暴/长稳/复位/物理 B1 帧）。
+**M2-T0–T7 完成**：FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz；UART→cmd→trigger；window 双缓冲；
+export 23,088 B 帧 + UART IT 非阻塞；健康行原子输出。
+**验收**：601 s 长稳 239.98 Hz、19/19 帧 CRC/seq/ts 通过、heap 最低 19,664 B 稳定、栈 HWM 有余量；
+M1 host tool 3/3 PASS；复位 boot_id 递增；风暴丢弃可解释。
+**待补**：物理 B1 帧（下次）、超时注入（UNVERIFIED）；下一步 **T8** 文档/归档/tag `m2`。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -143,9 +144,17 @@ window 双缓冲 960 条；export 23,088 B 帧 + UART IT 非阻塞（主机解�
   空闲 `cpu=4% hz=240`，导出 `logdrop=1`，风暴 `trig max=3 win drop=3`。
   证据：`records/build/2026-11-25_m2t6_evidence.md`、
   `records/measurements/2026-11-25_M2_T6_health/`。
+- **M2-T7（2026-11-25）**：新增 `host_tools/m2_accept.py`（soak/storm/reset）；
+  3 次复位 boot_id 递增（`0x6502001B→1D→1F`，pyocd 双复位 +2）；M1 host tool 3/3 PASS；
+  风暴 15 触发（trig drop=10、win drop=3、win ok=2、exp ok=2，无 bad）；
+  **601 s 长稳**：568 行 HEALTH、144,228 样本、239.98 Hz、19/19 帧 CRC/seq/ts 通过、
+  heap 最低 19,664 B、HWM 六项有余量、to/err=0；验收报告
+  `records/acceptance/2026-11-25_M2_acceptance.md`。**待补**：物理 B1 帧、UART 超时注入。
+  证据：`records/measurements/2026-11-25_M2_T7_accept/`。
 
-## 未完成 / 未验证（M2 进行中 + 非阻塞项）
-- **M2 剩余**：T7 验收/回归 → T8 文档/tag `m2`。
+## 未完成 / 未验证（M2 收尾 + 非阻塞项）
+- **M2-T8**：归档固件（hex/map/SHA256）、更新总结、打 tag `m2`。
+- **待补测试**：物理 B1 触发帧（下次先做）；UART 发送超时/恢复注入（条件不具备，标 UNVERIFIED）。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
@@ -201,13 +210,15 @@ window 双缓冲 960 条；export 23,088 B 帧 + UART IT 非阻塞（主机解�
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M2-T7：验收与 M1 回归）
-1. 脚本化验收：慢消费者/触发风暴/10 min 长稳/复位 boot_id/帧 CRC/seq 校验；
-2. M1 回归：960 条窗口、帧格式、主机 parser、240 Hz、复位行为；
-3. 物理 B1 触发一帧（T3 已验触发链路、T5 已验 UART 帧；B1 帧 flags 待验）；
-4. 汇总 M2-A1–A8 实测表（未验证项如实标注）；之后 T8 文档/tag `m2`。
+## 唯一下一步（M2-T8：收尾/归档/tag）
+1. 归档固件（hex/map/SHA256）到 `records/releases/M2_2026-11-25/`；
+2. 更新 M2 总结/验收报告链接，STATUS/AI_HANDOFF 收口；
+3. 记录待补项：物理 B1 帧、UART 超时注入（下次会话先补 B1）；
+4. 打 annotated tag `m2`；之后规划 M3（以太网/lwIP）并先补 `Drivers/BSP`/`Projects` 依赖。
 
 ## 最近记录
+- [2026-11-25 M2-T7 验收与 M1 回归](sessions/2026-11-25_14_m2_t7.md)
+- [M2 验收报告](acceptance/2026-11-25_M2_acceptance.md)｜[T7 复位/回归/风暴/长稳测量](measurements/2026-11-25_M2_T7_accept/README.md)
 - [2026-11-25 M2-T6 健康监测完善](sessions/2026-11-25_13_m2_t6.md)
 - [M2-T6 构建证据](build/2026-11-25_m2t6_evidence.md)｜[T6 空闲/导出/风暴测量](measurements/2026-11-25_M2_T6_health/README.md)
 - [2026-11-25 M2-T5 导出任务（组帧 + UART 非阻塞）](sessions/2026-11-25_12_m2_t5.md)

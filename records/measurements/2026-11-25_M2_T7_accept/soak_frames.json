@@ -1,0 +1,385 @@
+{
+  "frames": [
+    {
+      "offset": 11917,
+      "boot_id": 1694629925,
+      "event_id": 1,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 6740,
+      "seq_last": 7699,
+      "ts_first_us": 28093709,
+      "ts_last_us": 32089862,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 1234942682,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 45773,
+      "boot_id": 1694629925,
+      "event_id": 2,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 13960,
+      "seq_last": 14919,
+      "ts_first_us": 58179449,
+      "ts_last_us": 62175602,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 3726547521,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 79736,
+      "boot_id": 1694629925,
+      "event_id": 3,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 21182,
+      "seq_last": 22141,
+      "ts_first_us": 88273523,
+      "ts_last_us": 92269676,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 3871491332,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 113408,
+      "boot_id": 1694629925,
+      "event_id": 4,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 28404,
+      "seq_last": 29363,
+      "ts_first_us": 118367597,
+      "ts_last_us": 122363750,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 1317327916,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 147108,
+      "boot_id": 1694629925,
+      "event_id": 5,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 35624,
+      "seq_last": 36583,
+      "ts_first_us": 148453337,
+      "ts_last_us": 152449490,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 3483620201,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 180808,
+      "boot_id": 1694629925,
+      "event_id": 6,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 42845,
+      "seq_last": 43804,
+      "ts_first_us": 178543244,
+      "ts_last_us": 182539397,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 492316955,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 214549,
+      "boot_id": 1694629925,
+      "event_id": 7,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 50066,
+      "seq_last": 51025,
+      "ts_first_us": 208633151,
+      "ts_last_us": 212629304,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 1037821033,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 248305,
+      "boot_id": 1694629925,
+      "event_id": 8,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 57288,
+      "seq_last": 58247,
+      "ts_first_us": 238727225,
+      "ts_last_us": 242723378,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 2824111132,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 282061,
+      "boot_id": 1694629925,
+      "event_id": 9,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 64509,
+      "seq_last": 65468,
+      "ts_first_us": 268817132,
+      "ts_last_us": 272813285,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 1336503685,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 315823,
+      "boot_id": 1694629925,
+      "event_id": 10,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 71730,
+      "seq_last": 72689,
+      "ts_first_us": 298907039,
+      "ts_last_us": 302903192,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 3500982958,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 349775,
+      "boot_id": 1694629925,
+      "event_id": 11,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 78953,
+      "seq_last": 79912,
+      "ts_first_us": 329005280,
+      "ts_last_us": 333001433,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 297140374,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 384115,
+      "boot_id": 1694629925,
+      "event_id": 12,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 86174,
+      "seq_last": 87133,
+      "ts_first_us": 359095187,
+      "ts_last_us": 363091340,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 2217804051,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 418455,
+      "boot_id": 1694629925,
+      "event_id": 13,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 93396,
+      "seq_last": 94355,
+      "ts_first_us": 389189261,
+      "ts_last_us": 393185414,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 1246463235,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 452816,
+      "boot_id": 1694629925,
+      "event_id": 14,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 100615,
+      "seq_last": 101574,
+      "ts_first_us": 419270834,
+      "ts_last_us": 423266987,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 3443761057,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 486928,
+      "boot_id": 1694629925,
+      "event_id": 15,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 107835,
+      "seq_last": 108794,
+      "ts_first_us": 449356574,
+      "ts_last_us": 453352727,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 221893242,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 521048,
+      "boot_id": 1694629925,
+      "event_id": 16,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 115056,
+      "seq_last": 116015,
+      "ts_first_us": 479446481,
+      "ts_last_us": 483442634,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 2552165860,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 555168,
+      "boot_id": 1694629925,
+      "event_id": 17,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 122277,
+      "seq_last": 123236,
+      "ts_first_us": 509536388,
+      "ts_last_us": 513532541,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 2479176086,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 589288,
+      "boot_id": 1694629925,
+      "event_id": 18,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 129499,
+      "seq_last": 130458,
+      "ts_first_us": 539630462,
+      "ts_last_us": 543626615,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 3245351195,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "offset": 623408,
+      "boot_id": 1694629925,
+      "event_id": 19,
+      "trigger_reason": 2,
+      "sample_count": 960,
+      "seq_first": 136721,
+      "seq_last": 137680,
+      "ts_first_us": 569724536,
+      "ts_last_us": 573720689,
+      "rate_hz": 239.98080153587713,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ],
+      "crc": 1935113489,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    }
+  ],
+  "errors": []
+}

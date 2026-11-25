@@ -1,0 +1,53 @@
+# M2 验收报告：RTOS 分工（2026-11-25）
+
+固件：`0.7.6-rtos-t6`（M2-T6 快照），hex SHA256
+`44C681A9E19916210017F421F3BA60CF7178781FB9C4C9BC38738ED5DC4F7234`。
+里程碑文档：`docs/MILESTONES.md` M2；计划：`docs/M2_PLAN.md`。
+测试工具：`host_tools/m2_accept.py`、`host_tools/m1_host_tool.py`、`host_tools/m1_frame_parser.py`。
+原始数据：`records/measurements/2026-11-25_M2_T7_accept/`。
+
+## 结论
+
+**M2 核心目标达到**：采集/命令/窗口/导出/健康 5 任务分工完成；慢消费者（2 s 帧导出）期间采集保持
+239.98 Hz、无丢样；资源有界（heap 最低水位稳定、栈 HWM 有余量）；超时/错误路径已实现但未实测。
+M1 关键回归通过（帧格式/CRC/960 条/synth pattern/主机工具）。
+**1 项待补**：物理 B1 触发帧（用户外出，按要求安排下次）；**1 项未验证**：UART 发送超时恢复。
+
+## M2 验收表（M2-A1–A8）
+
+| # | 验收项 | 实测 | 判定 |
+|---|---|---|---|
+| M2-A1 | 采集速率 240 Hz ±1% | 601 s 平均 **239.98 Hz**（144,228 样本；偏差 0.008%） | **PASS** |
+| M2-A2 | 慢消费者隔离 | 19 帧 × 2 s 导出期间：`isr==produced`、采集 240 Hz、无通知/队列丢弃；2 s 窗口+2 s 发送串行、采集从不等待 | **PASS（有条件）**：主机“完全停读”无法在 VCP 上构造，发送不依赖主机读取；真正 UART 阻塞场景见 A5 未验证 |
+| M2-A3 | 队列/资源有界 | 风暴 15 触发：`trig drop=10`、`win drop=3`、`trig q max=3`；无 `bad` 帧；heap 最低水位不降 | **PASS** |
+| M2-A4 | 栈水位 | 601 s 最小 HWM（word）：acq 478/512、cmd 351/384、win 463/512、exp 457/512、health 331/384、idle 238/256 | **PASS**（余量均 ≥ 70%） |
+| M2-A5 | 超时/错误恢复 | 路径已实现（互斥 1 s、完成 4 s、abort+计数），但无法构造真实 UART TX 停滞，**未实测** | **UNVERIFIED** |
+| M2-A6 | M1 回归 | host tool 3/3 帧：960 条、CRC、seq、ts、synth pattern 全通过；601 s 内 19 帧全通过；复位 boot_id 递增；UART `'T'` 触发正常 | **PASS** |
+| M2-A7 | 健康日志可解析 | `m2_accept.py` 解析 601 s 的 568 行 HEALTH（字段完整、dt/速率/队列/计数可读） | **PASS** |
+| M2-A8 | 资源有界 | map：RW_IRAM2 200,240 / 327,680 B（AXI 余量 127,440 B）；heap 最低 19,664 B 稳定；无运行期分配 | **PASS** |
+
+## M1 回归对照（关键项）
+
+| M1 项 | 本轮结果 |
+|---|---|
+| A1 速率 | 601 s 平均 239.98 Hz（M1 当时 239.98196 Hz） |
+| A2 10 帧 × 960 条 + pattern | 3 帧 host tool pattern=True；19 帧 CRC/seq/ts 通过 |
+| A3 窗口 960 条 | 全部帧 `count=960`、`pre_truncated=false`、`post_lost=false` |
+| A4 复位 event/boot_id | 3 次复位 boot_id 递增、`bk=1`（pyocd 双复位 → +2，已知） |
+| A5 帧协议/CRC | 主机独立 CRC 全部通过；flags = synthetic + trigger_uart（18） |
+| A6 主机工具 | `m1_host_tool.py` RESULT: PASS（3/3） |
+| A7 坏帧拒绝 | M2 未重新注入坏帧（M1 证据仍有效）；本轮 parser errors=0（无坏帧可拒绝） |
+| A8 10 分钟长稳 | 601 s、0 重启、速率稳定、19 帧成功 |
+
+## 未验证 / 待补
+
+1. **M2-A5 超时恢复**：无法在现有条件制造真实 UART TX 停滞；超时计数只做了代码路径审查。
+2. **物理 B1 触发帧**：T3 已验证 B1→trigger 队列、T5 已验证 UART 帧；B1 帧的
+   `trig=button / flags bit3` 尚未实测（用户外出，安排下次）。
+3. 主机“完全停读/慢读”对 VCP 的行为未测；固件发送不依赖主机读取，无法从主机侧制造背压。
+4. CPU/ISR 占用未精确测量（runtime stats 口径限制，见 T6 证据）。
+
+## 签字/状态
+
+- 软件验收（自动测试部分）：**通过**（待补 B1 物理帧与超时故障注入后完全关闭）。
+- 证据可复现：`host_tools/m2_accept.py` + 上述原始数据；固件哈希见上。
