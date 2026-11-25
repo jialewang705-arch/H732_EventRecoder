@@ -1,15 +1,13 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-25（物理 B1 触发帧 PASS；T8 收尾待做；ISSUE-0007 开放）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 进行中**（T0–T7 完成 + B1 帧补测，T8 收尾/tag 待做）；master 固件 0.7.6-rtos-t6。
+更新：2026-11-25（M2 完成：T8 归档/tag `m2`；A5 未验证、ISSUE-0007 待查）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`，2026-11-25）；master 固件 0.7.6-rtos-t6；下一阶段 **M3**（以太网/lwIP）。
 
 ## 一句话状态
-M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有效）。M1 交付：240 Hz 合成源 → 96 KiB 环 →
-事件窗口（960 条）→ 二进制帧 + CRC32 串口导出，A1–A8 全部通过。
-**M2-T0–T7 完成**：FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz；UART/B1→cmd→trigger；window 双缓冲；
-export 23,088 B 帧 + UART IT 非阻塞；健康行原子输出。
-**验收/补测**：601 s 长稳 239.98 Hz、19/19 帧通过、heap 稳定、M1 host tool 3/3 PASS；
-**物理 B1 帧 PASS**（trig=button/flags bit3/960/CRC）；复位 boot_id 递增。
-**待办**：T8 归档/tag `m2`；A5 超时 UNVERIFIED；ISSUE-0007（B1 后 cpu=92%）待排查。
+M0/M1/M2 均已验收归档。M1：240 Hz 合成源 → 96 KiB 环 → 960 条事件窗口 → 二进制帧 + CRC32 导出。
+**M2**：FreeRTOS + TIM7 + 5 任务/队列；UART/B1→cmd→trigger；window 双缓冲；export 23,088 B 帧
+UART IT 非阻塞；健康行原子输出。**验收**：601 s 长稳 239.98 Hz、19/19 帧通过、heap 稳定、
+M1 host tool 3/3 PASS、物理 B1 帧 PASS。归档 `records/releases/M2_2026-11-25/`，tag `m2`。
+**遗留**：A5 UART 超时 UNVERIFIED；ISSUE-0007（B1 后 cpu 指标）待排查。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -156,11 +154,13 @@ export 23,088 B 帧 + UART IT 非阻塞；健康行原子输出。
   239.98 Hz；HEALTH `btn=1/trig q=1/rx=1`、`win ok=1`、`exp ok=1`。
   证据：`records/measurements/2026-11-25_B1_frame/`、验收报告补充章节。
   观察：该帧后 `cpu` 显示 92%（同 boot 空闲 4%、UART 同帧后 4%），已开 ISSUE-0007 待查。
+- **M2-T8（2026-11-25）**：固件归档 `records/releases/M2_2026-11-25/`
+  （hex 94,445 B SHA256 `44C681A9…7234`、map SHA256 `2958EE6E…4BA0`、build log；
+  clean rebuild 哈希一致）；M2 总结写入 `docs/M2_PLAN.md` §13；打 annotated tag `m2`。
 
-## 未完成 / 未验证（M2 收尾 + 非阻塞项）
-- **M2-T8**：归档固件（hex/map/SHA256）、更新总结、打 tag `m2`。
-- **待补测试**：UART 发送超时/恢复注入（条件不具备，标 UNVERIFIED）。
-- **ISSUE-0007（开放）**：B1 触发帧后 health `cpu=92%`，原因未定位；不影响帧数据正确性，待排查。
+## 未完成 / 未验证（M2 收尾后 + 非阻塞项）
+- **M2 遗留**：A5 UART 发送超时/恢复注入（UNVERIFIED）；ISSUE-0007（B1 后 cpu 指标）待排查。
+- **下一阶段 M3（以太网/lwIP）**：先补 `Drivers/BSP`/`Projects` 依赖（ISSUE-0003），再写 M3 计划。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
@@ -201,9 +201,9 @@ export 23,088 B 帧 + UART IT 非阻塞；健康行原子输出。
 - **M2 任务/队列（T1/T2）**：acq(512w,prio6) / cmd(384w,5) / window(512w,4) / export(512w,3) / health(384w,1)；
   队列 trigger(4)、uart_rx(32)、export(2)、sample_ts(16, u64)；只有 health 写串口；
   T2 起 TIM6 ISR→sample_ts 队列→acq 任务→synth/ring（ISR 只入队+yield）。
-- **M1 归档与 tag**：`records/releases/M1_2026-11-25/`（hex/map + SHA256，重建哈希一致）；
-  annotated tag **`m1`**（tag 对象 `15985dd3` → commit `32a471b5`）；`m0` 为上一里程碑
-  （tag 对象 `1ee0be63` → commit `8218bd62`）。
+- **M1/M2 归档与 tag**：M1 `records/releases/M1_2026-11-25/`；M2 `records/releases/M2_2026-11-25/`；
+  annotated tag **`m1`**（tag 对象 `15985dd3` → commit `32a471b5`）；**`m2`**（tag/commit 见下“最近记录”/git log）；
+  `m0` 为上一里程碑（tag 对象 `1ee0be63` → commit `8218bd62`）。
 - **精确定时外设策略**：TIM2/TIM6（及后续按键 EXTI）在 `firmware/bsp` 直接寄存器初始化，**不改 `.ioc`**；
   `.ioc` 仍是时钟树/USART3/GPIO 初始的事实来源（见 ADR-0007）。
 - **Keil 命令行 `-f` 下载后目标不自动运行**，需按 RESET（ISSUE-0004）；建议 GUI 勾选 “Reset and Run”。
@@ -216,13 +216,14 @@ export 23,088 B 帧 + UART IT 非阻塞；健康行原子输出。
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M2-T8：收尾/归档/tag）
-1. 归档固件（hex/map/SHA256）到 `records/releases/M2_2026-11-25/`；
-2. 更新 M2 总结/验收报告链接，STATUS/AI_HANDOFF 收口；
-3. 待办登记：UART 超时注入（UNVERIFIED）、ISSUE-0007（B1 后 cpu 指标）留到后续排查；
-4. 打 annotated tag `m2`；之后规划 M3（以太网/lwIP）并先补 `Drivers/BSP`/`Projects` 依赖。
+## 唯一下一步（M3 规划）
+1. 补 `Drivers/BSP`/`Projects` 依赖（ISSUE-0003；M3 的 lwIP/以太网需要），记录来源/SHA256；
+2. 写 M3 计划（板载 RJ45、lwIP、DMA 内存、断网/限速/恢复、缓存一致性），先设计评审再改代码；
+3. 处理 M2 遗留：UART 超时注入（可设计故障注入手段后验证）、ISSUE-0007（cpu 指标）。
+4. 之后按 M3 计划推进；tag `m2` 与归档保持不动。
 
 ## 最近记录
+- [M2 固件归档](releases/M2_2026-11-25/README.md)｜[M2 计划（含 §13 实施总结）](../docs/M2_PLAN.md)｜tag `m2`
 - [2026-11-25 物理 B1 触发帧测试 PASS](sessions/2026-11-25_15_b1_frame.md)
 - [B1 帧测量/解析](measurements/2026-11-25_B1_frame/README.md)｜[ISSUE-0007 cpu 指标异常（开放）](issues/ISSUE-0007_cpu_metric_anomaly.md)
 - [2026-11-25 M2-T7 验收与 M1 回归](sessions/2026-11-25_14_m2_t7.md)

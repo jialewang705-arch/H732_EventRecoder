@@ -1,6 +1,6 @@
 # M2 计划：RTOS 分工（草案 v1）
 
-状态：**进行中（T0 已完成，2026-11-25；其余待做）**。
+状态：**已完成（2026-11-25，tag `m2`；1 项验证/1 项观察留待后续）**。
 上游依据：`docs/MILESTONES.md`（M2 闸门）、`references/planning/project_specs.md` §3/§6、
 M1 验收报告（`records/acceptance/2026-11-25_M1_acceptance.md`）、ADR-0008/ADR-0009。
 目标与实测分开记录；本文的任务/优先级/内存数字是**候选设计**，以实测与 map 为准。
@@ -46,7 +46,8 @@ M1 验收报告（`records/acceptance/2026-11-25_M1_acceptance.md`）、ADR-0008
       `records/acceptance/2026-11-25_M2_acceptance.md`。
       **待办**：超时注入（UNVERIFIED）；B1 帧后 cpu=92% 观察（ISSUE-0007）。
       证据 `records/sessions/2026-11-25_14_m2_t7.md`、`records/sessions/2026-11-25_15_b1_frame.md`
-- [ ] T8 文档/tag `m2`
+- [x] **T8 文档/归档/tag**（2026-11-25）：固件归档 `records/releases/M2_2026-11-25/`
+      （hex/map/build log + SHA256，clean rebuild 哈希一致）；M2 总结见 §13；打 annotated tag `m2`。
 
 > 说明：用户已确认 §12 的 6 个默认项（按默认开始 M2）。
 
@@ -226,3 +227,37 @@ firmware/config/FreeRTOSConfig.h  # 或 Inc/FreeRTOSConfig.h（按 Keil include 
 
 如无异议，回复“按默认开始 M2”，我从 **M2-T0** 开始（先只做 FreeRTOS 接入 + 最小任务 + TIM7 时基，
 不一次性改全部数据通路），每完成一个可验收小步停下给你看证据。
+
+## 13. 实施总结（2026-11-25）
+
+**完成内容**
+
+- T0–T8 全部完成；FreeRTOS V10.3.1（ST 源，`GCC/ARM_CM4F` port，AC6）接入，SysTick 归 RTOS，
+  HAL 时基改 TIM7；构建 **0 error 0 warning**，Code 32,550 / ZI 203,624 B，AXI 余量 127,440 B；
+- 5 任务（acq 6 / cmd 5 / window 4 / export 3 / health 1）+ 4 队列（trigger 4 / uart_rx 32 /
+  export 2 / sample_ts 16）；ISR 只做入队/通知；
+- 采集：TIM6 ISR → 时间戳队列 → acq → synth → 96 KiB 环；601 s 长稳 239.98 Hz、`isr==produced`；
+- 命令/触发：USART3 RXNE 中断 + B1 EXTI → cmd 去抖 → trigger 队列；`'T'`/B1 均验证；
+- 窗口：双缓冲（2×23,040 B）+ free-slot 队列，960 条窗口校验通过；
+- 导出：静态 23,088 B 组帧（M1 协议），UART TX 中断非阻塞 + 完成信号量/发送互斥，超时/错误计数；
+  主机 `m1_frame_parser.py` 与 `m1_host_tool.py` 校验 CRC/seq/ts/pattern 通过；
+- 健康：每秒原子输出 CPU 参考/栈 HWM/队列近似高水位/任务状态/全部计数；
+- 验收：M2-A1–A8 中 7 项 PASS、A5 UNVERIFIED；物理 B1 帧 PASS；报告
+  `records/acceptance/2026-11-25_M2_acceptance.md`；归档 `records/releases/M2_2026-11-25/`。
+
+**与计划的主要偏离**
+
+- 导出用 **UART TX 中断（IT）** 而非 DMA：USART3 TX DMA 需额外 DMAMUX/流配置；先用 IT 跑通
+  “非阻塞 + 完成/超时”，实测每帧 2.0 s、不影响 240 Hz 采集。DMA 优化留到 M3/M5；
+- TIM6→acq 用 **16 深时间戳队列**而非任务通知：通知无法携带 64 位时间戳（已在 T2 记录）。
+
+**已知限制/待办**
+
+- A5 UART 发送超时恢复 **未实测**（无法制造真实 TX 停滞）；
+- ISSUE-0007（开放）：B1 触发帧后 health `cpu` 显示 92%，原因待排查，不影响帧数据；
+- 导出 2 s 内健康日志丢 1 条/帧（logdrop），属设计；
+- trigger 队列深度 4、窗口串行，突发触发会丢弃并计数；延迟触发的 pre 窗口会后移；
+- 无窗口消费时环按设计覆盖最旧（`ovw` 增大），窗口内 seq 仍连续。
+
+**M2 相对 M1 的变化**：M1 单线程阻塞导出约 2.01 s；M2 改为任务化 + 非阻塞发送，
+采集在导出期间不受影响（`ovw=0`，速率 239.98 Hz），并有健康监测与丢弃计数可解释。

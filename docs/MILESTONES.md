@@ -14,3 +14,11 @@
 先用板载按钮触发事件，不等扩展板到货才写核心逻辑。M1软件源不用于声称真实传感器性能。
 RTOS、Ethernet调试若同时失败很难定位，所以分阶段引入。
 正式求职作品集计划2027年6月20日前具备可演示版本；不足时删双IMU/ROS/OTA，保留质量验证。
+
+## 完成状态
+
+- M0：**完成**（tag `m0`）
+- M1：**完成**（tag `m1`，2026-11-25；验收 `records/acceptance/2026-11-25_M1_acceptance.md`）
+- M2：**完成**（tag `m2`，2026-11-25；验收 `records/acceptance/2026-11-25_M2_acceptance.md`，
+  归档 `records/releases/M2_2026-11-25/`；A5 超时未验证、ISSUE-0007 待查）
+- M3：未开始（需先补 `Drivers/BSP`/`Projects` 依赖，ISSUE-0003）
