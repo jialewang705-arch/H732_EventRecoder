@@ -12,7 +12,7 @@ STM32H723 多传感器事件记录与故障诊断终端。
 - 240 Hz 合成数据源（TIM6 直接寄存器，实测 239.982 Hz）→ 96 KiB 环形缓存（4096×24 B，覆盖最旧）；
 - TIM2 1 MHz 自由运行 + 溢出扩展的 64 位微秒时间戳；boot_id（RTC 备份寄存器 + UID）；
 - 事件窗口：触发前 2 s + 后 2 s（480+480=960 条），状态机 ARMED → COLLECT_POST → READY；
-- 触发：UART `'T'`（物理验证；板载 B1 按键受硬件限制，见 ISSUE-0006）；
+- 触发：UART `'T'`（物理验证）或板载 **B1 按键**（高电平有效；0.6.2 修复极性后已实测可触发）；
 - 导出：USART3 二进制帧（44 B 头 + 960×24 B + CRC32，CRC-32/MPEG-2），约 2.01 s 阻塞；
 - 主机工具：自动触发/接收/独立 CRC 校验/六轴模式校验/报告（`host_tools/`）。
 
@@ -23,8 +23,9 @@ hex 可重复构建（SHA256 `2DC25926…36AC`）。
 硬件：`NUCLEO-H723ZG`（贴纸 `NUH723ZG$AT2`，丝印 `MB1364E` = `MB1364-H723ZG-E01`），
 板载 STLINK-V3（固件 `V3J17M10B6S1`，未升级），VCP = COM5。
 
-M1 已知限制：导出阻塞约 2.01 s、无 ACK/重传、数据为 synthetic、32 位 seq 回绕未处理；
-物理 B1 按键无效（ISSUE-0006，待查 SB51/SB58 焊桥或按键）。
+M1 已知限制：导出阻塞约 2.01 s、无 ACK/重传、数据为 synthetic、32 位 seq 回绕未处理。
+**B1 按键**：tag `m1` 的 0.6.0 固件极性配反（按了没反应），已在 master 0.6.2 修复（高有效+上升沿），
+实测可触发 `EVT trig=1`；细节见 ISSUE-0006 与 `records/measurements/2026-11-25_B1_button_diag/`。
 
 ## 导航
 - [M1 验收报告](records/acceptance/2026-11-25_M1_acceptance.md)：A1–A8 目标 vs 实测、证据索引。

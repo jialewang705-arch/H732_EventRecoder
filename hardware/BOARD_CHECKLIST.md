@@ -17,6 +17,7 @@
 | MCU 封装 | LQFP144（板中央） | 与工程器件 `STM32H723ZGTx` 一致 |
 | ST-LINK 指示灯 | LD5 绿色常亮；LD4 红色（COM 默认色，正常） | UM2407 §7.6.1 |
 | 照片查验记录 | 见 `hardware/photos/2026-11-24_photo_verification.md` | 原图 SHA256 `EEC75831…76F5` |
+| **B1 USER 按键** | 接 **PC13，高电平有效**（SB51 ON，SB58 DNF；R64 100k 下拉、R74 330R、C68 100nF） | 原理图 `H723_MB1364_E01.pdf` page 3；2026-11-25 诊断见 `records/measurements/2026-11-25_B1_button_diag/`，ISSUE-0006 已关闭 |
 
 仍待确认：**Keil GUI 断点**（用户在 Keil 里 Ctrl+F5 停 `main`）。
 照片里看不清的部分：贴纸序列号行、跳帽逐脚位置（IDD 跳帽在位；板子在 3V3/USB 供电下工作正常）、

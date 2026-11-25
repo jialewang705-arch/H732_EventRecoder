@@ -1,13 +1,16 @@
 /**
  * @file    button.c
- * @brief   B1（USER 蓝色按键）：同时支持两种焊桥映射（PC13 / PA0），下降沿 EXTI + 主循环去抖。
+ * @brief   B1（USER 蓝色按键）驱动：**高电平有效**，PC13 / PA0 两路焊桥映射。
  *
- * UM2407（MB1364）说明：
- *   - 默认 SB51 ON / SB58 OFF → B1 接 PC13（tamper 支持）；
- *   - 或者 SB58 ON / SB51 OFF → B1 接 PA0（wake-up 支持）；
- *   - 两者都 OFF → 按键不与 MCU 相连。
- * 本板实物焊桥状态未逐脚确认（2026-11-24 实测 PC13 按下无电平变化），因此固件**同时配置两路**：
- * 哪一路真的接了按键，哪一路就能触发。两路都配置不会互相干扰（线 0 与线 13 独立）。
+ * 硬件依据（MB1364 原理图 page 3 "USER BUTTON" + 2026-11-25 诊断）：
+ *   - B1 一端接 VDD，另一端为 WAKEUP_KEY 网络；R64 100k 下拉到 GND；
+ *   - WAKEUP_KEY 经 R74 330R 到节点（C68 100nF 到 GND），该节点经 SB51 接 PC13；
+ *   - PA0 经 SB58（DNF，未贴）也可接同一节点；
+ *   - 因此按键**按下 = PC13/PA0 高电平**，EXTI 应使用**上升沿**。
+ *
+ * 2026-11-25 之前的固件把按键当成“低有效 + 内部上拉 + 下降沿”，
+ * 而外部 100k 下拉与内部上拉分压后 PC13 静止时已是高电平，按下仍为高，
+ * 所以永远检测不到边沿（ISSUE-0006 的真正原因，非硬件损坏）。
  *
  * 其余与 ADR-0007 一致：直接寄存器配置 GPIO/SYSCFG/EXTI/NVIC，不依赖 CubeMX 的 NVIC 编码。
  */
@@ -33,27 +36,27 @@ static void button_common_isr(uint32_t line_mask)
 
 void button_init(void)
 {
-    /* --- PC13：输入 + 上拉，EXTI13 下降沿 --- */
+    /* --- PC13：输入 + 内部下拉（外部已有 100k 下拉，双保险），EXTI13 上升沿 --- */
     GPIOC->MODER = (GPIOC->MODER & ~(3UL << 26)) | (0UL << 26);
-    GPIOC->PUPDR = (GPIOC->PUPDR & ~(3UL << 26)) | (1UL << 26);
+    GPIOC->PUPDR = (GPIOC->PUPDR & ~(3UL << 26)) | (2UL << 26); /* 10 = pull-down */
     __HAL_RCC_SYSCFG_CLK_ENABLE();
     SYSCFG->EXTICR[3] = (SYSCFG->EXTICR[3] & ~SYSCFG_EXTICR4_EXTI13) | SYSCFG_EXTICR4_EXTI13_PC;
     EXTI->IMR1 |= BUTTON_LINE_PC13;
-    EXTI->RTSR1 &= ~BUTTON_LINE_PC13;
-    EXTI->FTSR1 |= BUTTON_LINE_PC13;
+    EXTI->RTSR1 |= BUTTON_LINE_PC13;
+    EXTI->FTSR1 &= ~BUTTON_LINE_PC13;
     EXTI->PR1 = BUTTON_LINE_PC13;
     HAL_NVIC_SetPriority(EXTI15_10_IRQn, 7U, 0U);
     HAL_NVIC_ClearPendingIRQ(EXTI15_10_IRQn);
     HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 
-    /* --- PA0：输入 + 上拉，EXTI0 下降沿（另一种焊桥映射的备用路径） --- */
+    /* --- PA0：输入 + 内部下拉，EXTI0 上升沿（SB58 贴装时的备用路径） --- */
     __HAL_RCC_GPIOA_CLK_ENABLE();
     GPIOA->MODER = (GPIOA->MODER & ~(3UL << 0)) | (0UL << 0);
-    GPIOA->PUPDR = (GPIOA->PUPDR & ~(3UL << 0)) | (1UL << 0);
+    GPIOA->PUPDR = (GPIOA->PUPDR & ~(3UL << 0)) | (2UL << 0);
     SYSCFG->EXTICR[0] = (SYSCFG->EXTICR[0] & ~(0xFUL << 0)) | (0UL << 0); /* PA0 */
     EXTI->IMR1 |= BUTTON_LINE_PA0;
-    EXTI->RTSR1 &= ~BUTTON_LINE_PA0;
-    EXTI->FTSR1 |= BUTTON_LINE_PA0;
+    EXTI->RTSR1 |= BUTTON_LINE_PA0;
+    EXTI->FTSR1 &= ~BUTTON_LINE_PA0;
     EXTI->PR1 = BUTTON_LINE_PA0;
     HAL_NVIC_SetPriority(EXTI0_IRQn, 7U, 0U);
     HAL_NVIC_ClearPendingIRQ(EXTI0_IRQn);
@@ -80,7 +83,7 @@ uint32_t button_press_count(void)
 
 uint32_t button_is_down(void)
 {
-    return ((GPIOC->IDR & BUTTON_LINE_PC13) == 0U) ? 1U : 0U;
+    return ((GPIOC->IDR & BUTTON_LINE_PC13) != 0U) ? 1U : 0U;
 }
 
 uint32_t button_pc13_level(void)

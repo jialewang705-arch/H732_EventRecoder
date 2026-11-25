@@ -38,7 +38,7 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 /* 应用层版本号：改代码后手动递增，用于串口自报与后续回归对比 */
-#define APP_FW_VERSION      "0.6.0"
+#define APP_FW_VERSION      "0.6.2"
 /* 串口发送超时：故意给小值，VCP 没接/没打开时也不会把 LED 心跳拖得太慢 */
 #define APP_LOG_TIMEOUT_MS  20U
 /* 帧导出时单块发送超时（512 B @115200 约 45 ms，留余量） */

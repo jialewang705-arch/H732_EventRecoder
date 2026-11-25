@@ -1,0 +1,57 @@
+# B2 RESET control test: COM5 115200, 12s capture; user presses black RESET
+# start 12:49:27
+SRC seq=19661 ovw=15565 cnt=4096 isr=19661 rate=240Hz t=81935974us btn=11 pc13=1 pa0=1
+SRC seq=20190 ovw=16094 cnt=4096 isr=20190 rate=239Hz t=84142974us btn=11 pc13=1 pa0=1
+SRC seq=20720 ovw=16624 cnt=4096 isr=20720 rate=240Hz t=86349974us btn=11 pc13=1 pa0=1
+SRC seq=21250 ovw=17154 cnt=4096 isr=21250 rate=240Hz t=88556974us btn=11 pc13=1 pa0=1
+SRC seq=21779 ovw=17683 cnt=4096 isr=21779 rate=239Hz t=90763974us btn=11 pc13=1 pa0=1
+SRC seq=22309 ovw=18213 cnt=4096 isr=22309 rate=240Hz t=92970974us btn=11 pc13=1 pa0=1
+SRC seq=22839 ovw=18743 cnt=4096 isr=22839 rate=240Hz t=95177974us btn=11 pc13=1 pa0=1
+SRC seq=23368 ovw=19272 cnt=4096 isr=23368 rate=239Hz t=97384974us btn=11 pc13=1 pa0=1
+SRC seq=23898 ovw=19802 cnt=4096 isr=23898 rate=240Hz t=99591974us btn=11 pc13=1 pa0=1
+SRC seq=24427 ovw=20331 cnt=4096 isr=24427 rate=239Hz t=101798974us btn=11 pc13=1 pa0=1
+SRC seq=24957 ovw=20861 cnt=4096 isr=24957 rate=240Hz t=104005974us btn=11 pc13=1 pa0=1
+SRC seq=25487 ovw=21391 cnt=4096 isr=25487 rate=240Hz t=106212974us btn=11 pc13=1 pa0=1
+SRC seq=26016 ovw=21920 cnt=4096 isr=26016 rate=239Hz t=108419974us btn=11 pc13=1 pa0=1
+SRC seq=26546 ovw=22450 cnt=4096 isr=26546 rate=240Hz t=110626974us btn=11 pc13=1 pa0=1
+SRC seq=27076 ovw=22980 cnt=4096 isr=27076 rate=240Hz t=112833974us btn=11 pc13=1 pa0=1
+SRC seq=27605 ovw=23509 cnt=4096 isr=27605 rate=239Hz t=115040974us btn=11 pc13=1 pa0=1
+SRC seq=28135 ovw=24039 cnt=4096 isr=28135 rate=240Hz t=117247974us btn=11 pc13=1 pa0=1
+SRC seq=28665 ovw=24569 cnt=4096 isr=28665 rate=240Hz t=119454974us btn=11 pc13=1 pa0=1
+SRC seq=29194 ovw=25098 cnt=4096 isr=29194 rate=239Hz t=121661974us btn=11 pc13=1 pa0=1
+SRC seq=29724 ovw=25628 cnt=4096 isr=29724 rate=240Hz t=123868974us btn=11 pc13=1 pa0=1
+SRC seq=30253 ovw=26157 cnt=4096 isr=30253 rate=239Hz t=126075974us btn=11 pc13=1 pa0=1
+SRC seq=30783 ovw=26687 cnt=4096 isr=30783 rate=240Hz t=128282974us btn=11 pc13=1 pa0=1
+SRC seq=31313 ovw=27217 cnt=4096 isr=31313 rate=240Hz t=130489974us btn=11 pc13=1 pa0=1
+SRC seq=31842 ovw=27746 cnt=4096 isr=31842 rate=239Hz t=132696974us btn=11 pc13=1 pa0=1
+SRC seq=32372 ovw=28276 cnt=4096 isr=32372 rate=240Hz t=134903974us btn=11 pc13=1 pa0=1
+SRC seq=32902 ovw=28806 cnt=4096 isr=32902 rate=240Hz t=137110974us btn=11 pc13=1 pa0=1
+SRC seq=33431 ovw=29335 cnt=4096 isr=33431 rate=239Hz t=139317974us btn=11 pc13=1 pa0=1
+SRC seq=33961 ovw=29865 cnt=4096 isr=33961 rate=240Hz t=141524974us btn=11 pc13=1 pa0=1
+SRC seq=34491 ovw=30395 cnt=4096 isr=34491 rate=240Hz t=143731974us btn=11 pc13=1 pa0=1
+SRC seq=35020 ovw=30924 cnt=4096 isr=35020 rate=239Hz t=145938974us btn=11 pc13=1 pa0=1
+SRC seq=35550 ovw=31454 cnt=4096 isr=35550 rate=240Hz t=148145974us btn=11 pc13=1 pa0=1
+SRC seq=36079 ovw=31983 cnt=4096 isr=36079 rate=239Hz t=150352974us btn=11 pc13=1 pa0=1
+SRC seq=36609 ovw=32513 cnt=4096 isr=36609 rate=240Hz t=152559974us btn=11 pc13=1 pa0=1
+SRC seq=37139 ovw=33043 cnt=4096 isr=37139 rate=240Hz t=154766974us btn=11 pc13=1 pa0=1
+SRC seq=37668 ovw=33572 cnt=4096 isr=37668 rate=239Hz t=156973974us btn=11 pc13=1 pa0=1
+SRC seq=38198 ovw=34102 cnt=4096 isr=38198 rate=240Hz t=159180974us btn=11 pc13=1 pa0=1
+SRC seq=38728 ovw=34632 cnt=4096 isr=38728 rate=240Hz t=161387974us btn=11 pc13=1 pa0=1
+SRC seq=39257 ovw=35161 cnt=4096 isr=39257 rate=239Hz t=163594974us btn=11 pc13=1 pa0=1
+SRC seq=39787 ovw=35691 cnt=4096 isr=39787 rate=240Hz t=165801974us btn=11 pc13=1 pa0=1
+SRC seq=40317 ovw=36221 cnt=4096 isr=40317 rate=240Hz t=168008974us btn=11 pc13=1 pa0=1
+SRC seq=40846 ovw=36750 cnt=4096 isr=40846 rate=239Hz t=170215974us btn=11 pc13=1 pa0=1
+SRC seq=41376 ovw=37280 cnt=4096 isr=41376 rate=240Hz t=172422974us btn=11 pc13=1 pa0=1
+SRC seq=41905 ovw=37809 cnt=4096 isr=41905 rate=239Hz t=174629974us btn=11 pc13=1 pa0=1
+SRC seq=42435 ovw=38339 cnt=4096 isr=42435 rate=240Hz t=176836974us btn=11 pc13=1 pa0=1
+SRC seq=42965 ovw=38869 cnt=4096 isr=42965 rate=240Hz t=179043974us btn=11 pc13=1 pa0=1
+SRC seq=43494 ovw=39398 cnt=4096 isr=43494 rate=239Hz t=181250974us btn=11 pc13=1 pa0=1
+SRC seq=44024 ovw=39928 cnt=4096 isr=44024 rate=240Hz t=183457974us btn=11 pc13=1 pa0=1
+SRC seq=44554 ovw=40458 cnt=4096 isr=44554 rate=240Hz t=185664974us btn=11 pc13=1 pa0=1
+SRC seq=45083 ovw=40987 cnt=4096 isr=45083 rate=239Hz t=187871974us btn=11 pc13=1 pa0=1
+SRC seq=45613 ovw=41517 cnt=4096 isr=45613 rate=240Hz t=190078974us btn=11 pc13=1 pa0=1
+SRC seq=46143 ovw=42047 cnt=4096 isr=46143 rate=240Hz t=192285974us btn=11 pc13=1 pa0=1
+SRC seq=46672 ovw=42576 cnt=4096 isr=46672 rate=239Hz t=194492974us btn=11 pc13=1 pa0=1
+SRC seq=47202 ovw=43106 cnt=4096 isr=47202 rate=240Hz t=196699974us btn=11 pc13=1 pa0=1
+
+# capture end 12:49:39

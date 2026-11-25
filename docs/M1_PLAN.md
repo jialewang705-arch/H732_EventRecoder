@@ -55,6 +55,10 @@
 已知限制：导出阻塞约 2.01 s（ADR-0008）、无 ACK/重传、synthetic、32 位 seq 回绕未处理；
 物理 B1 按键 ISSUE-0006。M2 起引入 RTOS 后重评估导出方式。
 
+**后续修正（2026-11-25，M1 之后）**：B1 按键在 0.6.0 中的极性配置错误（实际为高电平有效），
+已在 master 固件 0.6.2 修复并实测可触发；M1 验收当时使用 UART `'T'`，结论不变。
+详见 `records/measurements/2026-11-25_B1_button_diag/`、ISSUE-0006、`records/sessions/2026-11-25_05_b1_diag_and_fix.md`。
+
 ---
 
 ## 1. 目标与完成定义（M1 DoD）

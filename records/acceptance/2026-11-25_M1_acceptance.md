@@ -54,3 +54,10 @@
 | `A6_reset_summary.txt` / `A6_reset_cycle_1..3/` | A6 |
 | `A8_resources_map.txt` | A8 |
 | `smoke_raw.bin` / `smoke_frames/` | 工具增强后的 2 帧冒烟测试 |
+
+## 后续更新（2026-11-25，不影响本验收结论）
+
+M1 验收后对物理 B1 按键做了专项诊断：根因是 **0.6.0 固件按键极性配置错误**（B1 实际为高电平有效），
+不是硬件损坏。master 固件 0.6.2 已修复，物理按键实测可触发（`EVT trig=1`、960 条帧、CRC/seq/ts 通过）。
+本验收当时使用 UART `'T'` 触发完成，A1–A8 结论不变；详见
+`records/measurements/2026-11-25_B1_button_diag/` 与 ISSUE-0006。

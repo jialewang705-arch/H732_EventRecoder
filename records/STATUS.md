@@ -1,13 +1,14 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-25（会话 2026-11-25_04，M1 完成并 tag `m1`）
-当前里程碑：**M1 完成**（M0 已 tag `m0`，M1 已 tag `m1`）；下一阶段 **M2 RTOS 分工**。
+更新：2026-11-25（B1 按键诊断与修复完成，ISSUE-0006 关闭）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；master 固件 **0.6.2**（含 B1 修复）；下一阶段 **M2 RTOS 分工**。
 
 ## 一句话状态
 M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → 事件窗口（960 条）→ 二进制帧 + CRC32
 串口导出，主机工具自动校验；**A1–A8 全部达到合格条件**（10 分钟长稳 avg 239.982 Hz、0 BOOT、
-3 次复位 event=1、坏帧拒绝、AXI 余量 204,344 B），固件 0.6.0 可重复构建。
-归档 `records/releases/M1_2026-11-25/`，tag **`m1`**（annotated）。
-⚠ 物理 B1 仍为硬件待确认（ISSUE-0006）；M1 触发验收用 UART `'T'` + SWIER 软件中断。
+3 次复位 event=1、坏帧拒绝、AXI 余量 204,344 B）。
+**B1 按键问题已定位并修复**：根因是旧固件极性配反（B1 实际高电平有效，原理图 SB51→PC13、R64 100k 下拉），
+不是硬件损坏；0.6.2 改为内部下拉+上升沿后，物理按键实测可触发 `EVT trig=1`。
+归档 `records/releases/M1_2026-11-25/`，tag **`m1`**（annotated，指向 0.6.0 验收/归档提交）。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -55,7 +56,7 @@ M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → �
   READY 打印 `EVT …` 摘要。板上：`'T'` 触发 `EVT trig=2 … total=960 lat=2.007 s`；
   SWIER 软件中断验证 `EVT trig=1 …`（EXTI 路径）。
   ⚠ **物理 B1 不通过**：按压/长按 5 s 后 PC13/PA0 电平不变、btn=0，寄存器配置已核对 → 硬件问题
-  [ISSUE-0006](issues/ISSUE-0006_b1_button_not_connected.md)（待查 SB51/SB58 焊桥或按键）。
+  [ISSUE-0006](issues/ISSUE-0006_b1_button_not_connected.md)（后续 2026-11-25 定位为固件极性并修复）。
   证据：`records/build/2026-11-24_m1_t4_evidence.md`、
   `records/measurements/2026-11-24_M1_T4_window/`。
 - **M1-T5（2026-11-25）**：`crc32`（CRC-32/MPEG-2，向量 0x0376E6E7）+ `frame`（44 B 头 +
@@ -81,11 +82,17 @@ M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → �
   更新 README 导航与目录、`docs/M1_PLAN.md` 完成并加实施总结；ADR-0008（单线程+阻塞导出取舍）；
   打 annotated tag **`m1`**（tag 对象 `15985dd3` → commit `32a471b5`）。
   证据：`records/sessions/2026-11-25_04_m1_close.md`。
+- **B1 按键诊断与修复（2026-11-25，M1 之后）**：原理图（MB1364 page 3）确认 B1 **高电平有效**：
+  SB51→PC13、R64 100k 下拉、R74 330R、C68 100nF、SB58(PA0) DNF；旧固件（0.6.0/0.6.1）配成
+  “内部上拉+下降沿”，上拉与外部下拉分压后静止已是高，按下仍高 → 永远无边沿。
+  诊断固件（分支 `diag/b1-button` commit `1f0fa7f`）验证：上拉阶段 edges=0，下拉/浮空阶段有边沿。
+  修复：`button.c` 改内部下拉 + 上升沿，固件 **0.6.2**；物理按键实测 `EVT trig=1`、960 条、CRC/seq/ts 通过。
+  ISSUE-0006 关闭。证据：`records/measurements/2026-11-25_B1_button_diag/`、
+  `records/sessions/2026-11-25_05_b1_diag_and_fix.md`。
 
 ## 未完成 / 未验证（M2 起点 + 非阻塞项）
 - **M2 起点**：先补 `Middlewares/Third_Party/FreeRTOS`（ISSUE-0003）→ 写 M2 计划（任务/队列/通知/
   栈水位/超时）→ 设计评审后改代码；验收目标见 `docs/MILESTONES.md` M2。
-- **物理 B1 按键未连接**：待查 SB51/SB58 焊桥或按键（ISSUE-0006）；M1 用 UART 触发，不影响后续。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
@@ -94,22 +101,22 @@ M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → �
 
 ## 当前事实（新窗口不要按旧状态猜）
 - ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）；
-  2026-11-25 已多次烧录/运行 0.6.0（`Verify OK`），pyocd 可正常访问探针。
+  2026-11-25 已多次烧录/运行（0.6.0 → 0.6.2，`Verify OK`），pyocd 可正常访问探针。
   注意：Keil GUI 进程可能仍开着；**烧录/调试前确认它没有停在调试会话里**。
-- **固件当前行为**：启动横幅 `BOOT H723_EventRecorder M1 fw=0.6.0 boot=0x… bk=… tbclk=… tb_rc=…`；
+- **固件当前行为（master 0.6.2）**：启动横幅 `BOOT H723_EventRecorder M1 fw=0.6.2 boot=0x… bk=… tbclk=… tb_rc=…`；
   `SRCSTART rc=0`；`EVTREADY trigger: button B1 or UART 'T'`；
   每 ~2 s `SRC seq=… ovw=… cnt=… isr=… rate=…Hz t=…us btn=… pc13=… pa0=…`；
-  触发后（UART `T`）约 2 s 打印 `EVT …`，随后从 USART3 发送 **23,088 B 二进制帧**
+  **B1 或 UART `'T'`** 触发后约 2 s 打印 `EVT …`，随后从 USART3 发送 **23,088 B 二进制帧**
   （44 B 头 + 960×24 B + 4 B CRC），并打印 `EXPORT bytes=23088 crc=0x… dur=…us`；
   导出阻塞约 2.01 s，完成后 ack 窗口。
+- **B1 按键（已修复）**：高电平有效（SB51→PC13、R64 100k 下拉、SB58 DNF）；0.6.2 用内部下拉+上升沿，
+  物理按键实测可触发 `EVT trig=1`。tag `m1` 的 0.6.0 固件是旧极性（按了没反应），归档保持不变。
 - **帧协议**：`docs/PROTOCOL_M1.md`（v1 冻结）；主机解析 `host_tools/m1_frame_parser.py`；
   抓包 `host_tools/capture_serial_raw.ps1`。
 - **主机工具**：`host_tools/m1_host_tool.py`（实时 10 帧自动触发/校验/保存）、
-  `m1_frame_parser.py`（离线解析）、`capture_serial_raw.ps1`（抓原始字节）；
+  `m1_frame_parser.py`（离线解析）、`m1_analyze_raw.py`（raw log 统计）、`capture_serial_raw.ps1`；
   使用说明 `host_tools/README.md`、学习/定位指南 `docs/HOST_TOOL.md`；
   依赖 pyserial 3.5（本机 DSH Python 已装）。
-- **物理 B1 硬件问题**：本板按下时 PC13/PA0 电平无变化（ISSUE-0006）；固件已同时配置两路 EXTI，
-  补焊 SB51 或 SB58 后无需改代码即可恢复。当前用 UART `'T'` 触发。
 - **RAM 预算**：96 KiB 环（@0x240001C0）+ 23 KiB 窗口（@0x240181C0）+ 栈 1 KiB + 堆 512 B；
   ZI 123,316 B；AXI SRAM 用 0x1E1C8 / 0x50000，**余量 204,344 B（≈199.6 KiB）**，以 map 为准。
 - **M1 归档与 tag**：`records/releases/M1_2026-11-25/`（hex/map + SHA256，重建哈希一致）；
@@ -135,6 +142,8 @@ M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → �
 4. 保持 M1 证据与 tag `m1` 不动，M2 在 `m1` 之后演进。
 
 ## 最近记录
+- [2026-11-25 B1 按键诊断与修复](sessions/2026-11-25_05_b1_diag_and_fix.md)
+- [B1 诊断/原理图/修复证据](measurements/2026-11-25_B1_button_diag/README.md)
 - [2026-11-25 M1-T8 收尾/归档/tag m1](sessions/2026-11-25_04_m1_close.md)
 - [M1 固件归档](releases/M1_2026-11-25/README.md)｜[M1 验收报告](acceptance/2026-11-25_M1_acceptance.md)
 - [2026-11-25 M1-T7 验收 A1–A8](sessions/2026-11-25_03_m1_t7.md)
@@ -155,7 +164,8 @@ M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → �
   [M1-T4 事件窗口/触发](measurements/2026-11-24_M1_T4_window/README.md)｜
   [M1-T5 帧导出/解析](measurements/2026-11-25_M1_T5_frame/README.md)｜
   [M1-T6 主机工具 10 帧](measurements/2026-11-25_M1_T6_host_tool/README.md)｜
-  [M1-T7 A1–A8 验收](measurements/2026-11-25_M1_T7_acceptance/README.md)
+  [M1-T7 A1–A8 验收](measurements/2026-11-25_M1_T7_acceptance/README.md)｜
+  [B1 按键诊断与修复](measurements/2026-11-25_B1_button_diag/README.md)
 - 版本管理：[docs/VERSIONING.md](../docs/VERSIONING.md)
 - 决策：[ADR-0001 H7 包](decisions/ADR-0001_h7_firmware_source_and_version.md)｜[ADR-0002 AC6](decisions/ADR-0002_keil_ac6_forced.md)｜[ADR-0003 时钟/供电/内存](decisions/ADR-0003_clock_power_memory_m0.md)｜[ADR-0004 版本管理](decisions/ADR-0004_milestone_versioning.md)｜[ADR-0005 改名](decisions/ADR-0005_rename_to_h723_event_recorder.md)｜[ADR-0006 pyocd 验证](decisions/ADR-0006_pyocd_verification.md)｜[ADR-0007 BSP 定时器初始化](decisions/ADR-0007_timer_init_in_bsp.md)｜[ADR-0008 M1 单线程/阻塞导出](decisions/ADR-0008_m1_single_thread_blocking_export.md)
-- 问题：[ISSUE-0001 无 git（已关闭）](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收（已关闭）](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)｜[ISSUE-0006 B1 按键未连接（硬件待确认）](issues/ISSUE-0006_b1_button_not_connected.md)
+- 问题：[ISSUE-0001 无 git（已关闭）](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收（已关闭）](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)｜[ISSUE-0006 B1 按键极性（已关闭）](issues/ISSUE-0006_b1_button_not_connected.md)

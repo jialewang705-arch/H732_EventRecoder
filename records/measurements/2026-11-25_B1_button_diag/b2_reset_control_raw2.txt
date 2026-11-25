@@ -1,0 +1,109 @@
+# B2 RESET control test v2: COM5 115200, 25s capture; user presses black RESET once
+# start 12:51:43
+SRC seq=47731 ovw=43635 cnt=4096 isr=47731 rate=239Hz t=198906974us btn=11 pc13=1 pa0=1
+SRC seq=48261 ovw=44165 cnt=4096 isr=48261 rate=240Hz t=201113974us btn=11 pc13=1 pa0=1
+SRC seq=48791 ovw=44695 cnt=4096 isr=48791 rate=240Hz t=203320974us btn=11 pc13=1 pa0=1
+SRC seq=49320 ovw=45224 cnt=4096 isr=49320 rate=239Hz t=205527974us btn=11 pc13=1 pa0=1
+SRC seq=49850 ovw=45754 cnt=4096 isr=49850 rate=240Hz t=207734974us btn=11 pc13=1 pa0=1
+SRC seq=50380 ovw=46284 cnt=4096 isr=50380 rate=240Hz t=209941974us btn=11 pc13=1 pa0=1
+SRC seq=50909 ovw=46813 cnt=4096 isr=50909 rate=239Hz t=212148974us btn=11 pc13=1 pa0=1
+SRC seq=51439 ovw=47343 cnt=4096 isr=51439 rate=240Hz t=214355974us btn=11 pc13=1 pa0=1
+SRC seq=51969 ovw=47873 cnt=4096 isr=51969 rate=240Hz t=216562974us btn=11 pc13=1 pa0=1
+SRC seq=52498 ovw=48402 cnt=4096 isr=52498 rate=239Hz t=218769974us btn=11 pc13=1 pa0=1
+SRC seq=53028 ovw=48932 cnt=4096 isr=53028 rate=240Hz t=220976974us btn=11 pc13=1 pa0=1
+SRC seq=53558 ovw=49462 cnt=4096 isr=53558 rate=240Hz t=223183974us btn=11 pc13=1 pa0=1
+SRC seq=54087 ovw=49991 cnt=4096 isr=54087 rate=239Hz t=225390974us btn=11 pc13=1 pa0=1
+SRC seq=54617 ovw=50521 cnt=4096 isr=54617 rate=240Hz t=227597974us btn=11 pc13=1 pa0=1
+SRC seq=55146 ovw=51050 cnt=4096 isr=55146 rate=239Hz t=229804974us btn=11 pc13=1 pa0=1
+SRC seq=55676 ovw=51580 cnt=4096 isr=55676 rate=240Hz t=232011974us btn=11 pc13=1 pa0=1
+SRC seq=56206 ovw=52110 cnt=4096 isr=56206 rate=240Hz t=234218974us btn=11 pc13=1 pa0=1
+SRC seq=56735 ovw=52639 cnt=4096 isr=56735 rate=239Hz t=236425974us btn=11 pc13=1 pa0=1
+SRC seq=57265 ovw=53169 cnt=4096 isr=57265 rate=240Hz t=238632974us btn=11 pc13=1 pa0=1
+SRC seq=57795 ovw=53699 cnt=4096 isr=57795 rate=240Hz t=240839974us btn=11 pc13=1 pa0=1
+SRC seq=58324 ovw=54228 cnt=4096 isr=58324 rate=239Hz t=243046974us btn=11 pc13=1 pa0=1
+SRC seq=58854 ovw=54758 cnt=4096 isr=58854 rate=240Hz t=245253974us btn=11 pc13=1 pa0=1
+SRC seq=59384 ovw=55288 cnt=4096 isr=59384 rate=240Hz t=247460974us btn=11 pc13=1 pa0=1
+SRC seq=59913 ovw=55817 cnt=4096 isr=59913 rate=239Hz t=249667974us btn=11 pc13=1 pa0=1
+SRC seq=60443 ovw=56347 cnt=4096 isr=60443 rate=240Hz t=251874974us btn=11 pc13=1 pa0=1
+SRC seq=60972 ovw=56876 cnt=4096 isr=60972 rate=239Hz t=254081974us btn=11 pc13=1 pa0=1
+SRC seq=61502 ovw=57406 cnt=4096 isr=61502 rate=240Hz t=256288974us btn=11 pc13=1 pa0=1
+SRC seq=62032 ovw=57936 cnt=4096 isr=62032 rate=240Hz t=258495974us btn=11 pc13=1 pa0=1
+SRC seq=62561 ovw=58465 cnt=4096 isr=62561 rate=239Hz t=260702974us btn=11 pc13=1 pa0=1
+SRC seq=63091 ovw=58995 cnt=4096 isr=63091 rate=240Hz t=262909974us btn=11 pc13=1 pa0=1
+
+BOOT H723_EventRecorder M1 fw=0.6.1-diag boot=0x6502000E bk=1 tbclk=96000000 tb_rc=0
+SRC
+BOOT H723_EventRecorder M1 fw=0.6.1-diag boot=0x6502000F bk=1 tbclk=96000000 tb_rc=0
+SRCSTART rc=0
+EVTREADY trigger: button B1 or UART 'T'
+B1DIAG: send 'B' to run B1 button diagnostics
+
+BOOT H723_EventRecorder M1 fw=0.6.1-diag boot=0x65020010 bk=1 tbclk=96000000 tb_rc=0
+SRCSTART rc=0
+EVTREADY trigger: button B1 or UART 'T'
+B1DIAG: send 'B' to run B1 button diagnostics
+SRC seq=527 ovw=0 cnt=527 isr=527 rate=240Hz t=2204974us btn=0 pc13=1 pa0=1
+
+BOOT H723_EventRecorder M1 fw=0.6.1-diag boot=0x65020011 bk=1 tbclk=96000000 tb_rc=0
+SRCSTART rc=0
+EVTREADY trigger: button B1 or UART 'T'
+B1DIAG: send 'B' to run B1 button diagnostics
+SRC seq=527 ovw=0 cnt=527 isr=527 rate=240Hz t=2204974us btn=0 pc13=1 pa0=1
+SRC seq=1056 ovw=0 cnt=1056 isr=1056 rate=239Hz t=4410974us btn=0 pc13=1 pa0=1
+SRC seq=1586 ovw=0 cnt=1586 isr=1586 rate=240Hz t=6617974us btn=0 pc13=1 pa0=1
+SRC seq=2115 ovw=0 cnt=2115 isr=2115 rate=239Hz t=8824974us btn=0 pc13=1 pa0=1
+SRC seq=2645 ovw=0 cnt=2645 isr=2645 rate=240Hz t=11031974us btn=0 pc13=1 pa0=1
+SRC seq=3175 ovw=0 cnt=3175 isr=3175 rate=240Hz t=13238974us btn=0 pc13=1 pa0=1
+SRC seq=3704 ovw=0 cnt=3704 isr=3704 rate=239Hz t=15445974us btn=0 pc13=1 pa0=1
+SRC seq=4234 ovw=138 cnt=4096 isr=4234 rate=240Hz t=17652974us btn=0 pc13=1 pa0=1
+SRC seq=4764 ovw=668 cnt=4096 isr=4764 rate=240Hz t=19859974us btn=0 pc13=1 pa0=1
+SRC seq=5293 ovw=1197 cnt=4096 isr=5293 rate=239Hz t=22066974us btn=0 pc13=1 pa0=1
+
+BOOT H723_EventRecorder M1 fw=0.6.1-diag boot=0x65020012 bk=1 tbclk=96000000 tb_rc=0
+SRCSTART rc=0
+EVTREADY trigger: button B1 or UART 'T'
+B1DIAG: send 'B' to run B1 button diagnostics
+
+BOOT H723_EventRecorder M1 fw=0.6.1-diag boot=0x65020013 bk=1 tbclk=96000000 tb_rc=0
+SRCSTART rc=0
+EVTREADY trigger: button B1 or UART 'T'
+B1DIAG: send 'B' to run B1 button diagnostics
+SRC seq=527 ovw=0 cnt=527 isr=527 rate=240Hz t=2204974us btn=0 pc13=1 pa0=1
+SRC seq=1056 ovw=0 cnt=1056 isr=1056 rate=239Hz t=4410974us btn=0 pc13=1 pa0=1
+SRC seq=1586 ovw=0 cnt=1586 isr=1586 rate=240Hz t=6617974us btn=0 pc13=1 pa0=1
+SRC seq=2115 ovw=0 cnt=2115 isr=2115 rate=239Hz t=8824974us btn=0 pc13=1 pa0=1
+SRC seq=2645 ovw=0 cnt=2645 isr=2645 rate=240Hz t=11031974us btn=0 pc13=1 pa0=1
+SRC seq=3175 ovw=0 cnt=3175 isr=3175 rate=240Hz t=13238974us btn=0 pc13=1 pa0=1
+
+BOOT H723_EventRecorder M1 fw=0.6.1-diag boot=0x65020014 bk=1 tbclk=96000000 tb_rc=0
+SRCSTART rc=0
+EVTREADY trigger: button B1 or UART 'T'
+B1DIAG: send 'B' to run B1 button diagnostics
+
+BOOT H723_EventRecorder M1 fw=0.6.1-diag boot=0x65020015 bk=1 tbclk=96000000 tb_rc=0
+SR
+SRC seq=3175 ovw=0 cnt=3175 isr=3175 rate=240Hz t=13238974us btn=0 pc13=1 pa0=1
+SRC seq=3704 ovw=0 cnt=3704 isr=3704 rate=239Hz t=15445974us btn=0 pc13=1 pa0=1
+SRC seq=4234 ovw=138 cnt=4096 isr=4234 rate=240Hz t=17652974us btn=0 pc13=1 pa0=1
+SRC seq=4764 ovw=668 cnt=4096 isr=4764 rate=240Hz t=19859974us btn=0 pc13=1 pa0=1
+SRC seq=5293 ovw=1197 cnt=4096 isr=5293 rate=239Hz t=22066974us btn=0 pc13=1 pa0=1
+SRC seq=5823 ovw=1727 cnt=4096 isr=5823 rate=240Hz t=24273974us btn=0 pc13=1 pa0=1
+SRC seq=6353 ovw=2257 cnt=4096 isr=6353 rate=240Hz t=26480974us btn=0 pc13=1 pa0=1
+SRC seq=6882 ovw=2786 cnt=4096 isr=6882 rate=239Hz t=28687974us btn=0 pc13=1 pa0=1
+
+BOOT H723_EventRecorder M1 fw=0.6.1-diag boot=0x65020016 bk=1 tbclk=96000000 tb_rc=0
+SRCSTART rc=0
+EVTREADY trigger: button B1 or UART 'T'
+B1DIAG: send 'B' to run B1 button diagnostics
+
+BOOT H723_EventRecorder M1 fw=0.6.1-diag boot=0x65020017 bk=1 tbclk=96000000 tb_rc=0
+SRCSTART rc=0
+EVTREADY trigger: button B1 or UART 'T'
+B1DIAG: send 'B' to run B1 button diagnostics
+
+BOOT H723_EventRecorder M1 fw=0.6.1-diag boot=0x65020018 bk=1 tbclk=96000000 tb_rc=0
+SRCSTART rc=0
+EVTREADY trigger: button B1 or UART 'T'
+B1DIAG: send 'B' to run B1 button diagnostics
+
+# capture end 12:52:08

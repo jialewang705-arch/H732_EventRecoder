@@ -17,7 +17,8 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 **M0 与 M1 均已验收**；tag：`m0-build-only` → `m0`（M0）→ **`m1`（M1，2026-11-25）**。
 下一阶段：**M2 RTOS 分工**（采集/处理/输出/健康任务，队列/通知，超时与栈水位）。
 
-M1 交付（固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5E14FB11BFA332DF44DFEA1DEAC6A36AC`）：
+M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5E14FB11BFA332DF44DFEA1DEAC6A36AC`；
+  2026-11-25 之后 master 上已有 0.6.2：修复 B1 按键极性，见下）：
 - 240 Hz 合成数据源（TIM6 直接寄存器，239.98 Hz）→ 96 KiB 环形缓存（4096×24 B，覆盖最旧）；
 - TIM2 1 MHz 自由运行 + 溢出扩展的 64 位 µs 时间戳；boot_id（RTC BKP0R + UID）；
 - 事件窗口：pre 480 + post 480 = 960 条；触发源 UART `'T'`（物理）与 EXTI（软件中断验证）；
@@ -30,8 +31,12 @@ M1 交付（固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5E14FB11BF
   `docs/PROTOCOL_M1.md`、`docs/HOST_TOOL.md`、`records/releases/M1_2026-11-25/`。
 
 已知问题/限制（不阻塞 M1 验收）：
-- **物理 B1 按键无效**：本板按压时 PC13/PA0 电平均无变化，判为板级问题（ISSUE-0006，待查 SB51/SB58 或按键）；
-  M1 用 UART `'T'` 触发；固件已同时配置两路 EXTI，补焊后无需改代码。
+- **B1 按键已修复（2026-11-25，ISSUE-0006 关闭）**：根因是旧固件（≤0.6.1，含 tag `m1` 的 0.6.0）
+  把按键当成“低有效 + 内部上拉 + 下降沿”；MB1364 原理图显示 B1 把 WAKEUP_KEY 接 **VDD**（高有效），
+  R64 100k 下拉、SB51 接 PC13、SB58(DNF)，所以旧配置永远检测不到。
+  修复：`firmware/bsp/button.c` 改为内部下拉 + 上升沿 + 高电平有效，固件 **0.6.2**；
+  物理按键实测 `EVT trig=1`、960 条帧、CRC/seq/ts 通过。诊断细节见
+  `records/measurements/2026-11-25_B1_button_diag/` 与 ISSUE-0006。
 - 导出阻塞约 2.01 s、无 ACK/重传、synthetic 数据、32 位 seq 回绕未处理（ADR-0008、PROTOCOL_M1）。
 - H7 固件包缺 `Projects/`、`Middlewares/`（ISSUE-0003）：M2 引入 FreeRTOS 前必须补齐
   `Middlewares/Third_Party/FreeRTOS`（从 ST 官方 GitHub tag v1.12.1 获取并记录 SHA256/来源）。
@@ -63,6 +68,8 @@ M1 交付（固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5E14FB11BF
 
 ## M1 关键设计事实（核对用，不是实测值）
 - 板：NUCLEO-H723ZG（MB1364E），STM32H723ZGT6，LQFP144，1 MB Flash；LD1=PB0，USART3=PD8/PD9。
+- 按键：B1（蓝色 USER）接 **PC13，高电平有效**（SB51 ON，SB58 DNF；R64 100k 下拉、R74 330R、C68 100nF）；
+  B2（黑色）接 NRST。旧固件的“上拉+下降沿”是错的，0.6.2 起已改为“下拉+上升沿”。
 - 时钟：HSI 64 MHz → PLL1 → SYSCLK 192 MHz；HCLK 96 MHz；APB 48 MHz；VOS2 + LDO；Flash latency 1。
 - 时间基准：TIM2 直接寄存器，PSC=95（96 MHz→1 MHz）、ARR=0xFFFFFFFF、UIE 溢出扩展 64 位；
   `timebase_now_us()` 读 hi/CNT/hi 防回绕竞争。
