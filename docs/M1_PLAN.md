@@ -27,7 +27,10 @@
       `frame`（44 B 头 + 960×24 B + CRC）；READY 时阻塞导出并打印 `EXPORT bytes/crc/dur`；
       主机解析器校验 CRC/seq/ts 通过；两帧 event_id 递增；坏帧可拒绝。
       证据见 `records/sessions/2026-11-25_01_m1_t5.md`
-- [ ] T6 主机解析工具
+- [x] **T6 主机解析/采集工具**（2026-11-25）：`m1_host_tool.py` 自动触发/流式收帧/独立 CRC 校验/
+      跨帧检查/保存 report；10 帧 10/10 PASS（boot_id 恒定、event_id +1、960 条、239.98 Hz、
+      host_dt≈4.016 s）；修复流式 magic 同步坑；新增 `docs/HOST_TOOL.md`。
+      证据见 `records/sessions/2026-11-25_02_m1_t6.md`
 - [ ] T7 验收测试（A1–A8）
 - [ ] T8 文档/记录/tag `m1`
 
