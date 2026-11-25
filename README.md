@@ -1,9 +1,9 @@
 # H723 Event Recorder
 STM32H723 多传感器事件记录与故障诊断终端。
 项目根目录：D:\Embedded\Projects\H723_EventRecorder
-建立日期：2026-11-23。当前状态：**M1 完成**（已验收）；**M2 完成**（tag `m2`，2026-11-25）——
-FreeRTOS 任务化、双缓冲窗口、非阻塞帧导出、健康监测；验收报告
-`records/acceptance/2026-11-25_M2_acceptance.md`；下一阶段 M3（以太网/lwIP）。
+建立日期：2026-11-23。当前状态：**M1/M2 完成**（tag `m1`/`m2`，已验收归档）；
+**M3 准备中**（lwIP 2.1.2 + BSP 依赖已补，计划 `docs/M3_PLAN.md` 待确认）——以太网/TCP 传输、
+断连恢复、Cache/DMA 一致性；下一阶段 M3-T0。
 
 **从这里开始：[START_HERE.md](START_HERE.md)。新AI窗口先读 [AI_HANDOFF.md](AI_HANDOFF.md) 和 [AGENTS.md](AGENTS.md)。**
 

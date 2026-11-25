@@ -15,6 +15,7 @@
 | Arm Compiler 6 | 6.23（armclang，MDK Plus 许可） | **当前唯一可用编译器**；AC5 无许可（见 ADR-0002） |
 | STM32H7 固件包 | **已装 V1.12.1**，`D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1`；596 文件/62 MB；CubeMX 实测识别 | 满足 M0；不完整处见 ISSUE-0003 |
 | FreeRTOS（Middlewares） | **已补 V10.3.1**（ST STM32CubeH7 v1.12.1 自带，commit `f5c0b7a2…`）；`Middlewares/Third_Party/FreeRTOS`，167 文件/3,009,492 B；manifest `95BD733A…37A1` | 满足 M2 依赖；port 拟 `GCC/ARM_CM4F`（AC6，待 T0 验证），ADR-0009 |
+| lwIP + BSP（M3 依赖） | **已补 lwIP 2.1.2 + BSP**（STM32CubeH7 v1.12.1；BSP 子模块固定 commit，ADR-0011）；`Middlewares/Third_Party/LwIP`、`Drivers/BSP/{STM32H7xx_Nucleo,Components/lan8742,Components/Common}`、`Utilities/CPU`、`Projects/NUCLEO-H723ZG/{Applications/LwIP,Templates}`；539 文件/7,524,111 B；manifest `8B3FC371…50D8` | 满足 M3 依赖；M3-T0 集成验证 |
 | Keil H7 DFP | **已装 4.1.3**，`D:\Local\Arm\Packs\Keil\STM32H7xx_DFP\4.1.3`；含 STM32H723ZGTx + `STM32H72x-73x_1024.FLM` | 满足 M0 |
 | ST-LINK | **已识别**（2026-11-24 14:59）：`USB\VID_0483&PID_374F`，STLINK-V3，序列号 `000400264D46500920373033`，固件 `V3J17M10B6S1`（2025-10-17 构建，**未升级**） | 烧录已验证；串口/断点/复位见测量记录 |
 | VCP 串口 | **COM5**（`USB\VID_0483&PID_374F&MI_02`，"USB 串行设备 (COM5)"）；COM3/COM4 是蓝牙端口 | 115200 8N1 日志已验证 |

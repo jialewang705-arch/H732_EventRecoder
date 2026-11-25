@@ -1,14 +1,30 @@
-# ISSUE-0003：自组装的 H7 固件包缺 Projects/Middlewares（部分解决）
+# ISSUE-0003：自组装的 H7 固件包缺 Projects/Middlewares（M3 依赖已补齐）
 
-状态：**部分解决（2026-11-25）**：FreeRTOS Middlewares 已补齐；`Projects/`、`Utilities/`、`Drivers/BSP/` 仍缺，
-但 M2 只需要 FreeRTOS，因此 **M2 不再阻塞**。
+状态：**基本解决（2026-11-25）**：FreeRTOS、lwIP、`Drivers/BSP`、`Utilities/CPU`、
+`Projects/NUCLEO-H723ZG`（LwIP 示例 + Templates）已补齐；仅 `Documentation/` 与其它板卡 Projects 未取，
+**M2/M3 不再阻塞**。
 
 ## 环境
 
 - `D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1`（本会话组装，来源见 ADR-0001）
 - 原有：`package.xml`、`README.md`、`LICENSE.md`、`Release_Notes.html`、`Drivers/`
-- 2026-11-25 已补：`Middlewares/Third_Party/FreeRTOS/`（见下）
-- 仍缺：`Projects/`、`Utilities/`、`Documentation/`、`Drivers/BSP/`（M2 不需要）
+- 2026-11-25 已补 FreeRTOS + **lwIP 2.1.2 + BSP + Utilities + NUCLEO-H723ZG 示例**（见下）
+- 仍缺（非阻塞）：`Documentation/`、其它板卡的 `Projects/`
+
+## 2026-11-25 补充 M3 依赖（已校验）
+
+- 来源：STM32CubeH7 tag `v1.12.1`，commit `f5c0b7a2…`；BSP 子模块固定 commit（见 ADR-0011）
+- 新增内容：
+  - `Middlewares/Third_Party/LwIP`（**lwIP 2.1.2**，370 文件）
+  - `Drivers/BSP/STM32H7xx_Nucleo`（15）、`Components/lan8742`（15）、`Components/Common`（16）
+  - `Utilities/CPU`（7）
+  - `Projects/NUCLEO-H723ZG/Applications/LwIP`（92）、`Templates`（24）
+- 合计 **539 文件 / 7,524,111 B**；
+  清单 `records/environment/2026-11-25_lwip_bsp_manifest.txt`
+  （整体 `manifest_sha256 = 8B3FC371CEA8E840A2771B783FA37C29221B1195FDCFF6E62B8E415F034750D8`）
+- 获取方式：主仓库 tree 由已有 sparse clone 列出；文件经 jsDelivr/raw.githubusercontent 下载
+  （github.com 的 git fetch 在本时段被网络重置）；BSP 子模块用 codeload 固定 commit 的 tar.gz 解压。
+- 说明：只取 NUCLEO-H723ZG 需要的示例与 Templates，其它板卡示例未取。
 
 ## 2026-11-25 补充 FreeRTOS（已校验）
 

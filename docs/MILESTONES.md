@@ -21,4 +21,4 @@ RTOS、Ethernet调试若同时失败很难定位，所以分阶段引入。
 - M1：**完成**（tag `m1`，2026-11-25；验收 `records/acceptance/2026-11-25_M1_acceptance.md`）
 - M2：**完成**（tag `m2`，2026-11-25；验收 `records/acceptance/2026-11-25_M2_acceptance.md`，
   归档 `records/releases/M2_2026-11-25/`；A5 超时未验证、ISSUE-0007 待查）
-- M3：未开始（需先补 `Drivers/BSP`/`Projects` 依赖，ISSUE-0003）
+- M3：**准备中**（依赖已补、`docs/M3_PLAN.md` 待确认；依赖 manifest `8B3FC371…50D8`）

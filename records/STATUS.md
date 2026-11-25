@@ -1,12 +1,15 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-25（M2 完成：T8 归档/tag `m2`；A5 未验证、ISSUE-0007 待查）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`，2026-11-25）；master 固件 0.7.6-rtos-t6；下一阶段 **M3**（以太网/lwIP）。
+更新：2026-11-25（M3 准备：依赖已补齐 + M3 计划草案）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`）；**M3 准备中**（依赖已补、计划待确认）；master 固件 0.7.6-rtos-t6。
 
 ## 一句话状态
 M0/M1/M2 均已验收归档。M1：240 Hz 合成源 → 96 KiB 环 → 960 条事件窗口 → 二进制帧 + CRC32 导出。
 **M2**：FreeRTOS + TIM7 + 5 任务/队列；UART/B1→cmd→trigger；window 双缓冲；export 23,088 B 帧
 UART IT 非阻塞；健康行原子输出。**验收**：601 s 长稳 239.98 Hz、19/19 帧通过、heap 稳定、
 M1 host tool 3/3 PASS、物理 B1 帧 PASS。归档 `records/releases/M2_2026-11-25/`，tag `m2`。
+**M3 准备**：lwIP 2.1.2 + BSP(LAN8742A) + Utilities + NUCLEO-H723ZG LwIP 示例已补（539 文件，
+manifest `8B3FC371…50D8`）；`docs/M3_PLAN.md` 草案完成（以太网/TCP 传输/断连恢复/Cache-DMA/验收），
+待确认 §12 默认项后从 **M3-T0** 开始。
 **遗留**：A5 UART 超时 UNVERIFIED；ISSUE-0007（B1 后 cpu 指标）待排查。
 
 ## 已完成（有证据）
@@ -157,10 +160,16 @@ M1 host tool 3/3 PASS、物理 B1 帧 PASS。归档 `records/releases/M2_2026-11
 - **M2-T8（2026-11-25）**：固件归档 `records/releases/M2_2026-11-25/`
   （hex 94,445 B SHA256 `44C681A9…7234`、map SHA256 `2958EE6E…4BA0`、build log；
   clean rebuild 哈希一致）；M2 总结写入 `docs/M2_PLAN.md` §13；打 annotated tag `m2`。
+- **M3 准备（2026-11-25）**：补齐 lwIP 2.1.2 + BSP + Utilities + NUCLEO-H723ZG LwIP 示例/Templates
+  （539 文件/7,524,111 B，manifest `8B3FC371…50D8`；BSP 子模块固定 commit）；
+  ADR-0011（来源/版本/sys_arch 路线）、`docs/M3_PLAN.md`（T0–T8、M3-A1–A8、风险、待确认项）；
+  ISSUE-0003 更新为基本解决。证据：`records/environment/2026-11-25_lwip_bsp_manifest.txt`、
+  `records/decisions/ADR-0011_m3_lwip_bsp_source.md`、`records/sessions/2026-11-25_16_m3_kickoff.md`。
 
-## 未完成 / 未验证（M2 收尾后 + 非阻塞项）
+## 未完成 / 未验证（M3 起点 + M2 遗留）
+- **M3**：`docs/M3_PLAN.md` 草案待确认 §12 默认项 → 然后 T0–T8（以太网/lwIP/TCP/断连恢复/验收/tag `m3`）。
 - **M2 遗留**：A5 UART 发送超时/恢复注入（UNVERIFIED）；ISSUE-0007（B1 后 cpu 指标）待排查。
-- **下一阶段 M3（以太网/lwIP）**：先补 `Drivers/BSP`/`Projects` 依赖（ISSUE-0003），再写 M3 计划。
+- **M3 硬件前提**：需要网线 + 电脑有线网口/USB 网卡；T0 前确认。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
@@ -198,6 +207,11 @@ M1 host tool 3/3 PASS、物理 B1 帧 PASS。归档 `records/releases/M2_2026-11
 - **FreeRTOS 集成事实（T0/T1）**：SysTick 归 FreeRTOS；HAL 时基 = **TIM7**（`hal_timebase_tim7.c`
   强定义 `HAL_InitTick`）；`it.c` 已删除 SVC/PendSV/SysTick 生成实现（CubeMX 若重生成需重删）；
   heap_4 32 KiB；tick 1 kHz；实测 RTOS tick 与 HAL tick 各 +1000/s（约 10 ms 固定偏移）。
+- **M3 依赖（2026-11-25 已补）**：`Middlewares/Third_Party/LwIP`（**lwIP 2.1.2**）、
+  `Drivers/BSP/{STM32H7xx_Nucleo,Components/lan8742,Components/Common}`、`Utilities/CPU`、
+  `Projects/NUCLEO-H723ZG/{Applications/LwIP,Templates}`；539 文件 / 7,524,111 B；
+  manifest `records/environment/2026-11-25_lwip_bsp_manifest.txt`（`8B3FC371…50D8`）；
+  BSP 子模块 commit 见 ADR-0011。参考工程选 `LwIP_HTTP_Server_Netconn_RTOS`（NO_SYS=0）。
 - **M2 任务/队列（T1/T2）**：acq(512w,prio6) / cmd(384w,5) / window(512w,4) / export(512w,3) / health(384w,1)；
   队列 trigger(4)、uart_rx(32)、export(2)、sample_ts(16, u64)；只有 health 写串口；
   T2 起 TIM6 ISR→sample_ts 队列→acq 任务→synth/ring（ISR 只入队+yield）。
@@ -217,13 +231,17 @@ M1 host tool 3/3 PASS、物理 B1 帧 PASS。归档 `records/releases/M2_2026-11
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M3 规划）
-1. 补 `Drivers/BSP`/`Projects` 依赖（ISSUE-0003；M3 的 lwIP/以太网需要），记录来源/SHA256；
-2. 写 M3 计划（板载 RJ45、lwIP、DMA 内存、断网/限速/恢复、缓存一致性），先设计评审再改代码；
-3. 处理 M2 遗留：UART 超时注入（可设计故障注入手段后验证）、ISSUE-0007（cpu 指标）。
-4. 之后按 M3 计划推进；tag `m2` 与归档保持不动。
+## 唯一下一步（M3 计划确认 → M3-T0）
+1. 用户确认 `docs/M3_PLAN.md` §12 的 7 个默认项（传输模式/TCP 参数/netconn/sys_arch/时钟/Cache/网口条件）；
+2. **M3-T0**：依赖注入 Keil、lwIP+BSP+CMSIS-RTOS 编译链接、ETH/PHY 初始化、PHY ID/link、
+   MPU/Cache 审计；0 error 0 warning + 串口/寄存器证据；
+3. 之后 T1–T8；M2 的 tag/归档保持不动；
+4. 处理 M2 遗留：UART 超时注入、ISSUE-0007（cpu 指标）。
 
 ## 最近记录
+- [2026-11-25 M3 启动：依赖补齐 + M3 计划](sessions/2026-11-25_16_m3_kickoff.md)
+- [M3 计划（草案）](../docs/M3_PLAN.md)｜[ADR-0011 lwIP/BSP 来源](../records/decisions/ADR-0011_m3_lwip_bsp_source.md)
+- [M3 依赖 manifest](environment/2026-11-25_lwip_bsp_manifest.txt)｜ISSUE-0003（基本解决）
 - [M2 固件归档](releases/M2_2026-11-25/README.md)｜[M2 计划（含 §13 实施总结）](../docs/M2_PLAN.md)｜tag `m2`
 - [2026-11-25 物理 B1 触发帧测试 PASS](sessions/2026-11-25_15_b1_frame.md)
 - [B1 帧测量/解析](measurements/2026-11-25_B1_frame/README.md)｜[ISSUE-0007 cpu 指标异常（开放）](issues/ISSUE-0007_cpu_metric_anomaly.md)
@@ -272,4 +290,4 @@ M1 host tool 3/3 PASS、物理 B1 帧 PASS。归档 `records/releases/M2_2026-11
   [B1 按键诊断与修复](measurements/2026-11-25_B1_button_diag/README.md)
 - 版本管理：[docs/VERSIONING.md](../docs/VERSIONING.md)
 - 决策：[ADR-0001 H7 包](decisions/ADR-0001_h7_firmware_source_and_version.md)｜[ADR-0002 AC6](decisions/ADR-0002_keil_ac6_forced.md)｜[ADR-0003 时钟/供电/内存](decisions/ADR-0003_clock_power_memory_m0.md)｜[ADR-0004 版本管理](decisions/ADR-0004_milestone_versioning.md)｜[ADR-0005 改名](decisions/ADR-0005_rename_to_h723_event_recorder.md)｜[ADR-0006 pyocd 验证](decisions/ADR-0006_pyocd_verification.md)｜[ADR-0007 BSP 定时器初始化](decisions/ADR-0007_timer_init_in_bsp.md)｜[ADR-0008 M1 单线程/阻塞导出](decisions/ADR-0008_m1_single_thread_blocking_export.md)
-- 问题：[ISSUE-0001 无 git（已关闭）](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收（已关闭）](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整（部分解决）](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)｜[ISSUE-0006 B1 按键极性（已关闭）](issues/ISSUE-0006_b1_button_not_connected.md)｜[ISSUE-0007 cpu 指标异常（开放）](issues/ISSUE-0007_cpu_metric_anomaly.md)
+- 问题：[ISSUE-0001 无 git（已关闭）](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收（已关闭）](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整（基本解决）](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)｜[ISSUE-0006 B1 按键极性（已关闭）](issues/ISSUE-0006_b1_button_not_connected.md)｜[ISSUE-0007 cpu 指标异常（开放）](issues/ISSUE-0007_cpu_metric_anomaly.md)

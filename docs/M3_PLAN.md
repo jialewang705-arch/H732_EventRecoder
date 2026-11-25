@@ -1,0 +1,157 @@
+# M3 计划：以太网与缓存一致性（草案 v1）
+
+状态：**草案，依赖已补齐，待用户确认后开始 M3-T0**。日期：2026-11-25。
+上游依据：`docs/MILESTONES.md` M3 闸门（板载 RJ45、lwIP、DMA 内存、断连与恢复；
+“断网/限速可解释，保存 map/日志/抓包”）、`references/planning/project_specs.md`、
+ADR-0011（依赖来源）、ADR-0010（FreeRTOS 集成）。
+目标与实测分开；文中的任务/内存数字是候选，以 map 与实测为准。
+
+## 1. 目标与完成定义（M3 DoD）
+
+1. **lwIP 在 FreeRTOS 上跑通**：NUCLEO-H723ZG 板载 LAN8742A（RMII）link up，能 ping/ARP；
+2. **TCP 传输事件帧**：复用 M1/M2 的 23,088 B 帧协议，主机经 TCP 接收并用
+   `m1_frame_parser.py` 校验 CRC/seq/ts；UART 保留为调试/回退路径；
+3. **断连/恢复可解释**：拔/插网线、TCP 断开能被检测，有计数与日志；恢复后重新服务；
+4. **限速/慢消费者隔离**：主机慢读/限速时，采集 240 Hz 不被打断；发送超时/丢弃有界且可计数；
+5. **DMA/缓存正确性**：ETH DMA 描述符/缓冲位置与 MPU/Cache 属性明确；高负载下帧 CRC 无误；
+6. **M1/M2 回归**：240 Hz、960 条窗口、帧 CRC、B1 触发、长稳关键项仍通过；
+7. 证据：map、串口日志、网络抓包/主机日志、验收报告。
+
+## 2. 范围 / 非范围
+
+**做**：lwIP 2.1.2（ST）+ BSP LAN8742A；FreeRTOS sys_arch 适配；TCP server 传输事件帧；
+link 状态/断连恢复；速率限制/超时；MPU/Cache/DMA 审计；M3 验收与回归。
+
+**不做**：HTTP/Web 服务器、MQTT、IPv6、PPP、WiFi；双 IMU/传感器（M4）；OTA；
+不重构 M2 的采集/窗口逻辑（只加网络输出路径）。
+
+## 3. 依赖与关键前置（已补齐）
+
+- `records/environment/2026-11-25_lwip_bsp_manifest.txt`：
+  lwIP **2.1.2**（370 文件）、BSP（Nucleo 15 / LAN8742 15 / Common 16）、Utilities/CPU 7、
+  NUCLEO-H723ZG LwIP 示例 92 + Templates 24；合计 **539 文件 / 7,524,111 B**，
+  manifest SHA256 `8B3FC371…50D8`；来源/子模块 commit 见 ADR-0011。
+- 参考工程：**`Projects/NUCLEO-H723ZG/Applications/LwIP/LwIP_HTTP_Server_Netconn_RTOS`**
+  （NO_SYS=0 + FreeRTOS + netconn + LAN8742A）；**不要用**裸机 `LwIP_TCP_Echo_Server`（NO_SYS=1）。
+- RTOS 适配：ST `system/OS/sys_arch.c` + FreeRTOS 包内 **CMSIS-RTOS V1 wrapper**
+  （`Source/CMSIS_RTOS/cmsis_os.c/.h`）；应用任务继续用 FreeRTOS 原生 API。
+- 硬件/主机条件：NUCLEO-H723ZG 板载 RJ45；需要网线 + 电脑网口（或 USB 网卡）。
+  **开始 T0 前需用户确认电脑有可用有线网口/网卡**，否则 M3 无法验收。
+
+## 4. 网络/硬件事实（T0 逐项核对）
+
+- PHY：LAN8742A（RMII）；STM32 引脚（参考 ST 例子）：
+  PA1 REF_CLK、PA2 MDIO、PC1 MDC、PA7 CRS_DV、PC4 RXD0、PC5 RXD1、PG2 RXER、
+  PG11 TX_EN、PG13 TXD0、PB13 TXD1；PHY 地址/复位脚以原理图与 BSP 为准（T0 读回确认）。
+- 速率：100 Mbps 全双工（LAN8742A 自协商）；线序/直连或交换机 T0 确认。
+- 默认网络参数（待确认）：设备静态 IP `192.168.1.50/24`，主机 `192.168.1.10/24`，
+  无网关/或 `192.168.1.1`；也可用 DHCP（需路由器）。首选静态，便于直连与可重复测试。
+- TCP 端口：默认 **5000**（可改），设备为 server，主机连接后接收帧流。
+
+## 5. 架构与任务设计（候选）
+
+```text
+M2 现有：acq(6) / cmd(5) / win(4) / export(3) / health(1)
+M3 新增：net_task(2)（lwIP netconn server + 发送），lwIP tcpip_thread（ST sys_arch 创建）
+export 的帧输出：可选择“UART 模式”或“TCP 模式”（默认按链路/配置二选一，不同时发，避免双倍时延）
+```
+
+- `net_task`：栈 1024 words、优先级 2；启动 lwIP（`tcpip_init`）→ 创建 netconn TCP server →
+  accept → 逐帧 `netconn_write`（23,088 B）→ 处理断开/重连；维护 `g_net_*` 计数与状态。
+- **传输选择**：默认 UART（保持 M1/M2 验收路径）；当网线 link up 且主机连接时切 TCP；
+  两种模式互斥，避免同一帧发两遍导致导出时延翻倍（是否要“同时双发”作为可选项，见 §12）。
+- **零拷贝**：export 任务组好 `s_frame` 后，把 `{ptr,len}` 交给 `q_net_frame`（深度 2）并等待
+  `g_net_done` 信号量（超时 3 s）；net_task 发送完成归还 credit。这样不额外占 23 KB，
+  但 TCP 慢时 export 会等待——需保证不阻塞采集（export 优先级低，acq 可抢占；超时丢帧计数）。
+- **断连检测**：PHY link callback + netconn 错误；断线时关闭连接、清计数、重新 listen；
+  health 行加 `net link/ip/conn/tx/rx/drop/err`。
+- **限速/慢消费者**：主机不读 → `netconn_write` 超时/错误 → 丢帧计数；采集继续 240 Hz；
+  用 `TCP_SND_BUF`/`TCP_WND` 限流，避免无界内存。
+- **缓存/DMA**：ETH 描述符/RX 池放 **D2 SRAM1（0x30000000）**，MPU 配 **non-cacheable/Device**；
+  TX 帧缓冲来自 AXI SRAM（cacheable）时需在发送前 clean D-Cache，或复制到 non-cacheable 区；
+  T0 先审 our MPU/Cache（当前工程未启用 D-Cache？以 map/代码为准），再决定“non-cacheable 区 + 不做维护”
+  或“cacheable + 维护”策略，写 ADR。
+- **时钟**：先保持当前 HSI PLL 192 MHz，验证 RMII/ETH 是否正常；
+  若失败再评估切到 ST 例子的 HSE BYPASS 8 MHz → 520 MHz SYSCLK / 260 MHz HCLK；
+  切换会改变 M2 时序，必须重跑 M1/M2 回归，不允许默默改。
+
+## 6. 内存/资源预算（候选）
+
+| 项 | 估算 | 说明 |
+|---|---|---|
+| M2 现有 ZI | 203,624 B | 环/双窗口/heap/栈 |
+| lwIP 代码/常量 | ~30–40 KB Flash | 以 map 为准 |
+| lwIP pools/pbuf | 16–32 KB | `MEM_SIZE`/`PBUF_POOL` 可调 |
+| lwIP tcpip 线程栈 + net_task 栈 | 4–6 KB | ST 例子 TCPIP_THREAD_STACKSIZE 1024 words |
+| ETH DMA 描述符 + RX 池 | ~14 KB | 放 D2 SRAM1（0x30000000），不占 AXI |
+| **AXI 预计** | **约 240–250 KB / 327,680 B** | 余量 ~75–85 KB，T0 用 map 复核 |
+
+## 7. Keil 工程集成（T0 工作）
+
+- 新增源码组：`LwIP/Api`、`LwIP/Core`、`LwIP/Netif`、`LwIP/System`、`LwIP/Arch`、
+  `CMSIS_RTOS`（cmsis_os.c）、`BSP/Nucleo`、`BSP/LAN8742`、`App_Net`（ethernetif.c、lwipopts.h、net_task.c）。
+- include：`Middlewares/Third_Party/LwIP/src/include`、`.../system`、BSP、CMSIS_RTOS、
+  `Projects/.../LwIP/.../Inc` 的参考头（只复制需要的，不整目录塞）。
+- `stm32h7xx_hal_conf.h` 打开 `HAL_ETH_MODULE_ENABLED`；ETH IRQ 优先级必须
+  ≥ `configMAX_SYSCALL_INTERRUPT_PRIORITY`(5)（lwIP 在中断里调 FromISR）。
+- linker/MPU：`.RxDescripSection/.TxDescripSection/.Rx_PoolSection` 放 D2 SRAM1；
+  MDK 用 `#pragma location` 或 scatter；`build_firmware.cmd`/`sync_keil_sources.ps1` 纳入新组。
+
+## 8. 任务分解（建议顺序）
+
+| ID | 任务 | 产出 | 验证 | 预估 |
+|---|---|---|---|---|
+| M3-T0 | 依赖集成/时钟/PHY/最小 lwIP：编译链接、ETH 初始化、PHY 读 ID、MPU/Cache 审计 | lwIP 构建通过、PHY ID 正确 | 0/0；串口打印 PHY ID/link；map | 6 h |
+| M3-T1 | FreeRTOS sys_arch + tcpip_thread + netif 跑通；ping/ARP | netif up、ping 通 | 主机 ping；`netif` 状态 | 4 h |
+| M3-T2 | TCP server（netconn）+ 帧传输：export→net_task→主机 parser | TCP 收帧、CRC/seq/ts 通过 | `m1_frame_parser.py` | 5 h |
+| M3-T3 | 断连/恢复：拔插网线、TCP 断开、重新 listen | 计数/日志/恢复 | 拔插 + 重连测试 | 4 h |
+| M3-T4 | 限速/慢消费者：主机慢读/不读、发送超时、丢帧计数 | 采集不中断、有界 | 脚本化测试 | 3 h |
+| M3-T5 | 缓存/DMA 正确性：D2 SRAM 属性、TX cache 维护/一致性、压力测试 | 帧 CRC 无误、map 说明 | 长稳 + 抓包 | 4 h |
+| M3-T6 | 健康监测扩展：net link/ip/conn/tx/rx/drop/err；日志 | health 行 | 串口/主机解析 | 2 h |
+| M3-T7 | M3 验收 + M1/M2 回归：ping/TCP/断连/限速/240 Hz/960 条/B1 | 验收报告/抓包 | §9 表 | 4 h |
+| M3-T8 | 文档/归档/tag `m3` | 记录 | 可复现 | 2 h |
+| **合计** | | | | **约 34 h ≈ 2.5 周（15 h/周）** |
+
+## 9. 验收标准（目标，实测另填）
+
+| # | 测试 | 方法 | 合格条件 |
+|---|---|---|---|
+| M3-A1 | 链路/PHY | PHY ID、link up/down、速率/双工 | LAN8742A 识别、100M 全双工、link 状态可读 |
+| M3-A2 | 网络基础 | 主机 ping、ARP | 连续 ping 无丢包（≥100 包），ARP 正常 |
+| M3-A3 | TCP 帧传输 | 触发 `'T'`/B1，主机接收并解析 | 每帧 23,088 B，CRC/seq/ts 全通过；≥10 帧 |
+| M3-A4 | 断连/恢复 | 拔网线 5 s、TCP 断开、重插 | 检测到断开、计数/日志；恢复后可再传帧 |
+| M3-A5 | 限速/慢消费者 | 主机不读/限速读取 30 s | 采集 240 Hz 不中断；发送超时/丢帧计数有界；无死锁 |
+| M3-A6 | 缓存/DMA | 高负载连续帧 + 长稳 | 帧 CRC 零错误；D2 SRAM 区域与 MPU 属性有 map/代码证据 |
+| M3-A7 | M1/M2 回归 | 240 Hz 长稳、960 条窗口、UART 帧、B1、复位 | 关键项全过 |
+| M3-A8 | 资源/可观测 | map + health | RAM/Flash 在预算内；net 计数完整可解析 |
+
+## 10. 时间安排（15 h/周）
+
+- 第 1 周：T0–T2（依赖/PHY/ping/TCP 帧）；
+- 第 2 周：T3–T5（断连/限速/cache）；
+- 第 3 周前段：T6–T8（健康/验收/归档）。
+
+## 11. 风险与对策
+
+| 风险 | 影响 | 对策 |
+|---|---|---|
+| 电脑没有有线网口/网卡 | 无法验收 | 开始前确认；必要时用 USB-Ethernet 适配器或交换机 |
+| HSI 192 MHz 下 ETH 不工作 | T0 阻塞 | 先查 RMII/PHY/时钟；必要时切 HSE BYPASS 520/260，并重跑 M1/M2 回归 |
+| lwIP sys_arch/CMSIS-RTOS V1 与 FreeRTOS V10.3.1 不兼容 | 编译/运行失败 | T0 最小例子验证；失败则写原生 sys_arch（记录 ADR） |
+| D-Cache/DMA 一致性 | 帧损坏、难定位 | 描述符/RX 池 non-cacheable；TX 前 clean 或复制；压测 CRC |
+| lwIP 内存/队列不足 | 连接/发送失败 | 预算 + map；调 MEM_SIZE/PBUF；有界丢弃 |
+| 网络环境不可控（防火墙/网段） | 验收失败 | 直连静态 IP；关闭主机防火墙对应规则；记录配置 |
+| GitHub 网络不稳（已遇到 git fetch 被重置） | 依赖获取慢 | 已有 manifest/包；后续版本用 jsDelivr/raw/codeload 固定 commit |
+
+## 12. 需要你确认的默认选择（确认后开始 M3-T0）
+
+1. **传输模式**：默认 UART（保回归），TCP 作为网络模式二选一；不做同时双发（可选后续加）；
+2. **TCP 参数**：设备 server、端口 **5000**、静态 IP `192.168.1.50/24`（主机 `192.168.1.10`）；
+3. **lwIP API**：**netconn**（推荐，RTOS 友好），不用 raw API；
+4. **sys_arch**：ST `sys_arch.c` + **CMSIS-RTOS V1 wrapper**（推荐；不重写移植层）；
+5. **时钟**：先保持 HSI 192 MHz；ETH 不通再评估 HSE BYPASS 520/260（切换必须回归）；
+6. **Cache/MPU**：ETH 描述符/RX 池放 **D2 SRAM1** 并配 non-cacheable；TX 按需维护；
+7. **网络条件**：确认电脑有可用有线网口/USB 网卡与网线（**这是 M3 验收前提**）。
+
+如无异议，回复“按默认开始 M3”，我从 **M3-T0** 开始（先只做依赖集成 + PHY/最小 lwIP + MPU/Cache 审计，
+不一次性改传输路径），每完成一个可验收小步停下给你看证据。
