@@ -202,7 +202,8 @@ M1 host tool 3/3 PASS、物理 B1 帧 PASS。归档 `records/releases/M2_2026-11
   队列 trigger(4)、uart_rx(32)、export(2)、sample_ts(16, u64)；只有 health 写串口；
   T2 起 TIM6 ISR→sample_ts 队列→acq 任务→synth/ring（ISR 只入队+yield）。
 - **M1/M2 归档与 tag**：M1 `records/releases/M1_2026-11-25/`；M2 `records/releases/M2_2026-11-25/`；
-  annotated tag **`m1`**（tag 对象 `15985dd3` → commit `32a471b5`）；**`m2`**（tag/commit 见下“最近记录”/git log）；
+  annotated tag **`m1`**（tag 对象 `15985dd3` → commit `32a471b5`）；
+  **`m2`**（tag 对象 `dea55993` → commit `865aa2a`）；
   `m0` 为上一里程碑（tag 对象 `1ee0be63` → commit `8218bd62`）。
 - **精确定时外设策略**：TIM2/TIM6（及后续按键 EXTI）在 `firmware/bsp` 直接寄存器初始化，**不改 `.ioc`**；
   `.ioc` 仍是时钟树/USART3/GPIO 初始的事实来源（见 ADR-0007）。
