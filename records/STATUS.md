@@ -1,12 +1,13 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-24（会话 2026-11-24_07，M1-T4 完成，含硬件按键问题）
-当前里程碑：**M1 进行中**（M0 已完成并 tag `m0`）；T0–T4 完成，下一步 **T5 帧协议 + 导出**。
+更新：2026-11-25（会话 2026-11-25_01，M1-T5 完成）
+当前里程碑：**M1 进行中**（M0 已完成并 tag `m0`）；T0–T5 完成，下一步 **T6 主机解析/采集工具**。
 
 ## 一句话状态
-M0 全部通过（tag `m0`）。M1 进展：T0–T4 完成——240 Hz 合成源、96 KiB 环、时间基准/boot_id 均已在板上验证；
-事件窗口（前 2 s + 后 2 s=960 条）已实现，**UART `'T'` 物理触发**与 **EXTI 中断路径**（SWIER 模拟）通过；
-⚠ 本板物理 B1 按键按下时 PC13/PA0 电平无变化，判为硬件问题（ISSUE-0006，待查焊桥/按键），
-不写入“已通过”。下一步 T5：二进制帧 + CRC32 + 串口导出。
+M0 全部通过（tag `m0`）。M1 进展：T0–T5 完成——240 Hz 合成源、96 KiB 环、时间基准/boot_id、
+事件窗口（960 条）已在板上验证；**二进制帧 + CRC32 串口导出已通过**：设备 `EXPORT crc=0x503B70F5`
+与主机独立解析 CRC 一致，seq 连续、ts 单调、速率 239.98 Hz，坏帧可拒绝。
+⚠ 物理 B1 按键仍为硬件待确认（ISSUE-0006，不影响导出验收）。
+下一步 T6：可实时工作的主机采集/解析工具。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -57,9 +58,16 @@ M0 全部通过（tag `m0`）。M1 进展：T0–T4 完成——240 Hz 合成源
   [ISSUE-0006](issues/ISSUE-0006_b1_button_not_connected.md)（待查 SB51/SB58 焊桥或按键）。
   证据：`records/build/2026-11-24_m1_t4_evidence.md`、
   `records/measurements/2026-11-24_M1_T4_window/`。
+- **M1-T5（2026-11-25）**：`crc32`（CRC-32/MPEG-2，向量 0x0376E6E7）+ `frame`（44 B 头 +
+  960×24 B 样本 + 4 B CRC，显式小端）+ READY 时阻塞导出；main 升 0.6.0；
+  主机 `m1_frame_parser.py` 校验长度/CRC/seq/ts。板上两帧：`event=1 crc=0x503B70F5`、
+  `event=2 crc=0x9700E203`，CRC 与设备 `EXPORT` 一致；960 条合成模式 0 mismatch；
+  翻转 1 字节的坏帧被拒绝；导出耗时 2,013,395 µs。
+  证据：`records/build/2026-11-25_m1_t5_evidence.md`、
+  `records/measurements/2026-11-25_M1_T5_frame/`。
 
 ## 未完成 / 未验证（不阻塞 M0，属 M1+ 或非必需）
-- M1 剩余任务：T5 帧协议/导出 → T6 主机解析 → T7 验收 → T8 文档/tag `m1`
+- M1 剩余任务：T6 主机解析/采集工具 → T7 验收（A1–A8）→ T8 文档/tag `m1`
   （进度见 `docs/M1_PLAN.md`）。
 - **物理 B1 按键未连接**：待查 SB51/SB58 焊桥或按键（ISSUE-0006）；不影响 UART 触发验收。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
@@ -72,10 +80,14 @@ M0 全部通过（tag `m0`）。M1 进展：T0–T4 完成——240 Hz 合成源
 - ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）；
   2026-11-24 20:56 已烧录 T4 固件（`BOOT … M1 fw=0.5.1`，`Verify OK`），pyocd 可正常访问探针。
   注意：Keil GUI 进程可能仍开着；**烧录/调试前确认它没有停在调试会话里**。
-- **固件当前行为**：启动横幅 `BOOT H723_EventRecorder M1 fw=0.5.1 boot=0x… bk=… tbclk=… tb_rc=…`；
+- **固件当前行为**：启动横幅 `BOOT H723_EventRecorder M1 fw=0.6.0 boot=0x… bk=… tbclk=… tb_rc=…`；
   `SRCSTART rc=0`；`EVTREADY trigger: button B1 or UART 'T'`；
   每 ~2 s `SRC seq=… ovw=… cnt=… isr=… rate=…Hz t=…us btn=… pc13=… pa0=…`；
-  触发后（UART `T`）约 2 s 打印 `EVT trig=2 pre=480 post=480 total=960 first=… last=… lat=…`。
+  触发后（UART `T`）约 2 s 打印 `EVT …`，随后从 USART3 发送 **23,088 B 二进制帧**
+  （44 B 头 + 960×24 B + 4 B CRC），并打印 `EXPORT bytes=23088 crc=0x… dur=…us`；
+  导出阻塞约 2.01 s，完成后 ack 窗口。
+- **帧协议**：`docs/PROTOCOL_M1.md`（v1 冻结）；主机解析 `host_tools/m1_frame_parser.py`；
+  抓包 `host_tools/capture_serial_raw.ps1`。
 - **物理 B1 硬件问题**：本板按下时 PC13/PA0 电平无变化（ISSUE-0006）；固件已同时配置两路 EXTI，
   补焊 SB51 或 SB58 后无需改代码即可恢复。当前用 UART `'T'` 触发。
 - **RAM 预算**：96 KiB 环（@0x240001C0）+ 23 KiB 窗口（@0x240181C0）= 约 121 KiB ZI；
@@ -92,16 +104,15 @@ M0 全部通过（tag `m0`）。M1 进展：T0–T4 完成——240 Hz 合成源
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（T5 帧协议 + CRC32 + 导出）
-1. `firmware/protocol/crc32.{h,c}`：CRC-32/MPEG-2（poly 0x04C11DB7），主机单测已知向量；
-2. `firmware/protocol/frame.{h,c}`：M1 帧头（magic/version/type/boot_id/event_id/速率/窗口/flags/
-   payload_len/frame_len/CRC），显式小端序列化，禁止 memcpy 结构体；
-3. READY 时通过 USART3 发送整帧（960×24 B + 头 + CRC ≈ 23 KB，115200 下约 2 s，阻塞并测量）；
-   发送后 ack 窗口；
-4. 主机先写最小 Python 校验脚本（CRC/长度/样本序号），完整工具 T6；
-5. 板上验证：`'T'` 触发 → 抓原始字节 → CRC 通过、样本数/序号正确，保存原始帧文件与解析结果。
+## 唯一下一步（T6 主机解析/采集工具）
+1. 把 `host_tools/m1_frame_parser.py` 扩展为可实时工作的工具：
+   `--port COM5 --frames 10 --out-dir …`：自动发 `'T'`、逐帧接收、校验、保存原始帧；
+2. 统计每帧 CRC/seq/ts 通过情况、event_id 递增、窗口间 seq 关系、导出耗时；
+3. 支持超时/坏帧重试与退出码，供 T7 验收脚本调用；
+4. 用该工具自动触发 10 次做预验收（T7 再做 A1–A8 全表）。
 
 ## 最近记录
+- [2026-11-25 M1-T5 帧协议 + CRC32 + 串口导出](sessions/2026-11-25_01_m1_t5.md)
 - [2026-11-24 M1-T4 事件窗口 + 触发](sessions/2026-11-24_07_m1_t4.md)
 - [2026-11-24 M1-T3 合成数据源](sessions/2026-11-24_06_m1_t3.md)
 - [2026-11-24 M1-T2 环形缓存](sessions/2026-11-24_05_m1_t2.md)
@@ -114,7 +125,8 @@ M0 全部通过（tag `m0`）。M1 进展：T0–T4 完成——240 Hz 合成源
   [M1-T1 时间基准/boot_id](measurements/2026-11-24_M1_T1_timebase/README.md)｜
   [M1-T2 环形缓存自检](measurements/2026-11-24_M1_T2_ring/README.md)｜
   [M1-T3 合成源统计](measurements/2026-11-24_M1_T3_synth/README.md)｜
-  [M1-T4 事件窗口/触发](measurements/2026-11-24_M1_T4_window/README.md)
+  [M1-T4 事件窗口/触发](measurements/2026-11-24_M1_T4_window/README.md)｜
+  [M1-T5 帧导出/解析](measurements/2026-11-25_M1_T5_frame/README.md)
 - 版本管理：[docs/VERSIONING.md](../docs/VERSIONING.md)
 - 决策：[ADR-0001 H7 包](decisions/ADR-0001_h7_firmware_source_and_version.md)｜[ADR-0002 AC6](decisions/ADR-0002_keil_ac6_forced.md)｜[ADR-0003 时钟/供电/内存](decisions/ADR-0003_clock_power_memory_m0.md)｜[ADR-0004 版本管理](decisions/ADR-0004_milestone_versioning.md)｜[ADR-0005 改名](decisions/ADR-0005_rename_to_h723_event_recorder.md)｜[ADR-0006 pyocd 验证](decisions/ADR-0006_pyocd_verification.md)｜[ADR-0007 BSP 定时器初始化](decisions/ADR-0007_timer_init_in_bsp.md)
 - 问题：[ISSUE-0001 无 git（已关闭）](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收（已关闭）](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)｜[ISSUE-0006 B1 按键未连接（硬件待确认）](issues/ISSUE-0006_b1_button_not_connected.md)

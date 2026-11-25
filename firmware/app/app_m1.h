@@ -12,6 +12,8 @@
 
 #include <stdint.h>
 
+#include "event_record.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -93,6 +95,12 @@ void app_m1_get_window(app_m1_window_info_t *out);
 
 /** @brief 确认窗口已处理完毕：READY → ARMED，允许下一次触发。 */
 void app_m1_ack_window(void);
+
+/**
+ * @brief 取窗口记录缓冲（READY 时有效；共 app_m1_get_window()->total_count 条）。
+ * @note  返回内部静态缓冲，调用方只读；导出（T5）从这里取 960 条记录。
+ */
+const event_record_t *app_m1_window_records(void);
 
 /**
  * @brief 启动合成采样源（TIM6 240 Hz → 环缓存）。

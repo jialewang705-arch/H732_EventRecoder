@@ -36,7 +36,7 @@
           <bCustSvd>0</bCustSvd>
           <UseEnv>0</UseEnv>
           <BinPath></BinPath>
-          <IncludePath></IncludePath>
+          <IncludePath>../../app;../../protocol;../../bsp</IncludePath>
           <LibPath></LibPath>
           <RegisterFilePath></RegisterFilePath>
           <DBRegisterFilePath></DBRegisterFilePath>
@@ -628,6 +628,9 @@
           </Files>
         </Group>
         <Group>
+          <GroupName>::CMSIS</GroupName>
+        </Group>
+        <Group>
           <GroupName>M1/App</GroupName>
           <Files>
             <File>
@@ -649,6 +652,21 @@
               <FileName>event_window.c</FileName>
               <FileType>1</FileType>
               <FilePath>../../app/event_window.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>M1/Protocol</GroupName>
+          <Files>
+            <File>
+              <FileName>crc32.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../protocol/crc32.c</FilePath>
+            </File>
+            <File>
+              <FileName>frame.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../protocol/frame.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -681,9 +699,6 @@
               <FilePath>../../bsp/button.c</FilePath>
             </File>
           </Files>
-        </Group>
-        <Group>
-          <GroupName>::CMSIS</GroupName>
         </Group>
       </Groups>
     </Target>

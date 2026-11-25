@@ -16,6 +16,13 @@
       ]
     },
     {
+      "name": "M1/Protocol",
+      "files": [
+        "../../protocol/crc32.c",
+        "../../protocol/frame.c"
+      ]
+    },
+    {
       "name": "M1/Bsp",
       "files": [
         "../../bsp/timebase.c",

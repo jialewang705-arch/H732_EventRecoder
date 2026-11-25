@@ -23,7 +23,10 @@
       10 ms 主循环；**UART `'T'` 物理触发已通过**，EXTI 中断路径用 SWIER 软件中断验证通过；
       ⚠ 本板物理 B1 按下时 PC13/PA0 均无电平变化 → 硬件待确认（ISSUE-0006），不写入“已通过”。
       证据见 `records/sessions/2026-11-24_07_m1_t4.md`
-- [ ] T5 帧协议 + CRC32 + UART 导出
+- [x] **T5 帧协议 + CRC32 + UART 导出**（2026-11-25）：`crc32`（MPEG-2，向量 0x0376E6E7）+
+      `frame`（44 B 头 + 960×24 B + CRC）；READY 时阻塞导出并打印 `EXPORT bytes/crc/dur`；
+      主机解析器校验 CRC/seq/ts 通过；两帧 event_id 递增；坏帧可拒绝。
+      证据见 `records/sessions/2026-11-25_01_m1_t5.md`
 - [ ] T6 主机解析工具
 - [ ] T7 验收测试（A1–A8）
 - [ ] T8 文档/记录/tag `m1`

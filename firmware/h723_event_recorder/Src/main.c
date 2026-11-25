@@ -26,6 +26,8 @@
 #include "timebase.h"
 #include "boot_id.h"
 #include "button.h"
+#include "crc32.h"
+#include "frame.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -36,9 +38,11 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 /* 应用层版本号：改代码后手动递增，用于串口自报与后续回归对比 */
-#define APP_FW_VERSION      "0.5.1"
+#define APP_FW_VERSION      "0.6.0"
 /* 串口发送超时：故意给小值，VCP 没接/没打开时也不会把 LED 心跳拖得太慢 */
 #define APP_LOG_TIMEOUT_MS  20U
+/* 帧导出时单块发送超时（512 B @115200 约 45 ms，留余量） */
+#define APP_EXPORT_TIMEOUT_MS 500U
 /* 主循环周期（ms）：窗口状态机/按键/串口触发的处理粒度 */
 #define APP_LOOP_DELAY_MS   10U
 /* LED 闪烁分频：50 × 10 ms = 500 ms 翻转一次（1 Hz 心跳） */
@@ -75,6 +79,7 @@ static void app_log_u32(uint32_t value);
 static void app_log_u64(uint64_t value);
 static void app_log_hex32(uint32_t value);
 static uint32_t app_uart_poll_byte(uint8_t *out);
+static uint32_t app_export_window_frame(uint32_t boot_id);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -154,6 +159,122 @@ static uint32_t app_uart_poll_byte(uint8_t *out)
     (void)huart3.Instance->RDR;
   }
   return 0U;
+}
+
+/* 发送一段二进制（帧导出用；阻塞 + 较大超时，避免 23 KB 帧中途超时截断） */
+static void app_uart_send_bytes(const uint8_t *data, uint16_t len)
+{
+  (void)HAL_UART_Transmit(&huart3, data, len, APP_EXPORT_TIMEOUT_MS);
+}
+
+/* 导出前清掉 RX 里残留的字节（例如主机连续发送的 'T'），避免导出后误触发 */
+static void app_uart_drain_rx(void)
+{
+  while ((huart3.Instance->ISR & USART_ISR_RXNE_RXFNE) != 0U)
+  {
+    (void)huart3.Instance->RDR;
+  }
+  if ((huart3.Instance->ISR & USART_ISR_ORE) != 0U)
+  {
+    (void)huart3.Instance->ISR;
+    (void)huart3.Instance->RDR;
+  }
+}
+
+/*
+ * M1-T5：把 READY 窗口按 M1 帧格式从 USART3 发出：
+ *   44 B 帧头 + N×24 B 样本 + 4 B CRC（CRC-32/MPEG-2，覆盖头+样本）。
+ * 边编码边累加 CRC、512 B 分块发送，避免再申请 23 KB 连续缓冲。
+ * 返回发送的整帧字节数（0 表示没有可导出的窗口）。
+ */
+static uint32_t app_export_window_frame(uint32_t boot_id)
+{
+  app_m1_window_info_t info;
+  const event_record_t *records;
+  frame_header_t hdr;
+  uint8_t hbuf[FRAME_HEADER_SIZE];
+  uint8_t chunk[512];
+  uint8_t sbuf[FRAME_SAMPLE_SIZE];
+  uint8_t cbuf[FRAME_CRC_SIZE];
+  uint32_t i;
+  uint32_t chunk_len = 0U;
+  uint32_t crc;
+  uint32_t dur_us;
+  uint64_t t0;
+  uint64_t t1;
+
+  app_m1_get_window(&info);
+  records = app_m1_window_records();
+  if ((records == 0) || (info.total_count == 0U))
+  {
+    return 0U;
+  }
+
+  hdr.version = FRAME_VERSION;
+  hdr.msg_type = FRAME_TYPE_EVENT_WINDOW;
+  hdr.trigger_reason = (uint8_t)info.last_trigger_reason;
+  hdr.reserved0 = 0U;
+  hdr.boot_id = boot_id;
+  hdr.event_id = info.trigger_count;
+  hdr.sample_rate_hz = (uint16_t)APP_M1_SYNTH_RATE_HZ;
+  hdr.pre_ms = (uint16_t)APP_M1_PRE_MS;
+  hdr.post_ms = (uint16_t)APP_M1_POST_MS;
+  hdr.sample_count = (uint16_t)info.total_count;
+  hdr.seq_first = records[0].sample_seq;
+  hdr.ts_first_us = records[0].ts_us;
+  hdr.flags = FRAME_FLAG_SYNTHETIC;
+  if (info.pre_truncated != 0U) { hdr.flags |= FRAME_FLAG_PRE_TRUNCATED; }
+  if (info.post_lost != 0U) { hdr.flags |= FRAME_FLAG_POST_LOST; }
+  if (info.last_trigger_reason == APP_M1_TRIG_BUTTON) { hdr.flags |= FRAME_FLAG_TRIG_BUTTON; }
+  if (info.last_trigger_reason == APP_M1_TRIG_UART) { hdr.flags |= FRAME_FLAG_TRIG_UART; }
+  hdr.payload_len = (uint32_t)hdr.sample_count * FRAME_SAMPLE_SIZE;
+  hdr.frame_len = frame_total_len(hdr.sample_count);
+
+  if (frame_header_encode(&hdr, hbuf, (uint32_t)sizeof(hbuf)) != FRAME_HEADER_SIZE)
+  {
+    return 0U;
+  }
+
+  app_uart_drain_rx();
+  t0 = timebase_now_us();
+
+  crc = crc32_mpeg2_update(0xFFFFFFFFUL, hbuf, FRAME_HEADER_SIZE);
+  app_uart_send_bytes(hbuf, (uint16_t)FRAME_HEADER_SIZE);
+
+  for (i = 0U; i < info.total_count; i++)
+  {
+    (void)frame_sample_encode(&records[i], sbuf, (uint32_t)sizeof(sbuf));
+    crc = crc32_mpeg2_update(crc, sbuf, FRAME_SAMPLE_SIZE);
+    memcpy(&chunk[chunk_len], sbuf, FRAME_SAMPLE_SIZE);
+    chunk_len += FRAME_SAMPLE_SIZE;
+    if ((chunk_len + FRAME_SAMPLE_SIZE) > (uint32_t)sizeof(chunk))
+    {
+      app_uart_send_bytes(chunk, (uint16_t)chunk_len);
+      chunk_len = 0U;
+    }
+  }
+  if (chunk_len > 0U)
+  {
+    app_uart_send_bytes(chunk, (uint16_t)chunk_len);
+  }
+
+  cbuf[0] = (uint8_t)(crc & 0xFFu);
+  cbuf[1] = (uint8_t)((crc >> 8) & 0xFFu);
+  cbuf[2] = (uint8_t)((crc >> 16) & 0xFFu);
+  cbuf[3] = (uint8_t)((crc >> 24) & 0xFFu);
+  app_uart_send_bytes(cbuf, (uint16_t)FRAME_CRC_SIZE);
+
+  t1 = timebase_now_us();
+  dur_us = (uint32_t)(t1 - t0);
+
+  app_log_str("EXPORT bytes=");
+  app_log_u32(hdr.frame_len);
+  app_log_str(" crc=0x");
+  app_log_hex32(crc);
+  app_log_str(" dur=");
+  app_log_u32(dur_us);
+  app_log_str("us\r\n");
+  return hdr.frame_len;
 }
 /* USER CODE END 0 */
 
@@ -320,6 +441,9 @@ int main(void)
       app_log_str(" n=");
       app_log_u32(win_info.trigger_count);
       app_log_str("\r\n");
+
+      /* M1-T5：二进制帧导出（44 B 头 + 960×24 B 样本 + CRC32），完成后 ack */
+      (void)app_export_window_frame(boot_id_val);
       app_m1_ack_window();
     }
 

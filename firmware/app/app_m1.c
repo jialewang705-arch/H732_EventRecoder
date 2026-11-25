@@ -116,6 +116,11 @@ void app_m1_ack_window(void)
     event_window_ack(&s_window);
 }
 
+const event_record_t *app_m1_window_records(void)
+{
+    return s_window_storage;
+}
+
 uint32_t app_m1_start_source(void)
 {
     if (s_ring_ready == 0U) {
