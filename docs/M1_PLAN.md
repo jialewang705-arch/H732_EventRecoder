@@ -1,6 +1,6 @@
-# M1 计划：软件数据源 + 有限事件窗口（草案 v1）
+# M1 计划：软件数据源 + 有限事件窗口（已完成）
 
-状态：**草案，待确认后开始**。日期：2026-11-24。
+状态：**M1 完成（2026-11-25 验收通过，tag `m1`）**。计划起草：2026-11-24。
 上游依据：`docs/MILESTONES.md`（M1 闸门）、`docs/REQUIREMENTS.md`、`docs/ARCHITECTURE.md`、
 `docs/PROTOCOL_DRAFT.md`、`references/planning/project_specs.md`（§3/§4/§6）。
 本计划里的速率/窗口/缓存大小是**候选目标**，最终以实测与资源预算为准，目标与实测分开记录。
@@ -35,7 +35,25 @@
       10 帧全 960、六轴模式 0 mismatch、坏帧拒绝、3 次复位 event=1、AXI 余量 204,344 B。
       验收报告 `records/acceptance/2026-11-25_M1_acceptance.md`；
       证据见 `records/sessions/2026-11-25_03_m1_t7.md`
-- [ ] T8 文档/记录/tag `m1`
+- [x] **T8 文档/归档/tag `m1`**（2026-11-25）：更新 AI_HANDOFF/README/M1_PLAN；归档
+      `records/releases/M1_2026-11-25/`（hex/map + SHA256，重建哈希一致）；ADR-0008；
+      打 annotated tag `m1`。证据见 `records/sessions/2026-11-25_04_m1_close.md`
+
+## 实施总结（M1 结果，2026-11-25）
+
+| 项 | 计划目标 | 实测 | 结论 |
+|---|---|---|---|
+| 采样率 | 240 Hz ±1% | 239.98196 Hz（10 分钟） | ✅ |
+| 环缓存 | 96 KiB 覆盖最旧 | 4096×24 B=98,304 B，覆盖关系 0 违反 | ✅ |
+| 窗口 | pre 2 s + post 2 s | 480+480=960 条/帧 | ✅ |
+| 触发 | 按键/UART | UART 物理；EXTI 软件中断；B1 硬件待确认 | ⚠ 部分 |
+| 导出 | 二进制帧 + CRC | 23,088 B、CRC 设备/主机一致、坏帧可拒 | ✅ |
+| 长稳 | 10 分钟无故障 | 598.7 s、0 BOOT、ignored=0 | ✅ |
+| 资源 | 有界 | AXI 余量 204,344 B；栈 1 KB/堆 512 B | ✅ |
+| 构建 | 可重复 | 0 error 0 warning；hex 重建哈希一致 | ✅ |
+
+已知限制：导出阻塞约 2.01 s（ADR-0008）、无 ACK/重传、synthetic、32 位 seq 回绕未处理；
+物理 B1 按键 ISSUE-0006。M2 起引入 RTOS 后重评估导出方式。
 
 ---
 

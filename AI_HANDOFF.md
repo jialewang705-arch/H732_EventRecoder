@@ -1,5 +1,5 @@
 # H723项目交接说明
-日期：2026-11-23（会话 2026-11-23_02 后更新）。以下为已核验状态与用户约束，避免新窗口重新猜测。
+日期：2026-11-25（M1 完成后更新）。以下为已核验状态与用户约束，避免新窗口重新猜测。
 
 ## 用户与目标
 用户2028年毕业，机械专业硕士，研究为上肢康复外骨骼/机械臂；2027年秋招，希望进入华为、大疆等嵌入式软件岗位，优先深圳/杭州/苏州。每周约15h。
@@ -13,27 +13,31 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-24 更新：M0 完成）
-**M0 全部通过（构建 + 硬件验收）**；下一阶段 M1 软件数据源 + 有限事件窗口。
-- H7 固件包 V1.12.1、Keil H7 DFP 4.1.3 已补齐（ADR-0001）。
-- 最小工程 `firmware/h723_event_recorder`：USART3（PD8/PD9，115200）、LD1（PB0）、HSI PLL 192 MHz、LDO/VOS2。
-  （2026-11-23 由 `firmware/M0_Bringup` 改名而来，改名前后 hex 哈希一致，见 ADR-0005）
-- **AC6.23 构建 0 error 0 warning**；hex SHA256 `368D4383…F811`；两次 clean rebuild 一致（可重复构建）。
-- **烧录/校验通过**（2026-11-24，用户确认旧固件不需要保留）：`UV4 -f` 日志 `Verify OK`。
-- **串口**：COM5 115200 8N1，`BOOT … fw=0.1.0` + 递增 `tick=`；60 s 墙钟平均周期 0.501 s。
-- **断点**：pyocd/SWD 停在 `main` 0x080033E8；**Keil GUI 在 main.c:147 命中**（PC=0x080035B0，Call Stack 顶=main）。
-- **LED**：用户目视确认“1S 亮灭一次” + PB0 寄存器采样 0/1 交替。
-- **复位**：物理 RESET 键 ×3 与 pyocd ×3 均通过（每次重新 BOOT、tick 归 1）。
-- **10 分钟长稳**：干净采集 600 s，0 次 BOOT、1239 条连续 tick、无跳号。
-- **板卡**：贴纸 `NUCLEO-H723ZG`/`NUH723ZG$AT2`，丝印 `MB1364E`（=`MB1364-H723ZG-E01`）；
-  MCU DEV_ID 0x483、Cortex-M7 r1p2、Flash 1024 KB。
-- 里程碑 tag：`m0-build-only`（仅构建）→ **`m0`（硬件验收通过）**。
-- 证据：`records/measurements/2026-11-24_M0_serial/`（README + 原始日志 + 3 张 Keil 截图）。
-- **Git 已安装**（2026-11-24）：PortableGit 2.56.1 位于 `D:\Tools\PortableGit`，已加入用户 PATH；
-  历史仓库（dulwich 创建）已由真实 git 接管，`git status/log/tag` 验证通过（ISSUE-0001 关闭）。
-  提交身份暂为占位 `H723 EventRecorder <baseline@localhost>`，需要时改成真实姓名/邮箱。
+## 当前状态（2026-11-25：M1 完成）
+**M0 与 M1 均已验收**；tag：`m0-build-only` → `m0`（M0）→ **`m1`（M1，2026-11-25）**。
+下一阶段：**M2 RTOS 分工**（采集/处理/输出/健康任务，队列/通知，超时与栈水位）。
 
-## 环境事实（已核验，2026-11-24）
+M1 交付（固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5E14FB11BFA332DF44DFEA1DEAC6A36AC`）：
+- 240 Hz 合成数据源（TIM6 直接寄存器，239.98 Hz）→ 96 KiB 环形缓存（4096×24 B，覆盖最旧）；
+- TIM2 1 MHz 自由运行 + 溢出扩展的 64 位 µs 时间戳；boot_id（RTC BKP0R + UID）；
+- 事件窗口：pre 480 + post 480 = 960 条；触发源 UART `'T'`（物理）与 EXTI（软件中断验证）；
+- 二进制帧导出：44 B 头 + 960×24 B + 4 B CRC32（CRC-32/MPEG-2），USART3 115200 阻塞约 2.01 s；
+- 主机工具：`host_tools/m1_host_tool.py`（自动触发/流式收帧/独立 CRC/模式校验/report）、
+  `m1_frame_parser.py`（离线）、`m1_analyze_raw.py`（raw log 统计）；
+- 验收：A1–A8 全部达到合格条件（10 分钟长稳 avg 239.98196 Hz、0 BOOT、0 ignored、
+  3 次复位 event=1、坏帧拒绝、AXI 余量 204,344 B）。报告：`records/acceptance/2026-11-25_M1_acceptance.md`。
+- 记录：`records/sessions/2026-11-24_03..2026-11-25_04`、`records/measurements/`、
+  `docs/PROTOCOL_M1.md`、`docs/HOST_TOOL.md`、`records/releases/M1_2026-11-25/`。
+
+已知问题/限制（不阻塞 M1 验收）：
+- **物理 B1 按键无效**：本板按压时 PC13/PA0 电平均无变化，判为板级问题（ISSUE-0006，待查 SB51/SB58 或按键）；
+  M1 用 UART `'T'` 触发；固件已同时配置两路 EXTI，补焊后无需改代码。
+- 导出阻塞约 2.01 s、无 ACK/重传、synthetic 数据、32 位 seq 回绕未处理（ADR-0008、PROTOCOL_M1）。
+- H7 固件包缺 `Projects/`、`Middlewares/`（ISSUE-0003）：M2 引入 FreeRTOS 前必须补齐
+  `Middlewares/Third_Party/FreeRTOS`（从 ST 官方 GitHub tag v1.12.1 获取并记录 SHA256/来源）。
+- 提交身份仍是占位 `H723 EventRecorder <baseline@localhost>`，需要时改真实姓名/邮箱。
+
+## 环境事实（已核验，2026-11-25）
 - CubeMX 6.16.1-RC2：`D:\STM32CubeMX\STM32CubeMX.exe`。无界面：`jre\bin\java.exe -jar STM32CubeMX.exe -q <脚本>`。
   **`loadboard` 会弹 “Board Project Options” 对话框导致命令行挂起** → 用 `config load <ioc>`；
   `project toolchain` 合法值是 `EWARM`/`MDK-ARM`。
@@ -49,31 +53,67 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
   固件 `V3J17M10B6S1`（未升级）；VCP = **COM5**（`...&MI_02`）。COM3/COM4 是蓝牙，别选错。
 - **Keil 命令行 `-f` 下载后目标不自动运行**，需按 RESET（ISSUE-0004）；建议在 Keil GUI 勾选
   Flash Download 的 “Reset and Run”。
-- 验证辅助工具：pyocd 0.46.1（DSH 运行时 Python），只做复位/断点/GPIO 采样（ADR-0006）；不替代 Keil。
+- **Git 已安装**：PortableGit 2.56.1 位于 `D:\Tools\PortableGit`（已加入用户 PATH）；
+  历史仓库（dulwich 创建）已由真实 git 接管；提交身份暂为占位（见上）。
+- 验证辅助：pyocd 0.46.1（DSH 运行时 Python），只做复位/断点/GPIO 采样（ADR-0006）；不替代 Keil。
+- 主机 Python：DSH 运行时 Python 3.12（路径见 STATUS/环境记录），已装 `pyserial 3.5`（主机工具用）。
 - 网络：`st.com` 软件需要交互式 “Get Software”；GitHub **release 资产**下载被重置，
   但 `raw.githubusercontent.com`/`codeload.github.com`/API 可用；PyPI 可用。
-- 其他：MinGW 13.1.0 是 x86 主机编译器，不能编译 MCU；VMware/Ubuntu 存在但本阶段不需要。
+- 其他：MinGW 13.1.0 是 x86 主机编译器（只用于主机单测，不能编译 MCU）；VMware/Ubuntu 存在但本阶段不需要。
 
-## M0 关键设计事实（供核对，不是实测）
-- 板：NUCLEO-H723ZG（MB1364），器件 STM32H723ZGT6，LQFP144，1 MB Flash。
-- 时钟：HSI 64 MHz → PLL1（M=4,N=12,P=1）→ SYSCLK 192 MHz；HCLK 96 MHz；APB 48 MHz；
-  VOS2 + `PWR_LDO_SUPPLY`；Flash latency 1。USART3 内核时钟 = D2PCLK1。
-- 内存放置：RW/ZI/栈在 AXI SRAM（0x24000000，链接器区域 320 KB），DTCM 未用；栈 1 KB、堆 512 B；
-  I/D Cache 未开启。Entry 0x080002cd，`__initial_sp`=0x24000710。
-- LED/串口引脚依据 UM2407：LD1=PB0、LD2=PE1、LD3=PB14（高电平点亮）；B1=PC13；
-  VCP 默认 USART3（SB12/SB19 ON）；HSE 默认 ST-LINK MCO 8 MHz。
+## M1 关键设计事实（核对用，不是实测值）
+- 板：NUCLEO-H723ZG（MB1364E），STM32H723ZGT6，LQFP144，1 MB Flash；LD1=PB0，USART3=PD8/PD9。
+- 时钟：HSI 64 MHz → PLL1 → SYSCLK 192 MHz；HCLK 96 MHz；APB 48 MHz；VOS2 + LDO；Flash latency 1。
+- 时间基准：TIM2 直接寄存器，PSC=95（96 MHz→1 MHz）、ARR=0xFFFFFFFF、UIE 溢出扩展 64 位；
+  `timebase_now_us()` 读 hi/CNT/hi 防回绕竞争。
+- 采样节拍：TIM6 PSC=95、ARR=4166 → 239.98 Hz；ISR 只回调（取时间戳→synth→ring_push）。
+- 环形缓存：4096×24 B=98,304 B @0x240001C0（AXI SRAM）；窗口缓冲 960×24 B=23,040 B @0x240181C0；
+  栈 1 KB、堆 512 B；ZI 123,316 B；RW_IRAM2 用 0x1E1C8/0x50000（余量 204,344 B）。
+- 记录格式：`ts_us(u64)+sample_seq(u32)+6×i16`=24 B（`firmware/app/event_record.h`）。
+- 帧格式：44 B 头 + N×24 B + 4 B CRC，小端，magic 'E','R'，v1；见 `docs/PROTOCOL_M1.md`。
+- 代码边界：`firmware/app`（纯 C：环/窗口/合成源/app_m1）、`firmware/protocol`（CRC/帧）、
+  `firmware/bsp`（timebase/boot_id/tim6_sample/button，直接寄存器初始化，ADR-0007）；
+  CubeMX 生成工程 `firmware/h723_event_recorder` 只在 USER CODE 接线。
+- 构建：`tools/build_firmware.cmd` = `sync_keil_sources.ps1`（把 app/protocol/bsp 注入 uvprojx）
+  → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
+- 主机测试：`tests/host/run_tests.cmd`（12 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）
-1. 用户连接 NUCLEO-H723ZG **CN1（ST-LINK USB）** 数据线，确认设备管理器出现 ST-LINK + VCP；
-2. **先确认板上旧固件是否需要保留**，再决定是否下载（不要擦全片/改 Option Bytes/升级 ST-LINK 固件）；
-3. 按 `records/issues/ISSUE-0002_board_not_connected.md` 做：下载 → 断点 → LED 1 Hz →
-   115200 串口看 `BOOT … fw=0.1.0` + 递增 `tick=` → 复位/重插 ≥3 次 → 10 分钟观察；
-4. 通过后更新 STATUS，M0 才算完成，再进 M1（软件数据源 + 有限事件窗口）。
+## 下一步（唯一）：M2 RTOS 分工
+1. **先补依赖**：获取 STM32Cube_FW_H7 的 `Middlewares/Third_Party/FreeRTOS`（以及 CMSIS-RTOS 封装），
+   记录来源/版本/SHA256，更新 ISSUE-0003；不要凭记忆手写 FreeRTOS 配置。
+2. 读 `docs/MILESTONES.md` M2 行、`references/planning/project_specs.md` §3/§6，写 M2 计划
+   （任务划分、队列/通知、超时、栈水位、慢消费者隔离），先设计后改代码。
+3. M2 目标（验收闸门）：采集/处理/输出/健康任务；慢消费者不拖死采集；资源占用有界（栈/队列/堆）；
+   导出改非阻塞（重评估 ADR-0008）。
+4. 保持 M1 验收证据与 tag `m1` 不动；M2 在 `m1` 之后演进，不复制工程目录。
+
+## 快速命令
+```bat
+:: 构建（自动 sync 源码组 + AC6 + rebuild）
+tools\build_firmware.cmd
+
+:: 烧录（CLI 后需按 RESET，见 ISSUE-0004）
+"D:\Keil_v5\UV4\UV4.exe" -f firmware\h723_event_recorder\MDK-ARM\h723_event_recorder.uvprojx -j0 -o records\build\flash.log
+
+:: 主机单元测试（12 步）
+tests\host\run_tests.cmd
+
+:: 10 帧自动触发/校验（需 pyserial，COM5）
+python host_tools\m1_host_tool.py --port COM5 --frames 10 --out-dir out
+
+:: 10 分钟长稳（A1/A2/A7 复现）
+python host_tools\m1_host_tool.py --port COM5 --frames 10 --interval 60 --initial-delay 20 ^
+    --raw-log soak_raw.bin --out-dir soak_frames
+python host_tools\m1_analyze_raw.py soak_raw.bin
+```
 
 ## 必须保持的习惯
 - 区分“代码已生成 / 编译通过 / 链接通过 / 烧录成功 / 实物功能通过”，未验证就写未验证。
-- CubeMX 重新生成工程后会丢掉 AC6 补丁：构建一律走 `tools\build_firmware.cmd`。
+- 目标与实测分开；synthetic 数据必须标记，不能声称实物传感器验证。
+- CubeMX 重新生成工程后会丢掉 AC6 补丁与自定义源码组：构建一律走 `tools\build_firmware.cmd`。
 - 不把 `references/cubemx` 的板数据库 `.ioc` 当已生成应用工程；不套用 F1/H743 的内存/时钟配置。
-- 每个会话结束更新 `records/STATUS.md` 和 `records/sessions/YYYY-MM-DD_NN.md`。
+- 每个会话结束更新 `records/STATUS.md` 和 `records/sessions/YYYY-MM-DD_NN.md`；
+  重要取舍写 `records/decisions`，未解决问题写 `records/issues`，测量保存原始数据与元信息。
 - 版本管理：**单工程演进 + 里程碑 annotated tag + `records/releases/` 归档**，不按里程碑复制工程目录；
-  当前 tag `m0-build-only` 只代表构建通过，M0 完整通过后另打 `m0`。规则见 `docs/VERSIONING.md`、ADR-0004。
+  tag 不打在未验收的提交上，tag 不移动。规则见 `docs/VERSIONING.md`、ADR-0004。
+- 物理按键/焊桥/接线等硬件改动需用户明确同意；不要擅自改 Option Bytes/升级调试器固件。
