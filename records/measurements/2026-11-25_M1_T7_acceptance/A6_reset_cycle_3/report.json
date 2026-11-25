@@ -1,0 +1,28 @@
+{
+  "port": "COM5",
+  "frames_requested": 1,
+  "interval_s": 0.0,
+  "initial_delay_s": 3.0,
+  "frames": [
+    {
+      "index": 0,
+      "file": "D:\\Embedded\\Projects\\H723_EventRecorder\\records\\measurements\\2026-11-25_M1_T7_acceptance\\A6_reset_cycle_3\\frame_00.bin",
+      "boot_id": 1694629895,
+      "event_id": 1,
+      "sample_count": 960,
+      "seq_first": 516,
+      "seq_last": 1475,
+      "ts_first_us": 2157493,
+      "ts_last_us": 6153646,
+      "rate_hz": 239.98080153587713,
+      "flags": 18,
+      "pre_truncated": false,
+      "post_lost": false,
+      "crc": 2501529999,
+      "pattern_ok": true,
+      "host_dt_s": 4.030999999999949,
+      "problems": []
+    }
+  ],
+  "failures": []
+}

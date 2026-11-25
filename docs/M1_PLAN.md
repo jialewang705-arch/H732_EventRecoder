@@ -31,7 +31,10 @@
       跨帧检查/保存 report；10 帧 10/10 PASS（boot_id 恒定、event_id +1、960 条、239.98 Hz、
       host_dt≈4.016 s）；修复流式 magic 同步坑；新增 `docs/HOST_TOOL.md`。
       证据见 `records/sessions/2026-11-25_02_m1_t6.md`
-- [ ] T7 验收测试（A1–A8）
+- [x] **T7 验收测试（A1–A8）**（2026-11-25）：10 分钟长稳 avg 239.982 Hz、`ovw=seq-4096` 0 违反、
+      10 帧全 960、六轴模式 0 mismatch、坏帧拒绝、3 次复位 event=1、AXI 余量 204,344 B。
+      验收报告 `records/acceptance/2026-11-25_M1_acceptance.md`；
+      证据见 `records/sessions/2026-11-25_03_m1_t7.md`
 - [ ] T8 文档/记录/tag `m1`
 
 ---

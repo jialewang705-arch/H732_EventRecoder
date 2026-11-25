@@ -1,0 +1,62 @@
+{
+  "raw_bytes": 256221,
+  "src_lines": 264,
+  "evt_count": 10,
+  "export_count": 9,
+  "boot_count": 0,
+  "src": {
+    "seq_first": 27451,
+    "seq_last": 171127,
+    "t_first_us": 114398974,
+    "t_last_us": 713093979,
+    "duration_s": 598.695005,
+    "avg_rate_hz": 239.98195876045432,
+    "min_rate_hz": 239.6914550222836,
+    "max_rate_hz": 240.1449932034436,
+    "monotonic": true,
+    "overwrite_relation_violations": 0,
+    "overwritten_last": 167031,
+    "count_last": 4096
+  },
+  "evt": {
+    "count": 10,
+    "pre_counts": [
+      480
+    ],
+    "post_counts": [
+      480
+    ],
+    "totals": [
+      960
+    ],
+    "truncated": 0,
+    "lost": 0,
+    "ignored": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "latency_us_min": 1998000,
+    "latency_us_max": 2009000,
+    "latency_us_avg": 2002400.0
+  },
+  "export": {
+    "count": 9,
+    "bytes": [
+      23088
+    ],
+    "dur_us_min": 2013392,
+    "dur_us_max": 2013396,
+    "dur_us_avg": 2013394.4444444445,
+    "crc_unique": 9
+  },
+  "boot_ids": [],
+  "ok": true
+}

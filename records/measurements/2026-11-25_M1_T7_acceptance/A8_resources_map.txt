@@ -1,0 +1,17 @@
+# A8 resources (firmware 0.6.0 map)
+
+startup_stm32h723xx.o(RESET) refers to startup_stm32h723xx.o(STACK) for __initial_sp
+app_m1.o(.text.app_m1_init) refers to app_m1.o(.bss.s_ring_storage) for s_ring_storage
+app_m1.o(.text.app_m1_init) refers to app_m1.o(.bss.s_window_storage) for s_window_storage
+app_m1.o(.text.app_m1_window_records) refers to app_m1.o(.bss.s_window_storage) for s_window_storage
+s_ring_storage                           0x240001c0   Data       98304  app_m1.o(.bss.s_ring_storage)
+[Anonymous Symbol]                       0x240001c0   Section        0  app_m1.o(.bss.s_ring_storage)
+s_window_storage                         0x240181c0   Data       23040  app_m1.o(.bss.s_window_storage)
+[Anonymous Symbol]                       0x240181c0   Section        0  app_m1.o(.bss.s_window_storage)
+__initial_sp                             0x2401e1c8   Data           0  startup_stm32h723xx.o(STACK)
+Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x080065b0, Size: 0x00000000, Max: 0x00020000, ABSOLUTE)
+Execution Region RW_IRAM2 (Exec base: 0x24000000, Load base: 0x080065b0, Size: 0x0001e1c8, Max: 0x00050000, ABSOLUTE)
+0x240001c0        -       0x00018000   Zero   RW         1113    .bss.s_ring_storage  app_m1.o
+0x240181c0        -       0x00005a00   Zero   RW         1114    .bss.s_window_storage  app_m1.o
+Total RW  Size (RW Data + ZI Data)            123336 ( 120.45kB)
+Total ROM Size (Code + RO Data + RW Data)      26052 (  25.44kB)

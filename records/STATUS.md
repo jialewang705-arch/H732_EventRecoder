@@ -1,12 +1,13 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-25（会话 2026-11-25_02，M1-T6 完成）
-当前里程碑：**M1 进行中**（M0 已完成并 tag `m0`）；T0–T6 完成，下一步 **T7 验收（A1–A8）**。
+更新：2026-11-25（会话 2026-11-25_03，M1-T7 验收完成）
+当前里程碑：**M1 接近完成**（M0 已 tag `m0`）；T0–T7 完成，只剩 **T8 文档/归档/tag `m1`**。
 
 ## 一句话状态
-M0 全部通过（tag `m0`）。M1 进展：T0–T6 完成——合成源/环缓存/时间基准/窗口/帧导出均已在板上验证；
-**主机采集工具已可用**：自动触发 10 帧 10/10 PASS（boot_id 恒定、event_id +1、960 条、
-239.98 Hz、CRC 独立校验通过）。下一步 T7：A1–A8 全量验收（含 10 分钟长稳、复位重复、覆盖策略），
-之后 T8 文档 + tag `m1`。⚠ 物理 B1 仍为硬件待确认（ISSUE-0006，不影响验收）。
+M0 全部通过（tag `m0`）。M1：T0–T7 完成，**A1–A8 验收全部达到合格条件**——
+10 分钟长稳 avg **239.982 Hz**、环覆盖关系 0 违反、10 帧全 960、六轴模式 0 mismatch、
+坏帧可拒绝、3 次复位 event=1、AXI 余量 204,344 B。验收报告：
+`records/acceptance/2026-11-25_M1_acceptance.md`。
+⚠ 物理 B1 仍为硬件待确认（ISSUE-0006）；M1 触发验收用 UART `'T'` + SWIER 软件中断。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -70,9 +71,14 @@ M0 全部通过（tag `m0`）。M1 进展：T0–T6 完成——合成源/环缓
   host_dt≈4.016 s）；修复流式 magic 同步坑与 VCP 偶发错误重试。
   证据：`records/build/2026-11-25_m1_t6_evidence.md`、
   `records/measurements/2026-11-25_M1_T6_host_tool/`。
+- **M1-T7 验收（2026-11-25）**：A1–A8 全部达到合格条件——10 分钟长稳 avg **239.98196 Hz**
+  （598.695 s/264 条）、`ovw=seq-4096` 0 违反、10 帧全 960、六轴模式 0 mismatch、坏帧拒绝、
+  3 次复位 boot 变化且 event=1、延迟 1.998–2.009 s、导出 2.013394 s、AXI 余量 204,344 B。
+  验收报告：`records/acceptance/2026-11-25_M1_acceptance.md`；
+  证据：`records/measurements/2026-11-25_M1_T7_acceptance/`。
 
 ## 未完成 / 未验证（不阻塞 M0，属 M1+ 或非必需）
-- M1 剩余任务：T7 验收（A1–A8）→ T8 文档/tag `m1`（进度见 `docs/M1_PLAN.md`）。
+- M1 剩余任务：**T8 文档/归档/tag `m1`**（进度见 `docs/M1_PLAN.md`）。
 - **物理 B1 按键未连接**：待查 SB51/SB58 焊桥或按键（ISSUE-0006）；不影响 UART 触发验收。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
@@ -82,7 +88,7 @@ M0 全部通过（tag `m0`）。M1 进展：T0–T6 完成——合成源/环缓
 
 ## 当前事实（新窗口不要按旧状态猜）
 - ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）；
-  2026-11-24 20:56 已烧录 T4 固件（`BOOT … M1 fw=0.5.1`，`Verify OK`），pyocd 可正常访问探针。
+  2026-11-25 已多次烧录/运行 0.6.0（`Verify OK`），pyocd 可正常访问探针。
   注意：Keil GUI 进程可能仍开着；**烧录/调试前确认它没有停在调试会话里**。
 - **固件当前行为**：启动横幅 `BOOT H723_EventRecorder M1 fw=0.6.0 boot=0x… bk=… tbclk=… tb_rc=…`；
   `SRCSTART rc=0`；`EVTREADY trigger: button B1 or UART 'T'`；
@@ -112,15 +118,17 @@ M0 全部通过（tag `m0`）。M1 进展：T0–T6 完成——合成源/环缓
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（T7 验收 A1–A8）
-1. 工具增强：`--interval`（帧间隔）+ 六轴模式校验；
-2. A1 采样速率（10 分钟 SRC 统计 + 帧内 rate）；A2 环覆盖（>17 s 后触发）；
-3. A3 窗口长度（连续 10 次，960±2）；A4 数据完整性（seq/ts/模式逐样本）；
-4. A5 坏帧拒绝（单测 + 翻转字节）；A6 复位重复（3 次，boot_id 变、event_id 从 1）；
-5. A7 10 分钟长稳（每 60 s 触发，无故障、忽略/耗时记录）；A8 资源（map 摘录）；
-6. 汇总验收表（目标 vs 实测）→ T8 文档 + tag `m1`。
+## 唯一下一步（T8 文档/归档/tag `m1`）
+1. 更新 `AI_HANDOFF.md`、`README.md` 导航（PROTOCOL_M1 / HOST_TOOL / M1 验收报告）；
+2. `docs/M1_PLAN.md` 全部勾选 + 实施总结；
+3. 归档 `records/releases/M1_2026-11-25/`（hex/map + SHA256 + README）；
+4. 需要时补 ADR（M1 帧协议/主机工具策略）与 session；
+5. 打 annotated tag `m1`（指向验收证据提交），STATUS 改为 M1 完成；
+6. 汇总 M1 验收结论与 M2 入口。
 
 ## 最近记录
+- [2026-11-25 M1-T7 验收 A1–A8](sessions/2026-11-25_03_m1_t7.md)
+- [M1 验收报告](acceptance/2026-11-25_M1_acceptance.md)
 - [2026-11-25 M1-T6 主机采集/校验工具](sessions/2026-11-25_02_m1_t6.md)
 - [2026-11-25 M1-T5 帧协议 + CRC32 + 串口导出](sessions/2026-11-25_01_m1_t5.md)
 - [2026-11-24 M1-T4 事件窗口 + 触发](sessions/2026-11-24_07_m1_t4.md)
@@ -137,7 +145,8 @@ M0 全部通过（tag `m0`）。M1 进展：T0–T6 完成——合成源/环缓
   [M1-T3 合成源统计](measurements/2026-11-24_M1_T3_synth/README.md)｜
   [M1-T4 事件窗口/触发](measurements/2026-11-24_M1_T4_window/README.md)｜
   [M1-T5 帧导出/解析](measurements/2026-11-25_M1_T5_frame/README.md)｜
-  [M1-T6 主机工具 10 帧](measurements/2026-11-25_M1_T6_host_tool/README.md)
+  [M1-T6 主机工具 10 帧](measurements/2026-11-25_M1_T6_host_tool/README.md)｜
+  [M1-T7 A1–A8 验收](measurements/2026-11-25_M1_T7_acceptance/README.md)
 - 版本管理：[docs/VERSIONING.md](../docs/VERSIONING.md)
 - 决策：[ADR-0001 H7 包](decisions/ADR-0001_h7_firmware_source_and_version.md)｜[ADR-0002 AC6](decisions/ADR-0002_keil_ac6_forced.md)｜[ADR-0003 时钟/供电/内存](decisions/ADR-0003_clock_power_memory_m0.md)｜[ADR-0004 版本管理](decisions/ADR-0004_milestone_versioning.md)｜[ADR-0005 改名](decisions/ADR-0005_rename_to_h723_event_recorder.md)｜[ADR-0006 pyocd 验证](decisions/ADR-0006_pyocd_verification.md)｜[ADR-0007 BSP 定时器初始化](decisions/ADR-0007_timer_init_in_bsp.md)
 - 问题：[ISSUE-0001 无 git（已关闭）](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收（已关闭）](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)｜[ISSUE-0006 B1 按键未连接（硬件待确认）](issues/ISSUE-0006_b1_button_not_connected.md)

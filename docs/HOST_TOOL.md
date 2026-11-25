@@ -63,7 +63,23 @@ PC                                        设备（NUCLEO-H723ZG）
 5. **event_id 不 +1**：是否有额外触发（主机连发 `'T'`）或设备复位（boot_id 变化）。
 6. **rate 偏差**：TIM2/TIM6 配置或时间戳读取问题（对照 `test_timebase.c`）。
 
-## 6. 与 T7 验收的关系
+## 6. T7 新增能力（验收用）
+
+- `--initial-delay 20`：先空跑 20 s（等环满、收 SRC 日志）再触发；
+- `--interval 60`：两帧之间间隔 60 s（10 分钟长稳用）；
+- `--raw-log soak_raw.bin`：保存完整串口流（含 SRC/EVT/EXPORT 文本与二进制帧），
+  事后可统计采样速率、`ovw=seq-4096` 覆盖关系、导出耗时、忽略计数；
+- **六轴模式校验**：每帧 960 条样本逐条核对 `ax=seq&0x7FFF` 等公式，报告 `pattern=True/False`；
+- 报告字段增加 `pattern_ok`、`pre_truncated`、`post_lost`。
+
+T7 长稳示例：
+
+```bat
+python host_tools\m1_host_tool.py --port COM5 --frames 10 --interval 60 ^
+    --initial-delay 20 --raw-log soak_raw.bin --out-dir soak_frames --timeout 15
+```
+
+## 7. 与 T7 验收的关系
 
 T6 工具是 T7 的执行器：T7 会用它连续触发 N 次、记录报告，并配合 10 分钟长稳、复位重复、
 覆盖策略等场景，形成 A1–A8 验收证据。工具本身不修改设备，只读串口 + 发单字节触发。

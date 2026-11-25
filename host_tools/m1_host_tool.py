@@ -1,25 +1,22 @@
 #!/usr/bin/env python3
-"""M1 主机采集/校验工具（T6）：自动触发事件窗口、逐帧接收、校验、保存与统计。
+"""M1 主机采集/校验工具（T6/T7）：自动触发事件窗口、逐帧接收、校验、保存与统计。
 
 用法示例:
-    python host_tools/m1_host_tool.py --port COM5 --frames 10 --out-dir out/
+    # 连续 10 帧（T6 预验收）
+    python host_tools/m1_host_tool.py --port COM5 --frames 10 --out-dir out
 
-流程（每帧）:
-    1. 向串口发送触发字节 'T'（M1 调试命令）；
-    2. 在超时时间内从串口流中扫描 magic 'ER'，读够 frame_len 字节；
-    3. 校验版本/长度/CRC/seq 连续/ts 单调/样本数/flags；
-    4. 保存 frame_XX.bin，并记录 event_id、seq 范围、速率、主机观察到的时延。
+    # T7 长稳：先空跑 20 s（等环满/收 SRC 日志），再每 60 s 触发一帧，共 10 帧
+    python host_tools/m1_host_tool.py --port COM5 --frames 10 --interval 60 \
+        --initial-delay 20 --raw-log soak_raw.bin --out-dir soak_frames
 
-跨帧校验:
-    - boot_id 不变（同一启动）；
-    - event_id 逐帧 +1；
-    - 后一帧的 seq_first > 前一帧 seq_last（窗口不重叠）；
-    - 帧间时间戳递增。
-
-健壮性:
-    - 串口打开/读取失败会自动重开并重试当前帧一次（ST-LINK VCP 偶发 "device not
-      recognized" 的 ClearCommError，已在实际运行中遇到过）；
-    - 超时/坏帧会记录到 report.json 并以非 0 退出。
+功能:
+    - 自动发 'T' 触发；流式扫描 magic 'ER'，按 frame_len 收帧；
+    - 独立实现 CRC-32/MPEG-2，校验长度/版本/类型/样本数/seq 连续/ts 单调/flags；
+    - 六轴合成模式校验（ax=seq&0x7FFF，其余为质数线性模式）；
+    - 保存 frame_XX.bin、report.json；可选 --raw-log 保存完整串口流（含 SRC/EVT 文本），
+      便于事后统计采样速率、导出耗时、忽略计数等；
+    - 跨帧校验 boot_id 恒定、event_id +1、seq 不重叠、帧间 ts 递增；
+    - 串口异常自动重开并重试当前帧一次。
 
 退出码: 0=全部通过；1=有失败；2=pyserial 缺失。
 """
@@ -52,6 +49,8 @@ from m1_frame_parser import (  # noqa: E402
 
 FLAG_PRE_TRUNCATED = 1 << 0
 FLAG_SYNTHETIC = 1 << 1
+FLAG_POST_LOST = 1 << 2
+FLAG_TRIG_BUTTON = 1 << 3
 FLAG_TRIG_UART = 1 << 4
 
 
@@ -72,7 +71,7 @@ def open_serial(port, baud, attempts=5):
 def extract_frame(buf):
     """从字节流中尝试提取一帧；返回 (frame, consumed) 或 (None, skip)。
 
-    注意：找不到 magic 时只丢弃到倒数第 1 个字节，保留可能是 'E' 的半截 magic，
+    找不到 magic 时只丢弃到倒数第 1 个字节，保留可能是 'E' 的半截 magic，
     否则串口逐字节到达时会把 'E'/'R' 分别丢掉，永远无法同步（实际踩过的坑）。
     """
     idx = buf.find(MAGIC)
@@ -91,22 +90,52 @@ def extract_frame(buf):
     return bytes(buf[idx:idx + expected]), idx + expected
 
 
-def read_frame(ser, timeout):
-    buf = bytearray()
+def pump(ser, pending, raw_fp, timeout):
+    """读串口数据：追加到 pending 与 raw log；返回是否在超时前拿到一帧。"""
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         data = ser.read(ser.in_waiting or 1)
         if data:
-            buf.extend(data)
-        frame, consumed = extract_frame(bytes(buf))
+            if raw_fp is not None:
+                raw_fp.write(data)
+                raw_fp.flush()
+            pending.extend(data)
+        frame, consumed = extract_frame(bytes(pending))
         if frame is not None:
-            return frame, len(buf)
+            del pending[:consumed]
+            return frame
         if consumed > 0:
-            buf = buf[consumed:]
-    return None, len(buf)
+            del pending[:consumed]
+    return None
 
 
-def validate_frame(frame, expect_count, allow_truncated):
+def idle_pump(ser, pending, raw_fp, seconds):
+    """在两次触发之间持续读串口，保证 raw log 完整且 pending 不膨胀。"""
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        data = ser.read(ser.in_waiting or 1)
+        if data:
+            if raw_fp is not None:
+                raw_fp.write(data)
+                raw_fp.flush()
+            pending.extend(data)
+        frame, consumed = extract_frame(bytes(pending))
+        if consumed > 0:
+            del pending[:consumed]
+        # 理论上 idle 期间不会有帧；若真有（例如误触发），丢弃以免影响下一帧
+        if frame is not None:
+            print("WARN: unexpected frame during idle interval, discarded")
+
+
+def synth_pattern_ok(sample):
+    seq = sample["sample_seq"]
+    exp = ((seq & 0x7FFF), (seq * 31) & 0x7FFF, (seq * 47) & 0x7FFF,
+           (seq * 61) & 0x7FFF, (seq * 73) & 0x7FFF, (seq * 89) & 0x7FFF)
+    got = (sample["ax"], sample["ay"], sample["az"], sample["gx"], sample["gy"], sample["gz"])
+    return got == exp
+
+
+def validate_frame(frame, expect_count, allow_truncated, check_pattern):
     h = decode_header(frame, 0)
     problems = []
     if h["sample_count"] != expect_count:
@@ -123,11 +152,17 @@ def validate_frame(frame, expect_count, allow_truncated):
         problems.append("sample seq not contiguous")
     if any(samples[i]["ts_us"] > samples[i + 1]["ts_us"] for i in range(len(samples) - 1)):
         problems.append("timestamps not monotonic")
+    pattern_ok = True
+    if check_pattern:
+        bad = sum(0 if synth_pattern_ok(s) else 1 for s in samples)
+        pattern_ok = bad == 0
+        if bad:
+            problems.append(f"synth pattern mismatches={bad}/{len(samples)}")
     if not (h["flags"] & FLAG_SYNTHETIC):
         problems.append("synthetic flag missing")
     if not (h["flags"] & FLAG_TRIG_UART):
         problems.append("trigger flag is not UART")
-    return h, samples, problems, crc_calc
+    return h, samples, problems, crc_calc, pattern_ok
 
 
 def main():
@@ -137,31 +172,48 @@ def main():
     ap.add_argument("--frames", type=int, default=10)
     ap.add_argument("--out-dir", default="m1_frames")
     ap.add_argument("--timeout", type=float, default=12.0, help="seconds per frame")
+    ap.add_argument("--interval", type=float, default=0.0, help="seconds between frames")
+    ap.add_argument("--initial-delay", type=float, default=0.0,
+                    help="seconds to wait/collect before the first trigger (e.g. 20 to fill ring)")
+    ap.add_argument("--raw-log", default="", help="save complete serial stream (text+frames)")
     ap.add_argument("--trigger-byte", default="T")
     ap.add_argument("--expect-count", type=int, default=960)
     ap.add_argument("--allow-truncated", action="store_true")
+    ap.add_argument("--no-pattern-check", action="store_true")
     args = ap.parse_args()
 
     os.makedirs(args.out_dir, exist_ok=True)
     trigger = args.trigger_byte.encode()
-    report = {"port": args.port, "frames_requested": args.frames, "frames": [], "failures": []}
+    report = {
+        "port": args.port,
+        "frames_requested": args.frames,
+        "interval_s": args.interval,
+        "initial_delay_s": args.initial_delay,
+        "frames": [],
+        "failures": [],
+    }
 
+    raw_fp = open(args.raw_log, "wb") if args.raw_log else None
     ser = open_serial(args.port, args.baud)
+    pending = bytearray()
+    if args.initial_delay > 0:
+        print(f"initial delay {args.initial_delay:.1f}s (collecting SRC log, waiting for ring to fill)")
+        idle_pump(ser, pending, raw_fp, args.initial_delay)
+
     prev = None
     for i in range(args.frames):
         frame = None
         host_dt = 0.0
         for attempt in range(2):
             try:
-                ser.reset_input_buffer()
                 t_send = time.monotonic()
                 ser.write(trigger)
                 ser.flush()
-                frame, leftover = read_frame(ser, args.timeout)
+                frame = pump(ser, pending, raw_fp, args.timeout)
                 host_dt = time.monotonic() - t_send
                 if frame is not None:
                     break
-                print(f"WARN frame {i}: timeout (attempt {attempt + 1}, leftover {leftover} bytes)")
+                print(f"WARN frame {i}: timeout (attempt {attempt + 1}, pending {len(pending)} bytes)")
             except serial.SerialException as exc:
                 print(f"WARN frame {i}: serial error ({exc}); reopening port")
                 try:
@@ -170,13 +222,15 @@ def main():
                     pass
                 time.sleep(0.5)
                 ser = open_serial(args.port, args.baud)
+                pending = bytearray()
         if frame is None:
             msg = f"frame {i}: timeout after {args.timeout}s"
             print("FAIL", msg)
             report["failures"].append(msg)
             break
 
-        h, samples, problems, crc_calc = validate_frame(frame, args.expect_count, args.allow_truncated)
+        h, samples, problems, crc_calc, pattern_ok = validate_frame(
+            frame, args.expect_count, args.allow_truncated, not args.no_pattern_check)
         first, last = samples[0], samples[-1]
         dt = last["ts_us"] - first["ts_us"]
         rate = (len(samples) - 1) * 1e6 / dt if dt > 0 else 0.0
@@ -195,7 +249,10 @@ def main():
             "ts_last_us": last["ts_us"],
             "rate_hz": rate,
             "flags": h["flags"],
+            "pre_truncated": bool(h["flags"] & FLAG_PRE_TRUNCATED),
+            "post_lost": bool(h["flags"] & FLAG_POST_LOST),
             "crc": crc_calc,
+            "pattern_ok": pattern_ok,
             "host_dt_s": host_dt,
             "problems": problems,
         }
@@ -203,7 +260,8 @@ def main():
         status = "OK" if not problems else "FAIL"
         print(f"[{i + 1}/{args.frames}] {status} boot=0x{h['boot_id']:08X} event={h['event_id']} "
               f"count={h['sample_count']} seq=[{h['seq_first']}..{last['sample_seq']}] "
-              f"rate={rate:.2f}Hz crc=0x{crc_calc:08X} host_dt={host_dt:.3f}s")
+              f"rate={rate:.2f}Hz crc=0x{crc_calc:08X} pattern={pattern_ok} "
+              f"host_dt={host_dt:.3f}s")
         for p in problems:
             print("   problem:", p)
             report["failures"].append(f"frame {i}: {p}")
@@ -219,10 +277,16 @@ def main():
                 report["failures"].append(f"frame {i}: timestamps not increasing across frames")
         prev = entry
 
+        if args.interval > 0 and i < args.frames - 1:
+            idle_pump(ser, pending, raw_fp, args.interval)
+
     try:
         ser.close()
     except Exception:
         pass
+    if raw_fp is not None:
+        raw_fp.close()
+        report["raw_log"] = args.raw_log
 
     with open(os.path.join(args.out_dir, "report.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
