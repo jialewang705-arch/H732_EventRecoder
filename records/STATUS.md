@@ -79,7 +79,7 @@ M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → �
 - **M1-T8 收尾（2026-11-25）**：归档 `records/releases/M1_2026-11-25/`（hex/map + SHA256，
   重新 clean rebuild 的 hex 哈希与归档一致）；重写 `AI_HANDOFF.md`（M1 状态/M2 入口）、
   更新 README 导航与目录、`docs/M1_PLAN.md` 完成并加实施总结；ADR-0008（单线程+阻塞导出取舍）；
-  打 annotated tag **`m1`**。
+  打 annotated tag **`m1`**（tag 对象 `15985dd3` → commit `32a471b5`）。
   证据：`records/sessions/2026-11-25_04_m1_close.md`。
 
 ## 未完成 / 未验证（M2 起点 + 非阻塞项）
@@ -113,7 +113,8 @@ M0 与 M1 均已验收完成。M1 交付：240 Hz 合成源 → 96 KiB 环 → �
 - **RAM 预算**：96 KiB 环（@0x240001C0）+ 23 KiB 窗口（@0x240181C0）+ 栈 1 KiB + 堆 512 B；
   ZI 123,316 B；AXI SRAM 用 0x1E1C8 / 0x50000，**余量 204,344 B（≈199.6 KiB）**，以 map 为准。
 - **M1 归档与 tag**：`records/releases/M1_2026-11-25/`（hex/map + SHA256，重建哈希一致）；
-  annotated tag **`m1`**（tag id 见本节末尾或 `git show m1`）；`m0` 为上一里程碑。
+  annotated tag **`m1`**（tag 对象 `15985dd3` → commit `32a471b5`）；`m0` 为上一里程碑
+  （tag 对象 `1ee0be63` → commit `8218bd62`）。
 - **精确定时外设策略**：TIM2/TIM6（及后续按键 EXTI）在 `firmware/bsp` 直接寄存器初始化，**不改 `.ioc`**；
   `.ioc` 仍是时钟树/USART3/GPIO 初始的事实来源（见 ADR-0007）。
 - **Keil 命令行 `-f` 下载后目标不自动运行**，需按 RESET（ISSUE-0004）；建议 GUI 勾选 “Reset and Run”。
