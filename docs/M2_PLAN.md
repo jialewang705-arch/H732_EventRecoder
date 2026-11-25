@@ -41,9 +41,11 @@ M1 验收报告（`records/acceptance/2026-11-25_M1_acceptance.md`）、ADR-0008
       `records/sessions/2026-11-25_13_m2_t6.md`
 - [x] **T7 验收与回归**（2026-11-25）：新增 `host_tools/m2_accept.py`；复位 boot_id 递增；
       M1 host tool 3/3 PASS；风暴 15 触发（drop 可解释、2 帧 ok）；**601 s 长稳** 239.98 Hz、
-      19 帧全 ok、heap 稳定；报告 `records/acceptance/2026-11-25_M2_acceptance.md`。
-      **待补**：物理 B1 帧（下次）、超时注入（UNVERIFIED）。
-      证据 `records/build/2026-11-25_m2t7_*`（见验收报告）、`records/sessions/2026-11-25_14_m2_t7.md`
+      19 帧全 ok、heap 稳定；**物理 B1 触发帧 PASS**（trig=button/flags bit3/960/CRC，见
+      `records/measurements/2026-11-25_B1_frame/`）；报告
+      `records/acceptance/2026-11-25_M2_acceptance.md`。
+      **待办**：超时注入（UNVERIFIED）；B1 帧后 cpu=92% 观察（ISSUE-0007）。
+      证据 `records/sessions/2026-11-25_14_m2_t7.md`、`records/sessions/2026-11-25_15_b1_frame.md`
 - [ ] T8 文档/tag `m2`
 
 > 说明：用户已确认 §12 的 6 个默认项（按默认开始 M2）。

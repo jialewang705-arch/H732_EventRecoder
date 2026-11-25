@@ -18,8 +18,9 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 master 固件 **0.7.6-rtos-t6**（FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz；UART/B1→cmd→trigger；
 window 双缓冲；23,088 B 帧 + UART IT 非阻塞；健康行整行原子输出）。
 **M2 验收已完成（T7）**：601 s 长稳 239.98 Hz、19/19 帧通过、heap 稳定、M1 host tool 3/3 PASS
-（报告 `records/acceptance/2026-11-25_M2_acceptance.md`）。
-下一阶段：**M2-T8**（归档/tag `m2`）；待补：物理 B1 帧、UART 超时注入（下次先补 B1）。
+（报告 `records/acceptance/2026-11-25_M2_acceptance.md`）；**物理 B1 触发帧已补测 PASS**
+（trig=button / flags bit3 / 960 条 / CRC，证据 `records/measurements/2026-11-25_B1_frame/`）。
+下一阶段：**M2-T8**（归档/tag `m2`）；待办：UART 超时注入 UNVERIFIED、ISSUE-0007（B1 后 cpu 指标）待排查。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
 

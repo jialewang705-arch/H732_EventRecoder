@@ -1,15 +1,15 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-25（M2-T7 完成：验收 + M1 回归；两项待补）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 进行中**（T0–T7 完成，T8 收尾/tag 待做）；master 固件 0.7.6-rtos-t6。
+更新：2026-11-25（物理 B1 触发帧 PASS；T8 收尾待做；ISSUE-0007 开放）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 进行中**（T0–T7 完成 + B1 帧补测，T8 收尾/tag 待做）；master 固件 0.7.6-rtos-t6。
 
 ## 一句话状态
 M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有效）。M1 交付：240 Hz 合成源 → 96 KiB 环 →
 事件窗口（960 条）→ 二进制帧 + CRC32 串口导出，A1–A8 全部通过。
-**M2-T0–T7 完成**：FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz；UART→cmd→trigger；window 双缓冲；
+**M2-T0–T7 完成**：FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz；UART/B1→cmd→trigger；window 双缓冲；
 export 23,088 B 帧 + UART IT 非阻塞；健康行原子输出。
-**验收**：601 s 长稳 239.98 Hz、19/19 帧 CRC/seq/ts 通过、heap 最低 19,664 B 稳定、栈 HWM 有余量；
-M1 host tool 3/3 PASS；复位 boot_id 递增；风暴丢弃可解释。
-**待补**：物理 B1 帧（下次）、超时注入（UNVERIFIED）；下一步 **T8** 文档/归档/tag `m2`。
+**验收/补测**：601 s 长稳 239.98 Hz、19/19 帧通过、heap 稳定、M1 host tool 3/3 PASS；
+**物理 B1 帧 PASS**（trig=button/flags bit3/960/CRC）；复位 boot_id 递增。
+**待办**：T8 归档/tag `m2`；A5 超时 UNVERIFIED；ISSUE-0007（B1 后 cpu=92%）待排查。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -151,10 +151,16 @@ M1 host tool 3/3 PASS；复位 boot_id 递增；风暴丢弃可解释。
   heap 最低 19,664 B、HWM 六项有余量、to/err=0；验收报告
   `records/acceptance/2026-11-25_M2_acceptance.md`。**待补**：物理 B1 帧、UART 超时注入。
   证据：`records/measurements/2026-11-25_M2_T7_accept/`。
+- **物理 B1 帧（2026-11-25 18:41，补测）**：按一次 B1 → 主机解析 23,088 B 帧：
+  `trig=button`、`flags=synthetic,trigger_button`、960 条 seq 2962..3921、CRC/seq/ts 通过、
+  239.98 Hz；HEALTH `btn=1/trig q=1/rx=1`、`win ok=1`、`exp ok=1`。
+  证据：`records/measurements/2026-11-25_B1_frame/`、验收报告补充章节。
+  观察：该帧后 `cpu` 显示 92%（同 boot 空闲 4%、UART 同帧后 4%），已开 ISSUE-0007 待查。
 
 ## 未完成 / 未验证（M2 收尾 + 非阻塞项）
 - **M2-T8**：归档固件（hex/map/SHA256）、更新总结、打 tag `m2`。
-- **待补测试**：物理 B1 触发帧（下次先做）；UART 发送超时/恢复注入（条件不具备，标 UNVERIFIED）。
+- **待补测试**：UART 发送超时/恢复注入（条件不具备，标 UNVERIFIED）。
+- **ISSUE-0007（开放）**：B1 触发帧后 health `cpu=92%`，原因未定位；不影响帧数据正确性，待排查。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
@@ -213,10 +219,12 @@ M1 host tool 3/3 PASS；复位 boot_id 递增；风暴丢弃可解释。
 ## 唯一下一步（M2-T8：收尾/归档/tag）
 1. 归档固件（hex/map/SHA256）到 `records/releases/M2_2026-11-25/`；
 2. 更新 M2 总结/验收报告链接，STATUS/AI_HANDOFF 收口；
-3. 记录待补项：物理 B1 帧、UART 超时注入（下次会话先补 B1）；
+3. 待办登记：UART 超时注入（UNVERIFIED）、ISSUE-0007（B1 后 cpu 指标）留到后续排查；
 4. 打 annotated tag `m2`；之后规划 M3（以太网/lwIP）并先补 `Drivers/BSP`/`Projects` 依赖。
 
 ## 最近记录
+- [2026-11-25 物理 B1 触发帧测试 PASS](sessions/2026-11-25_15_b1_frame.md)
+- [B1 帧测量/解析](measurements/2026-11-25_B1_frame/README.md)｜[ISSUE-0007 cpu 指标异常（开放）](issues/ISSUE-0007_cpu_metric_anomaly.md)
 - [2026-11-25 M2-T7 验收与 M1 回归](sessions/2026-11-25_14_m2_t7.md)
 - [M2 验收报告](acceptance/2026-11-25_M2_acceptance.md)｜[T7 复位/回归/风暴/长稳测量](measurements/2026-11-25_M2_T7_accept/README.md)
 - [2026-11-25 M2-T6 健康监测完善](sessions/2026-11-25_13_m2_t6.md)
@@ -262,4 +270,4 @@ M1 host tool 3/3 PASS；复位 boot_id 递增；风暴丢弃可解释。
   [B1 按键诊断与修复](measurements/2026-11-25_B1_button_diag/README.md)
 - 版本管理：[docs/VERSIONING.md](../docs/VERSIONING.md)
 - 决策：[ADR-0001 H7 包](decisions/ADR-0001_h7_firmware_source_and_version.md)｜[ADR-0002 AC6](decisions/ADR-0002_keil_ac6_forced.md)｜[ADR-0003 时钟/供电/内存](decisions/ADR-0003_clock_power_memory_m0.md)｜[ADR-0004 版本管理](decisions/ADR-0004_milestone_versioning.md)｜[ADR-0005 改名](decisions/ADR-0005_rename_to_h723_event_recorder.md)｜[ADR-0006 pyocd 验证](decisions/ADR-0006_pyocd_verification.md)｜[ADR-0007 BSP 定时器初始化](decisions/ADR-0007_timer_init_in_bsp.md)｜[ADR-0008 M1 单线程/阻塞导出](decisions/ADR-0008_m1_single_thread_blocking_export.md)
-- 问题：[ISSUE-0001 无 git（已关闭）](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收（已关闭）](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整（部分解决）](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)｜[ISSUE-0006 B1 按键极性（已关闭）](issues/ISSUE-0006_b1_button_not_connected.md)
+- 问题：[ISSUE-0001 无 git（已关闭）](issues/ISSUE-0001_no_git_binary.md)｜[ISSUE-0002 硬件验收（已关闭）](issues/ISSUE-0002_board_not_connected.md)｜[ISSUE-0003 固件包不完整（部分解决）](issues/ISSUE-0003_h7_package_incomplete.md)｜[ISSUE-0004 下载后不自动运行](issues/ISSUE-0004_keil_cli_flash_no_autorun.md)｜[ISSUE-0005 soak 计数差异](issues/ISSUE-0005_soak_tick_rate_discrepancy.md)｜[ISSUE-0006 B1 按键极性（已关闭）](issues/ISSUE-0006_b1_button_not_connected.md)｜[ISSUE-0007 cpu 指标异常（开放）](issues/ISSUE-0007_cpu_metric_anomaly.md)

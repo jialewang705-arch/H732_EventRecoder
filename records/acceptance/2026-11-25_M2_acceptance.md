@@ -11,7 +11,8 @@
 **M2 核心目标达到**：采集/命令/窗口/导出/健康 5 任务分工完成；慢消费者（2 s 帧导出）期间采集保持
 239.98 Hz、无丢样；资源有界（heap 最低水位稳定、栈 HWM 有余量）；超时/错误路径已实现但未实测。
 M1 关键回归通过（帧格式/CRC/960 条/synth pattern/主机工具）。
-**1 项待补**：物理 B1 触发帧（用户外出，按要求安排下次）；**1 项未验证**：UART 发送超时恢复。
+**物理 B1 触发帧已于 2026-11-25 补测通过**（见文末“补充”）。
+**1 项未验证**：UART 发送超时恢复；另有 1 项观察（B1 帧后 cpu 指标异常，见 ISSUE-0007，不阻塞数据正确性）。
 
 ## M2 验收表（M2-A1–A8）
 
@@ -42,10 +43,27 @@ M1 关键回归通过（帧格式/CRC/960 条/synth pattern/主机工具）。
 ## 未验证 / 待补
 
 1. **M2-A5 超时恢复**：无法在现有条件制造真实 UART TX 停滞；超时计数只做了代码路径审查。
-2. **物理 B1 触发帧**：T3 已验证 B1→trigger 队列、T5 已验证 UART 帧；B1 帧的
-   `trig=button / flags bit3` 尚未实测（用户外出，安排下次）。
+2. **物理 B1 触发帧**：已于 2026-11-25 18:41 补测 **PASS**（见文末“补充”）。
 3. 主机“完全停读/慢读”对 VCP 的行为未测；固件发送不依赖主机读取，无法从主机侧制造背压。
-4. CPU/ISR 占用未精确测量（runtime stats 口径限制，见 T6 证据）。
+4. CPU/ISR 占用未精确测量（runtime stats 口径限制，见 T6 证据）；B1 帧后出现 cpu=92% 的异常观察，
+   已记录 ISSUE-0007，待排查（不影响帧数据正确性）。
+
+## 补充：物理 B1 触发帧（2026-11-25 18:41，PASS）
+
+用户按一次 B1，抓包解析到 23,088 B 帧：
+
+```
+frame[0] boot=0x65020027 event=1 trig=button count=960
+         seq=[2962..3921] ts=[12350783..16346936] rate=239.98Hz
+         flags=synthetic,trigger_button crc=0xB2E7A19D
+         crc_ok=True seq_ok=True ts_mono=True
+```
+
+- `trig=button`、flags 含 `trigger_button`（bit3）、CRC/seq/ts 全部通过；
+- HEALTH：`btn=1`、`trig q=1 rx=1 drop=0`、`win rd=1 ok=1 bad=0`、`exp done=1 ok=1 to=0 err=0`；
+- 证据：`records/measurements/2026-11-25_B1_frame/`；
+- 观察：该帧后 `cpu` 指标显示 92%（同 boot 空闲为 4%，UART 触发同帧后为 4%），原因待查，
+  见 `records/issues/ISSUE-0007_cpu_metric_anomaly.md`；不影响本帧与 M2 数据正确性结论。
 
 ## 签字/状态
 
