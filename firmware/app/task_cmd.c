@@ -35,6 +35,13 @@ void task_cmd(void *arg)
         /* 被 UART 字节或按键中断唤醒；20 ms 兜底用于去抖时间推进 */
         (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(20));
 
+        {
+            UBaseType_t n = uxQueueMessagesWaiting(g_q_uart_rx);
+            if ((uint32_t)n > g_q_uart_max) {
+                g_q_uart_max = (uint32_t)n;
+            }
+        }
+
         while (xQueueReceive(g_q_uart_rx, &byte, 0) == pdPASS) {
             if (byte == (uint8_t)'T') {
                 send_trigger(APP_TRIGGER_REASON_UART);

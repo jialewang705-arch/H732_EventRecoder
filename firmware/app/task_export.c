@@ -90,6 +90,10 @@ void task_export(void *arg)
     (void)arg;
     for (;;) {
         if (xQueueReceive(g_q_export, &msg, pdMS_TO_TICKS(1000)) == pdPASS) {
+            UBaseType_t n = uxQueueMessagesWaiting(g_q_export);
+            if ((uint32_t)n > g_q_export_max) {
+                g_q_export_max = (uint32_t)n;
+            }
             /* 窗口完整性（T4 起的校验，保留在发送前） */
             if ((msg.count == EVENT_WINDOW_TOTAL_SAMPLES) &&
                 (msg.post_lost == 0U) &&

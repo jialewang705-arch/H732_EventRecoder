@@ -1,13 +1,14 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-25（M2-T5 完成：导出任务组帧 + UART 非阻塞发送）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 进行中**（T0–T5 完成，下一步 T6）；master 固件 0.7.5-rtos-t5。
+更新：2026-11-25（M2-T6 完成：健康监测/整行原子日志/队列水位）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 进行中**（T0–T6 完成，下一步 T7）；master 固件 0.7.6-rtos-t6。
 
 ## 一句话状态
 M0 与 M1 均已验收完成；B1 按键问题已定位并修复（高电平有效）。M1 交付：240 Hz 合成源 → 96 KiB 环 →
 事件窗口（960 条）→ 二进制帧 + CRC32 串口导出，A1–A8 全部通过。
-**M2-T0–T5 完成**：FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz；UART/B1→cmd→trigger；
-window 双缓冲 960 条；export 组 23,088 B 帧 + UART IT 非阻塞发送（主机解析 CRC/seq/ts 全部通过，
-导出 2 s 期间采集 ovw=0）。下一步 **M2-T6**：健康监测完善（health 自身 HWM/CPU/队列水位）。
+**M2-T0–T6 完成**：FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz；UART/B1→cmd→trigger；
+window 双缓冲 960 条；export 23,088 B 帧 + UART IT 非阻塞（主机解析 CRC/seq/ts 通过，导出期间 ovw=0）；
+健康行每秒输出 CPU 参考/栈 HWM/队列近似高水位/任务状态/全部计数，整行原子发送。
+下一步 **M2-T7**：验收与 M1 回归（脚本化慢消费者/风暴/长稳/复位/物理 B1 帧）。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -135,9 +136,16 @@ window 双缓冲 960 条；export 组 23,088 B 帧 + UART IT 非阻塞发送（�
   ZI 202,960 B，AXI 余量 127,440 B；hex 91,041 B SHA256 `5AB0DF2A…AA8E`。
   证据：`records/build/2026-11-25_m2t5_evidence.md`、
   `records/measurements/2026-11-25_M2_T5_export/`。
+- **M2-T6（2026-11-25）**：DWT CYCCNT runtime stats；健康行整行 640 B 缓冲一次发送
+  （修复 T5 日志与帧可能交错的问题）；新增 health/idle HWM、heap min、队列近似高水位、
+  任务状态、按 dt 的速率；`cpu` 口径局限已写明。
+  Code 32,550 / ZI 203,624 B，AXI 余量 127,440 B；hex 94,445 B SHA256 `44C681A9…7234`；
+  空闲 `cpu=4% hz=240`，导出 `logdrop=1`，风暴 `trig max=3 win drop=3`。
+  证据：`records/build/2026-11-25_m2t6_evidence.md`、
+  `records/measurements/2026-11-25_M2_T6_health/`。
 
 ## 未完成 / 未验证（M2 进行中 + 非阻塞项）
-- **M2 剩余**：T6 健康监测 → T7 验收/回归 → T8 文档/tag `m2`。
+- **M2 剩余**：T7 验收/回归 → T8 文档/tag `m2`。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
@@ -148,13 +156,13 @@ window 双缓冲 960 条；export 组 23,088 B 帧 + UART IT 非阻塞发送（�
 - ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）；
   2026-11-25 已多次烧录/运行（0.6.0 → 0.6.2 → 0.7.0-rtos-t0 → 0.7.1-rtos-t1 → 0.7.2-rtos-t2 → 0.7.3-rtos-t3，`Verify OK`），pyocd 可正常访问探针。
   注意：Keil GUI 进程可能仍开着；**烧录/调试前确认它没有停在调试会话里**。
-- **固件当前行为（master 0.7.5-rtos-t5）**：启动横幅 `BOOT H723_EventRecorder M2 fw=0.7.5-rtos-t5 …`；
+- **固件当前行为（master 0.7.6-rtos-t6）**：启动横幅 `BOOT H723_EventRecorder M2 fw=0.7.6-rtos-t6 …`；
   启动 FreeRTOS + TIM6 后，acq 任务按 240 Hz 生产 synth 样本入环；USART3 RXNE 中断与 B1 EXTI
   把命令/触发送给 cmd 任务；window 任务用**双缓冲**产出 960 条窗口送 export 队列；
   export 任务组 **23,088 B 帧**（44 B 头 + 960×24 B + CRC32）并用 **UART TX 中断非阻塞**发送
   （互斥锁与健康日志串行化），完成后归还槽位；
-  **健康任务每秒**打印
-  `HEALTH t= hal= heap= min= | ring p=… ovw=… isr=… | trig q=… rx=… drop=… uart b=… drop=… err=… btn=… | win rd=… ok=… bad=… drop=… exp=… ok=… to=… err=… logdrop=… last=first-last | acq=..(hwm) … | q smp=../.. uartq=../.. free=../.. led=..`；
+  **健康任务每秒整行原子输出**（640 B 缓冲一次发送）
+  `HEALTH t= hal= dt=…ms cpu=…% heap=… min=… | hwm A… C… W… E… H… I… | ring p=… ovw=… isr=… hz=… | q smp=cur/max uart=cur/max trig=cur/max exp=cur/max free=… | trig… uart… | win… | exp done/ok/to/err/logdrop last=… | st=… acq/cmd/win/exp/led`；
   `'T'`/B1 触发后约 4 s（2 s 窗口 + 2 s 发送）出帧，主机 `m1_frame_parser.py` 可独立校验。
 - **B1 按键（已修复）**：高电平有效（SB51→PC13、R64 100k 下拉、SB58 DNF）；0.6.2 用内部下拉+上升沿，
   物理按键实测可触发 `EVT trig=1`。tag `m1` 的 0.6.0 固件是旧极性（按了没反应），归档保持不变。
@@ -165,8 +173,8 @@ window 双缓冲 960 条；export 组 23,088 B 帧 + UART IT 非阻塞发送（�
   使用说明 `host_tools/README.md`、学习/定位指南 `docs/HOST_TOOL.md`；
   依赖 pyserial 3.5（本机 DSH Python 已装）。
 - **RAM 预算**：M1 构建（0.6.2）96 KiB 环 + 23 KiB 窗口 + 栈 1 KiB + 堆 512 B，ZI 123,316 B；
-  **M2-T5 构建（0.7.5-rtos-t5）ZI 202,960 B**：帧缓冲 23,088 @0x24000000 + 环 98,304 @0x24005A30 +
-  双窗口 46,080 @0x2401DA30 + FreeRTOS heap 32,768 @0x24028E30 + 5 任务栈/队列/调度器；
+  **M2-T6 构建（0.7.6-rtos-t6）ZI 203,624 B**：帧缓冲 23,088 + 环 98,304 + 双窗口 46,080 +
+  FreeRTOS heap 32,768 + 5 任务栈/队列/调度器 + 健康行缓冲 640 B（内部 SRAM）；
   RW_IRAM2 200,240 / 327,680，**AXI 余量 127,440 B（≈124 KiB）**；实测 heap 空闲 19,664 B 且 min 相同。
 - **FreeRTOS 依赖（2026-11-25 已补）**：`D:\STM32Cube\Repository\STM32Cube_FW_H7_V1.12.1\Middlewares\
   Third_Party\FreeRTOS`；V10.3.1（ST STM32CubeH7 v1.12.1，commit `f5c0b7a2…`），
@@ -193,13 +201,15 @@ window 双缓冲 960 条；export 组 23,088 B 帧 + UART IT 非阻塞发送（�
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M2-T6：健康监测完善）
-1. 健康行补 **health 自身栈 HWM**、heap 最低水位、队列高水位、任务状态；
-2. 统计 CPU 空闲/idle 计数与采集/导出速率窗口（可选开启 runtime stats）；
-3. 明确 timeout/err/logdrop 的处置与恢复动作（当前只计数）；
-4. 为 T7 验收准备：慢消费者/触发风暴/10 min 长稳/M1 回归脚本化；之后 T8 文档/tag `m2`。
+## 唯一下一步（M2-T7：验收与 M1 回归）
+1. 脚本化验收：慢消费者/触发风暴/10 min 长稳/复位 boot_id/帧 CRC/seq 校验；
+2. M1 回归：960 条窗口、帧格式、主机 parser、240 Hz、复位行为；
+3. 物理 B1 触发一帧（T3 已验触发链路、T5 已验 UART 帧；B1 帧 flags 待验）；
+4. 汇总 M2-A1–A8 实测表（未验证项如实标注）；之后 T8 文档/tag `m2`。
 
 ## 最近记录
+- [2026-11-25 M2-T6 健康监测完善](sessions/2026-11-25_13_m2_t6.md)
+- [M2-T6 构建证据](build/2026-11-25_m2t6_evidence.md)｜[T6 空闲/导出/风暴测量](measurements/2026-11-25_M2_T6_health/README.md)
 - [2026-11-25 M2-T5 导出任务（组帧 + UART 非阻塞）](sessions/2026-11-25_12_m2_t5.md)
 - [M2-T5 构建证据](build/2026-11-25_m2t5_evidence.md)｜[T5 帧解析/测量](measurements/2026-11-25_M2_T5_export/README.md)
 - [2026-11-25 M2-T4 窗口任务 + 双缓冲](sessions/2026-11-25_11_m2_t4.md)

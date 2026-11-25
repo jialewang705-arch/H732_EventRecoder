@@ -1,116 +1,243 @@
 /**
  * @file    task_health.c
- * @brief   M2-T3：健康监测任务（每秒打印采集/触发/队列/栈水位/堆）。
+ * @brief   M2-T6：健康监测任务（每秒一行，整行一次性发送，避免与帧导出交错）。
  *
- * 只有健康任务写串口（避免多个任务争用 UART）；T6 再扩展 CPU 占用/看门狗等。
+ * 指标定义（避免误读）：
+ *  - cpu：FreeRTOS runtime stats（DWT CYCCNT）计算的“非 idle 任务时间占比”。
+ *    ISR 时间会被 FreeRTOS 计入被打断的任务（通常是 idle），因此它不是精确的 CPU/ISR 占用；
+ *    只用于趋势参考，导出期间 ISR 负载不会完整反映在这个数字里。
+ *  - hz：相邻两次 HEALTH 之间的 ring produced 差值按实际 tick 换算，不是固定 1 s 假设。
+ *  - 队列 max：生产者侧（ISR 用 FromISR API）采样的近似高水位；FreeRTOS 10.3.1 无队列高水位 API。
+ *  - logdrop：导出 23 KB 帧期间健康日志等不到发送锁而丢弃的次数（按设计）。
  */
 #include "app_rtos_internal.h"
 
+#include <string.h>
+
 #include "main.h"
 #include "app_m1.h"
+#include "app_uart.h"
 #include "button.h"
+
+#define HEALTH_LINE_MAX 640U
+
+static char s_line[HEALTH_LINE_MAX];
+static uint32_t s_len;
+
+/* 不让编译器把字符串/数字追加函数内联到每个调用点（否则代码体积会爆） */
+static void hl_reset(void) __attribute__((noinline));
+static void hl_str(const char *s) __attribute__((noinline));
+static void hl_u32(uint32_t v) __attribute__((noinline));
+
+static void hl_reset(void)
+{
+    s_len = 0U;
+    s_line[0] = '\0';
+}
+
+static void hl_str(const char *s)
+{
+    while ((*s != '\0') && (s_len < (HEALTH_LINE_MAX - 1U))) {
+        s_line[s_len++] = *s++;
+    }
+    s_line[s_len] = '\0';
+}
+
+static void hl_u32(uint32_t v)
+{
+    char buf[11];
+    uint32_t pos = sizeof(buf) - 1U;
+    buf[pos] = '\0';
+    do {
+        buf[--pos] = (char)('0' + (v % 10U));
+        v /= 10U;
+    } while (v != 0U);
+    hl_str(&buf[pos]);
+}
+
+static char task_state_char(TaskHandle_t task)
+{
+    switch (eTaskGetState(task)) {
+        case eRunning:   return 'R';
+        case eReady:     return 'r';
+        case eBlocked:   return 'B';
+        case eSuspended: return 'S';
+        case eDeleted:   return 'D';
+        default:         return '?';
+    }
+}
 
 void task_health(void *arg)
 {
     TickType_t last_wake;
     uint32_t led = 0U;
+    uint32_t prev_produced = 0U;
+    uint32_t prev_idle_rt = 0U;
+    uint32_t prev_total_rt = 0U;
+    TickType_t prev_tick = 0U;
+    uint32_t cpu_last = 0U;
+    uint8_t first = 1U;
     app_m1_src_stats_t src;
+    char states[8];
 
     (void)arg;
     last_wake = xTaskGetTickCount();
+    prev_tick = last_wake;
 
     for (;;) {
+        uint32_t cpu_pct;
+        uint32_t rate_hz = 0U;
+        TickType_t now_tick;
+        TickType_t dt_ticks;
+        uint32_t dt_ms;
+        uint32_t idle_rt_now;
+        uint32_t total_rt_now;
+
         led ^= 1U;
         HAL_GPIO_WritePin(LD1_GREEN_GPIO_Port, LD1_GREEN_Pin,
                           (led != 0U) ? GPIO_PIN_SET : GPIO_PIN_RESET);
 
         app_m1_get_src_stats(&src);
 
-        app_rtos_log_str("HEALTH t=");
-        app_rtos_log_u32((uint32_t)xTaskGetTickCount());
-        app_rtos_log_str(" hal=");
-        app_rtos_log_u32((uint32_t)HAL_GetTick());
-        app_rtos_log_str(" heap=");
-        app_rtos_log_u32((uint32_t)xPortGetFreeHeapSize());
-        app_rtos_log_str(" min=");
-        app_rtos_log_u32((uint32_t)xPortGetMinimumEverFreeHeapSize());
+        now_tick = xTaskGetTickCount();
+        dt_ticks = now_tick - prev_tick;
+        dt_ms = (uint32_t)dt_ticks; /* 1 tick = 1 ms */
 
-        app_rtos_log_str(" | ring p=");
-        app_rtos_log_u32(src.produced);
-        app_rtos_log_str(" ovw=");
-        app_rtos_log_u32(src.overwritten);
-        app_rtos_log_str(" isr=");
-        app_rtos_log_u32(src.isr_count);
+        idle_rt_now = ulTaskGetIdleRunTimeCounter();
+        total_rt_now = rtos_run_time_get();
+        cpu_pct = cpu_last;
+        if ((first == 0U) && (dt_ms >= 500U)) {
+            uint32_t d_idle = idle_rt_now - prev_idle_rt;
+            uint32_t d_total = total_rt_now - prev_total_rt;
+            if (d_total != 0U) {
+                cpu_pct = (uint32_t)(100ULL - ((100ULL * (uint64_t)d_idle) / (uint64_t)d_total));
+                cpu_last = cpu_pct;
+            }
+            rate_hz = (uint32_t)(((uint64_t)(src.produced - prev_produced) * 1000ULL) /
+                                 (uint64_t)dt_ms);
+        }
+        prev_idle_rt = idle_rt_now;
+        prev_total_rt = total_rt_now;
+        prev_produced = src.produced;
+        prev_tick = now_tick;
+        first = 0U;
 
-        app_rtos_log_str(" | trig q=");
-        app_rtos_log_u32(g_trigger_queued);
-        app_rtos_log_str(" rx=");
-        app_rtos_log_u32(g_trigger_rx);
-        app_rtos_log_str(" drop=");
-        app_rtos_log_u32(g_trigger_drops);
+        states[0] = task_state_char(g_task_acq);
+        states[1] = task_state_char(g_task_cmd);
+        states[2] = task_state_char(g_task_window);
+        states[3] = task_state_char(g_task_export);
+        states[4] = task_state_char(g_task_health);
+        states[5] = '\0';
 
-        app_rtos_log_str(" uart b=");
-        app_rtos_log_u32(g_uart_rx_bytes);
-        app_rtos_log_str(" drop=");
-        app_rtos_log_u32(g_uart_rx_drops);
-        app_rtos_log_str(" err=");
-        app_rtos_log_u32(g_uart_errors);
-        app_rtos_log_str(" btn=");
-        app_rtos_log_u32(button_press_count());
+        hl_reset();
+        hl_str("HEALTH t=");
+        hl_u32((uint32_t)now_tick);
+        hl_str(" hal=");
+        hl_u32((uint32_t)HAL_GetTick());
+        hl_str(" dt=");
+        hl_u32(dt_ms);
+        hl_str("ms cpu=");
+        hl_u32(cpu_pct);
+        hl_str("% heap=");
+        hl_u32((uint32_t)xPortGetFreeHeapSize());
+        hl_str(" min=");
+        hl_u32((uint32_t)xPortGetMinimumEverFreeHeapSize());
 
-        app_rtos_log_str(" | win rd=");
-        app_rtos_log_u32(g_window_ready);
-        app_rtos_log_str(" ok=");
-        app_rtos_log_u32(g_window_ok);
-        app_rtos_log_str(" bad=");
-        app_rtos_log_u32(g_window_bad);
-        app_rtos_log_str(" drop=");
-        app_rtos_log_u32(g_window_drop);
-        app_rtos_log_str(" exp=");
-        app_rtos_log_u32(g_export_done);
-        app_rtos_log_str(" ok=");
-        app_rtos_log_u32(g_export_ok);
-        app_rtos_log_str(" to=");
-        app_rtos_log_u32(g_export_timeout);
-        app_rtos_log_str(" err=");
-        app_rtos_log_u32(g_export_err);
-        app_rtos_log_str(" logdrop=");
-        app_rtos_log_u32(g_uart_log_drops);
-        app_rtos_log_str(" last=");
-        app_rtos_log_u32(g_last_win_first);
-        app_rtos_log_str("-");
-        app_rtos_log_u32(g_last_win_last);
+        hl_str(" | hwm A");
+        hl_u32((uint32_t)uxTaskGetStackHighWaterMark(g_task_acq));
+        hl_str(" C");
+        hl_u32((uint32_t)uxTaskGetStackHighWaterMark(g_task_cmd));
+        hl_str(" W");
+        hl_u32((uint32_t)uxTaskGetStackHighWaterMark(g_task_window));
+        hl_str(" E");
+        hl_u32((uint32_t)uxTaskGetStackHighWaterMark(g_task_export));
+        hl_str(" H");
+        hl_u32((uint32_t)uxTaskGetStackHighWaterMark(NULL));
+        hl_str(" I");
+        hl_u32((uint32_t)uxTaskGetStackHighWaterMark(xTaskGetIdleTaskHandle()));
 
-        app_rtos_log_str(" | acq=");
-        app_rtos_log_u32(g_acq_loops);
-        app_rtos_log_str("(");
-        app_rtos_log_u32((uint32_t)uxTaskGetStackHighWaterMark(g_task_acq));
-        app_rtos_log_str(") cmd=");
-        app_rtos_log_u32(g_cmd_loops);
-        app_rtos_log_str("(");
-        app_rtos_log_u32((uint32_t)uxTaskGetStackHighWaterMark(g_task_cmd));
-        app_rtos_log_str(") win=");
-        app_rtos_log_u32(g_window_loops);
-        app_rtos_log_str("(");
-        app_rtos_log_u32((uint32_t)uxTaskGetStackHighWaterMark(g_task_window));
-        app_rtos_log_str(") exp=");
-        app_rtos_log_u32(g_export_loops);
-        app_rtos_log_str("(");
-        app_rtos_log_u32((uint32_t)uxTaskGetStackHighWaterMark(g_task_export));
-        app_rtos_log_str(")");
+        hl_str(" | ring p=");
+        hl_u32(src.produced);
+        hl_str(" ovw=");
+        hl_u32(src.overwritten);
+        hl_str(" isr=");
+        hl_u32(src.isr_count);
+        hl_str(" hz=");
+        hl_u32(rate_hz);
 
-        app_rtos_log_str(" | q smp=");
-        app_rtos_log_u32((uint32_t)uxQueueMessagesWaiting(g_q_sample_ts));
-        app_rtos_log_u32((uint32_t)uxQueueSpacesAvailable(g_q_sample_ts));
-        app_rtos_log_str(" uartq=");
-        app_rtos_log_u32((uint32_t)uxQueueMessagesWaiting(g_q_uart_rx));
-        app_rtos_log_u32((uint32_t)uxQueueSpacesAvailable(g_q_uart_rx));
-        app_rtos_log_str(" free=");
-        app_rtos_log_u32((uint32_t)uxQueueMessagesWaiting(g_q_free_slots));
-        app_rtos_log_u32((uint32_t)uxQueueSpacesAvailable(g_q_free_slots));
-        app_rtos_log_str(" led=");
-        app_rtos_log_u32(led);
-        app_rtos_log_str("\r\n");
+        hl_str(" | q smp=");
+        hl_u32((uint32_t)uxQueueMessagesWaiting(g_q_sample_ts));
+        hl_str("/");
+        hl_u32(g_q_sample_max);
+        hl_str(" uart=");
+        hl_u32((uint32_t)uxQueueMessagesWaiting(g_q_uart_rx));
+        hl_str("/");
+        hl_u32(g_q_uart_max);
+        hl_str(" trig=");
+        hl_u32((uint32_t)uxQueueMessagesWaiting(g_q_trigger));
+        hl_str("/");
+        hl_u32(g_q_trigger_max);
+        hl_str(" exp=");
+        hl_u32((uint32_t)uxQueueMessagesWaiting(g_q_export));
+        hl_str("/");
+        hl_u32(g_q_export_max);
+        hl_str(" free=");
+        hl_u32((uint32_t)uxQueueMessagesWaiting(g_q_free_slots));
+
+        hl_str(" | trig q=");
+        hl_u32(g_trigger_queued);
+        hl_str(" rx=");
+        hl_u32(g_trigger_rx);
+        hl_str(" drop=");
+        hl_u32(g_trigger_drops);
+        hl_str(" | uart b=");
+        hl_u32(g_uart_rx_bytes);
+        hl_str(" drop=");
+        hl_u32(g_uart_rx_drops);
+        hl_str(" err=");
+        hl_u32(g_uart_errors);
+        hl_str(" btn=");
+        hl_u32(button_press_count());
+
+        hl_str(" | win rd=");
+        hl_u32(g_window_ready);
+        hl_str(" ok=");
+        hl_u32(g_window_ok);
+        hl_str(" bad=");
+        hl_u32(g_window_bad);
+        hl_str(" drop=");
+        hl_u32(g_window_drop);
+
+        hl_str(" | exp done=");
+        hl_u32(g_export_done);
+        hl_str(" ok=");
+        hl_u32(g_export_ok);
+        hl_str(" to=");
+        hl_u32(g_export_timeout);
+        hl_str(" err=");
+        hl_u32(g_export_err);
+        hl_str(" logdrop=");
+        hl_u32(g_uart_log_drops);
+        hl_str(" last=");
+        hl_u32(g_last_win_first);
+        hl_str("-");
+        hl_u32(g_last_win_last);
+
+        hl_str(" | st=");
+        hl_str(states);
+        hl_str(" acq=");
+        hl_u32(g_acq_loops);
+        hl_str(" cmd=");
+        hl_u32(g_cmd_loops);
+        hl_str(" win=");
+        hl_u32(g_window_loops);
+        hl_str(" exp=");
+        hl_u32(g_export_loops);
+        hl_str(" led=");
+        hl_u32(led);
+        hl_str("\r\n");
+
+        app_uart_log((const uint8_t *)s_line, (uint16_t)s_len);
 
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(1000U));
     }

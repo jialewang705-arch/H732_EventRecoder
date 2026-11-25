@@ -12,6 +12,10 @@ void task_acq(void *arg)
     (void)arg;
     for (;;) {
         if (xQueueReceive(g_q_sample_ts, &ts_us, pdMS_TO_TICKS(1000)) == pdPASS) {
+            UBaseType_t n = uxQueueMessagesWaiting(g_q_sample_ts);
+            if ((uint32_t)n > g_q_sample_max) {
+                g_q_sample_max = (uint32_t)n;
+            }
             app_m1_produce_sample(ts_us);
             g_acq_loops++;
         }

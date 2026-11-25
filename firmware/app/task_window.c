@@ -47,6 +47,12 @@ void task_window(void *arg)
             g_window_loops++;
             continue;
         }
+        {
+            UBaseType_t n = uxQueueMessagesWaiting(g_q_trigger);
+            if ((uint32_t)n > g_q_trigger_max) {
+                g_q_trigger_max = (uint32_t)n;
+            }
+        }
         g_trigger_rx++;
 
         /* 没有空闲槽位（export 还没归还）→ 丢弃本次触发 */

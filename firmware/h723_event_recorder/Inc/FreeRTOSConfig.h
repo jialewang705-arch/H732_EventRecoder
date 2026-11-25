@@ -63,7 +63,16 @@ extern uint32_t SystemCoreClock;
 #define configUSE_MALLOC_FAILED_HOOK            0
 #define configUSE_TRACE_FACILITY                1
 #define configUSE_STATS_FORMATTING_FUNCTIONS    0
-#define configGENERATE_RUN_TIME_STATS           0
+#define configGENERATE_RUN_TIME_STATS           1
+
+/*
+ * T6：用 Cortex-M7 的 DWT CYCCNT 做 runtime stats 的时基（无额外定时器）。
+ * 这两个函数在 firmware/app/app_rtos.c 里实现；DWT 在调度器启动时初始化。
+ */
+extern void rtos_run_time_init(void);
+extern uint32_t rtos_run_time_get(void);
+#define portCONFIGURE_TIMER_FOR_RUN_TIME_STATS() rtos_run_time_init()
+#define portGET_RUN_TIME_COUNTER_VALUE()         rtos_run_time_get()
 #define configUSE_NEWLIB_REENTRANT              0
 #define configENABLE_BACKWARD_COMPATIBILITY     0
 #define configNUM_THREAD_LOCAL_STORAGE_POINTERS 0

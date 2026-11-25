@@ -1,0 +1,28 @@
+# M2-T6 map excerpt (fw 0.7.6-rtos-t6)
+
+app_m1.o(.text.app_m1_init) refers to app_m1.o(.bss.s_ring_storage) for s_ring_storage
+app_m1.o(.text.app_m1_init_streaming) refers to app_m1.o(.bss.s_ring_storage) for s_ring_storage
+task_window.o(.text.task_window) refers to task_window.o(.bss.s_storage) for s_storage
+task_export.o(.text.task_export) refers to task_export.o(.bss.s_frame) for s_frame
+task_health.o(.text.task_health) refers to task_health.o(.bss.s_line) for s_line
+task_health.o(.text.hl_reset) refers to task_health.o(.bss.s_line) for s_line
+task_health.o(.text.hl_str) refers to task_health.o(.bss.s_line) for s_line
+heap_4.o(.text.pvPortMalloc) refers to heap_4.o(.bss.ucHeap) for ucHeap
+s_line                                   0x20000408   Data         640  task_health.o(.bss.s_line)
+[Anonymous Symbol]                       0x20000408   Section        0  task_health.o(.bss.s_line)
+s_frame                                  0x24000000   Data       23088  task_export.o(.bss.s_frame)
+[Anonymous Symbol]                       0x24000000   Section        0  task_export.o(.bss.s_frame)
+s_ring_storage                           0x24005a30   Data       98304  app_m1.o(.bss.s_ring_storage)
+[Anonymous Symbol]                       0x24005a30   Section        0  app_m1.o(.bss.s_ring_storage)
+s_storage                                0x2401da30   Data       46080  task_window.o(.bss.s_storage)
+[Anonymous Symbol]                       0x2401da30   Section        0  task_window.o(.bss.s_storage)
+ucHeap                                   0x24028e30   Data       32768  heap_4.o(.bss.ucHeap)
+[Anonymous Symbol]                       0x24028e30   Section        0  heap_4.o(.bss.ucHeap)
+0x20000408        -       0x00000280   Zero   RW         1428    .bss.s_line         task_health.o
+Execution Region RW_IRAM2 (Exec base: 0x24000000, Load base: 0x08008318, Size: 0x00030e30, Max: 0x00050000, ABSOLUTE)
+0x24000000        -       0x00005a30   Zero   RW         1409    .bss.s_frame        task_export.o
+0x24005a30        -       0x00018000   Zero   RW         1112    .bss.s_ring_storage  app_m1.o
+0x2401da30        -       0x0000b400   Zero   RW         1397    .bss.s_storage      task_window.o
+0x24028e30        -       0x00008000   Zero   RW         1797    .bss.ucHeap         heap_4.o
+Total RW  Size (RW Data + ZI Data)            203648 ( 198.88kB)
+Total ROM Size (Code + RO Data + RW Data)      33556 (  32.77kB)

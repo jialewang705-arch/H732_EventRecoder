@@ -85,6 +85,12 @@ extern volatile uint32_t g_uart_log_drops;  /* 健康日志因等不到发送锁
 extern volatile uint32_t g_last_win_first;  /* 最近一次窗口首 seq */
 extern volatile uint32_t g_last_win_last;   /* 最近一次窗口末 seq */
 
+/* ---- 队列高水位（T6，任务上下文采样） ---- */
+extern volatile uint32_t g_q_sample_max;
+extern volatile uint32_t g_q_trigger_max;
+extern volatile uint32_t g_q_uart_max;
+extern volatile uint32_t g_q_export_max;
+
 /* ---- 任务句柄（用于栈高水位查询） ---- */
 extern TaskHandle_t g_task_acq;
 extern TaskHandle_t g_task_cmd;

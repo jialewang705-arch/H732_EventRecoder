@@ -34,7 +34,11 @@ M1 验收报告（`records/acceptance/2026-11-25_M1_acceptance.md`）、ADR-0008
       单帧解析 CRC ok、seq 241..1200、239.98 Hz；双帧均 ok；导出期间采集 `ovw=0`；
       AXI 余量 127,440 B。证据 `records/build/2026-11-25_m2t5_evidence.md`、
       `records/sessions/2026-11-25_12_m2_t5.md`
-- [ ] T6 健康监测
+- [x] **T6 健康监测**（2026-11-25）：DWT CYCCNT runtime stats；health 自身/idle HWM、heap min、
+      队列近似高水位（FromISR/任务侧采样）、任务状态、按 dt 的速率；健康行整行缓冲一次发送
+      （修复 T5 的日志混帧隐患）；CPU 口径/局限已写明。Code 32,550 / ZI 203,624 B，
+      AXI 余量 127,440 B。证据 `records/build/2026-11-25_m2t6_evidence.md`、
+      `records/sessions/2026-11-25_13_m2_t6.md`
 - [ ] T7 验收与回归
 - [ ] T8 文档/tag `m2`
 

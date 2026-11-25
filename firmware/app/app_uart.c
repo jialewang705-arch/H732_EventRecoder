@@ -96,6 +96,11 @@ void USART3_IRQHandler(void)
         g_uart_rx_bytes++;
         if (xQueueSendFromISR(g_q_uart_rx, &byte, &woken) != pdPASS) {
             g_uart_rx_drops++;
+        } else {
+            UBaseType_t n = uxQueueMessagesWaitingFromISR(g_q_uart_rx);
+            if ((uint32_t)n > g_q_uart_max) {
+                g_q_uart_max = (uint32_t)n;
+            }
         }
         vTaskNotifyGiveFromISR(g_task_cmd, &woken);
     }

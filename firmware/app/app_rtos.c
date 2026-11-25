@@ -40,6 +40,24 @@ volatile uint32_t g_uart_log_drops = 0U;
 volatile uint32_t g_last_win_first = 0U;
 volatile uint32_t g_last_win_last = 0U;
 
+volatile uint32_t g_q_sample_max = 0U;
+volatile uint32_t g_q_trigger_max = 0U;
+volatile uint32_t g_q_uart_max = 0U;
+volatile uint32_t g_q_export_max = 0U;
+
+/* ---- T6：runtime stats 时基（DWT CYCCNT） ---- */
+void rtos_run_time_init(void)
+{
+    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+    DWT->CYCCNT = 0U;
+    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+}
+
+uint32_t rtos_run_time_get(void)
+{
+    return DWT->CYCCNT;
+}
+
 SemaphoreHandle_t g_uart_tx_done = NULL;
 SemaphoreHandle_t g_uart_tx_mutex = NULL;
 
@@ -156,9 +174,15 @@ static void app_button_isr_hook(void)
 static void app_rtos_sample_isr(uint64_t ts_us)
 {
     BaseType_t woken = pdFALSE;
+    UBaseType_t n;
 
     if (xQueueSendFromISR(g_q_sample_ts, &ts_us, &woken) != pdPASS) {
         g_acq_ts_drops++;
+    } else {
+        n = uxQueueMessagesWaitingFromISR(g_q_sample_ts);
+        if ((uint32_t)n > g_q_sample_max) {
+            g_q_sample_max = (uint32_t)n;
+        }
     }
     portYIELD_FROM_ISR(woken);
 }

@@ -13,11 +13,11 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-25：M1 完成，M2-T5 完成）
+## 当前状态（2026-11-25：M1 完成，M2-T6 完成）
 **M0 与 M1 均已验收**；tag：`m0-build-only` → `m0`（M0）→ **`m1`（M1，2026-11-25）**。
-master 固件 **0.7.5-rtos-t5**（FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz；UART/B1→cmd→trigger；
-window 双缓冲 960 条；export 组 23,088 B 帧 + UART IT 非阻塞发送，主机解析 CRC/seq/ts 通过）。
-下一阶段：**M2-T6**（健康监测完善：health 自身 HWM/CPU/队列水位/计数器处置）。
+master 固件 **0.7.6-rtos-t6**（FreeRTOS + TIM7 + 5 任务/队列；采集 240 Hz；UART/B1→cmd→trigger；
+window 双缓冲；23,088 B 帧 + UART IT 非阻塞；健康行整行原子输出）。
+下一阶段：**M2-T7**（验收与 M1 回归：慢消费者/风暴/10 min 长稳/复位/物理 B1 帧）。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
 
@@ -90,14 +90,14 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（12 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：M2-T6 健康监测完善
-1. **T5 已完成**（2026-11-25）：export 组 23,088 B 帧 + UART IT 非阻塞（TXE/TC 中断+完成信号量+
-   发送互斥）；主机解析单帧/双帧 CRC/seq/ts 全部通过；导出期间采集 `ovw=0`
-   （证据 `records/build/2026-11-25_m2t5_evidence.md`）。
-2. **T6**：健康行补 health 自身栈 HWM、heap 最低水位、队列高水位、任务状态；统计 idle/CPU 计数
-   与采集/导出速率；明确 timeout/err/logdrop 的处置；为 T7 验收脚本化做准备。
-3. 之后 T7–T8（慢消费者/风暴/长稳/M1 回归 + 文档/tag `m2`）；先设计后改代码，
-   每个可验收小步停下给证据。
+## 下一步（唯一）：M2-T7 验收与 M1 回归
+1. **T6 已完成**（2026-11-25）：DWT CYCCNT runtime stats；health/idle HWM、队列近似高水位、
+   任务状态、按 dt 速率；健康行整行原子发送（修复 T5 日志混帧）；Code 32,550 / ZI 203,624 B
+   （证据 `records/build/2026-11-25_m2t6_evidence.md`）。
+2. **T7**：脚本化慢消费者/触发风暴/10 min 长稳/复位 boot_id/帧 CRC-seq 校验；
+   M1 回归（960 条窗口/协议/parser/240 Hz）；物理 B1 触发一帧（验 flags）；
+   汇总 M2-A1–A8，未验证项如实标注。
+3. 之后 T8（文档/归档/tag `m2`）；先测量后结论，每个可验收小步停下给证据。
 
 ## 快速命令
 ```bat
