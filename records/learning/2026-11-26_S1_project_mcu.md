@@ -627,6 +627,28 @@ cpu=100% 的指标根因（ISSUE-0007）、T0 D2 绝对段导致 Partial 烧录�
 
 > 把答案直接回复我（可以只写关键词），我按你的答案补讲；答不出的标记出来，不用猜。
 
+A：
+（1）1s115200bit，一个字节包含起止2字节+8个数据字节=10字节，23088*10/115200=2.004s，2个缓冲区，所以上限设置为4s
+（2）960/240 =4s ，4096 / 240 = 17.067s
+（3）分别指系统时钟、TIM2时钟、APB2外设时钟、AXI时钟，因为DWT CYCCNT定义的是CPU的心跳
+HSI 64 MHz
+  └─ PLL1: M=4, N=12, P=1
+       VCO = 64/4 × 12 = 192 MHz
+       SYSCLK = 192 MHz
+         ├─ CPU/Cortex 时钟 = 192 MHz   （DWT CYCCNT 按这个计数）
+         ├─ D1CPRE /1 = 192 MHz
+         │    └─ HPRE /2 → HCLK/AXI = 96 MHz
+         ├─ APB1 /2 = 48 MHz
+         │    ├─ USART3 时钟 = 48 MHz（115200 波特率）
+         │    └─ TIM2 定时器时钟 = 96 MHz（APB1 定时器 ×2）
+         └─ APB2 /2 = 48 MHz
+（4）`__main`（拷贝 .data、清零 .bss、C 库初始化）→ main；之后 HAL_Init/时钟/外设/RTOS
+（5）DTCM、AXI、AXI，因为s_frame是状态需要读取和写入，DTCM 快、无 cache，适合 CPU 写帧，ring/window 大块放 AXI
+（6）因为SysTick修改为RTOS时钟了不再是系统时钟，HAL 时基改用TIM7定时器
+（7）`sync_keil_sources.ps1`把源文件组/IncludePath 注入 uvprojx，CubeMX 重新生成后需要重跑脚本
+（8） 地址区域选择错误 ，T5 用 scatter/MPU 正规处理的
+
+
 ## 10. 本阶段必须记住的 6 句话
 
 1. 项目是“240 Hz 采样 → 环缓存 → 触发窗口 → 23,088 B 帧 → UART/TCP”。
