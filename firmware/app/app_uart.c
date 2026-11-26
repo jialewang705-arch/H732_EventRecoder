@@ -19,6 +19,9 @@ static const uint8_t *s_tx_buf = 0;
 static uint16_t s_tx_len = 0U;
 static volatile uint16_t s_tx_idx = 0U;
 static volatile uint8_t s_tx_active = 0U;
+static volatile uint8_t s_test_stall_tc = 0U;
+volatile uint32_t g_uart_test_stall_req = 0U;
+volatile uint32_t g_uart_test_stall_hits = 0U;
 
 void app_uart_rx_init(void)
 {
@@ -84,6 +87,12 @@ void app_uart_abort_tx(void)
     s_tx_idx = 0U;
 }
 
+void app_uart_test_stall_tc_once(void)
+{
+    s_test_stall_tc = 1U;
+    g_uart_test_stall_req++;
+}
+
 void USART3_IRQHandler(void)
 {
     BaseType_t woken = pdFALSE;
@@ -123,7 +132,13 @@ void USART3_IRQHandler(void)
         s_tx_buf = 0;
         s_tx_len = 0U;
         s_tx_idx = 0U;
-        (void)xSemaphoreGiveFromISR(g_uart_tx_done, &woken);
+        if (s_test_stall_tc != 0U) {
+            /* M2-A5 注入：完整发完但不 give 完成信号，让 export 走 4 s 超时路径 */
+            s_test_stall_tc = 0U;
+            g_uart_test_stall_hits++;
+        } else {
+            (void)xSemaphoreGiveFromISR(g_uart_tx_done, &woken);
+        }
     }
 
     /* ---- 错误 ---- */

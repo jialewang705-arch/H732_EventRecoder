@@ -1,6 +1,7 @@
-# ISSUE-0007：B1 触发帧后 health `cpu` 显示 92%（待排查）
+# ISSUE-0007：B1 触发帧后 health `cpu` 显示 92%（待物理按键复现）
 
-状态：**开放（2026-11-25）**。不影响 B1 帧/窗口/导出的数据正确性。
+状态：**开放（2026-11-26 更新）**。不影响 B1 帧/窗口/导出的数据正确性。
+2026-11-26 在 `0.8.2-rtos-m2diag` 上用软件模拟与引脚级 B1 注入均**未复现**；需物理 B1 按键最终确认。
 
 ## 现象
 
@@ -18,6 +19,21 @@
 - FreeRTOS 10.3.1 的 runtime stats 对 32 位计数器回绕**没有完整保护**（tasks.c 里
   `if(ulTotalRunTime > ulTaskSwitchedInTime)` 的 else 分支只做 coverage marker），
   回绕时可能丢一个统计段；CYCCNT @480 MHz 约 8.95 s 回绕一次。
+
+## 2026-11-26 排查进展（未复现，收窄范围）
+
+在当前 `0.8.2-rtos-m2diag`（M3-T1a + M2 诊断钩子）上加入 `rt i=<idle_delta> t=<total_delta>` 原始计数后：
+
+1. **软件模拟按键**（UART `'B'` → `send_trigger(button)`）：cpu 4–5%，`rt i≈184M / t≈192M`；
+2. **引脚级注入**（pyocd 临时把 PC13 设为输出并拉高 200 ms，恢复输入；`btn=1`、导出 `ok=1`）：
+   cpu 仍 5%，`rt i≈184M / t≈192M`；
+3. 同 boot 的 UART `'T'` 帧对照：cpu 5%，原始计数正常。
+
+结论：
+- 当前固件下，软件/引脚级 B1 路径**不产生持续高 cpu**；92% 更可能是 **0.7.6 时期统计口径/回绕**，
+  或只在**机械按键抖动/长按**时出现；
+- **保持开放**，需物理 B1 按键在当前固件上再抓一次 `rt i/t` 才能下结论；不能声称已修复。
+- 记录：`records/measurements/2026-11-26_M2_diag/`（`issue7_sim_raw.bin`、`issue7_pin_b1_raw.bin`）。
 
 ## 待验证假设
 

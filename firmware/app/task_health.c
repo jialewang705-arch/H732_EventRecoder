@@ -92,6 +92,8 @@ void task_health(void *arg)
         uint32_t dt_ms;
         uint32_t idle_rt_now;
         uint32_t total_rt_now;
+        uint32_t d_idle = 0U;
+        uint32_t d_total = 0U;
 
         led ^= 1U;
         HAL_GPIO_WritePin(LD1_GREEN_GPIO_Port, LD1_GREEN_Pin,
@@ -107,8 +109,8 @@ void task_health(void *arg)
         total_rt_now = rtos_run_time_get();
         cpu_pct = cpu_last;
         if ((first == 0U) && (dt_ms >= 500U)) {
-            uint32_t d_idle = idle_rt_now - prev_idle_rt;
-            uint32_t d_total = total_rt_now - prev_total_rt;
+            d_idle = idle_rt_now - prev_idle_rt;
+            d_total = total_rt_now - prev_total_rt;
             if (d_total != 0U) {
                 cpu_pct = (uint32_t)(100ULL - ((100ULL * (uint64_t)d_idle) / (uint64_t)d_total));
                 cpu_last = cpu_pct;
@@ -138,7 +140,11 @@ void task_health(void *arg)
         hl_u32(dt_ms);
         hl_str("ms cpu=");
         hl_u32(cpu_pct);
-        hl_str("% heap=");
+        hl_str("% rt i=");
+        hl_u32(d_idle);
+        hl_str(" t=");
+        hl_u32(d_total);
+        hl_str(" heap=");
         hl_u32((uint32_t)xPortGetFreeHeapSize());
         hl_str(" min=");
         hl_u32((uint32_t)xPortGetMinimumEverFreeHeapSize());
@@ -198,6 +204,10 @@ void task_health(void *arg)
         hl_u32(g_uart_errors);
         hl_str(" btn=");
         hl_u32(button_press_count());
+        hl_str(" inj=");
+        hl_u32(g_uart_test_stall_req);
+        hl_str("/");
+        hl_u32(g_uart_test_stall_hits);
 
         hl_str(" | win rd=");
         hl_u32(g_window_ready);

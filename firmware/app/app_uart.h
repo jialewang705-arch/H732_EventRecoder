@@ -30,6 +30,16 @@ uint32_t app_uart_send_async(const uint8_t *buf, uint16_t len);
 /** @brief 中止当前异步发送（超时/错误路径），清 TXE/TC 中断。 */
 void app_uart_abort_tx(void);
 
+/**
+ * @brief 测试钩子：下一次帧发送的 TC 完成中断不 give g_uart_tx_done，用于验证超时/恢复路径。
+ * @note  仅用于 M2-A5 故障注入；正常固件里由命令 'X' 触发，TC 中断里自清。
+ */
+void app_uart_test_stall_tc_once(void);
+
+/** @brief 测试钩子计数（A5 证据：请求次数/真正抑制 TC 完成次数）。 */
+extern volatile uint32_t g_uart_test_stall_req;
+extern volatile uint32_t g_uart_test_stall_hits;
+
 #ifdef __cplusplus
 }
 #endif

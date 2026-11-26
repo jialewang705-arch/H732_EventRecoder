@@ -8,6 +8,7 @@
  */
 #include "app_rtos_internal.h"
 
+#include "app_uart.h"
 #include "button.h"
 #include "timebase.h"
 
@@ -45,8 +46,14 @@ void task_cmd(void *arg)
         while (xQueueReceive(g_q_uart_rx, &byte, 0) == pdPASS) {
             if (byte == (uint8_t)'T') {
                 send_trigger(APP_TRIGGER_REASON_UART);
+            } else if (byte == (uint8_t)'X') {
+                /* M2-A5 故障注入：下一次帧发送的完成中断不唤醒 export（验证超时/恢复） */
+                app_uart_test_stall_tc_once();
+            } else if (byte == (uint8_t)'B') {
+                /* M2 调试：软件模拟按键触发（用于 ISSUE-0007 对照，不改物理按键路径） */
+                send_trigger(APP_TRIGGER_REASON_BUTTON);
             }
-            /* 其他字节暂忽略（T3 只保留 'T' 调试触发） */
+            /* 其他字节暂忽略 */
         }
 
         if (button_take_press(timebase_now_us()) != 0U) {
