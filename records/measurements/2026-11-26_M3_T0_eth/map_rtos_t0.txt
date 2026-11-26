@@ -1,0 +1,28 @@
+# M3-T0 map excerpt (fw 0.8.0-rtos-m3t0)
+
+task_health.o(.text.task_health) refers to task_health.o(.bss.s_line) for s_line
+task_health.o(.text.hl_reset) refers to task_health.o(.bss.s_line) for s_line
+task_health.o(.text.hl_str) refers to task_health.o(.bss.s_line) for s_line
+heap_4.o(.text.pvPortMalloc) refers to heap_4.o(.bss.ucHeap) for ucHeap
+eth_1.o(.text.eth_t0_probe) refers to eth_1.o(.bss.s_eth) for s_eth
+eth_1.o(.text.eth_t0_probe) refers to eth_1.o(.bss.s_tx_desc) for s_tx_desc
+eth_1.o(.text.eth_t0_probe) refers to eth_1.o(.bss.s_rx_desc) for s_rx_desc
+eth_1.o(.text.eth_handle) refers to eth_1.o(.bss.s_eth) for s_eth
+s_eth                                    0x20000610   Data         176  eth_1.o(.bss.s_eth)
+[Anonymous Symbol]                       0x20000610   Section        0  eth_1.o(.bss.s_eth)
+s_line                                   0x200006c4   Data         640  task_health.o(.bss.s_line)
+[Anonymous Symbol]                       0x200006c4   Section        0  task_health.o(.bss.s_line)
+s_rx_desc                                0x20000960   Data          96  eth_1.o(.bss.s_rx_desc)
+[Anonymous Symbol]                       0x20000960   Section        0  eth_1.o(.bss.s_rx_desc)
+s_tx_desc                                0x24029020   Data          96  eth_1.o(.bss.s_tx_desc)
+[Anonymous Symbol]                       0x24029020   Section        0  eth_1.o(.bss.s_tx_desc)
+ucHeap                                   0x24029080   Data       32768  heap_4.o(.bss.ucHeap)
+[Anonymous Symbol]                       0x24029080   Section        0  heap_4.o(.bss.ucHeap)
+0x20000610        -       0x000000b0   Zero   RW         1853    .bss.s_eth          eth_1.o
+0x200006c4        -       0x00000280   Zero   RW         1428    .bss.s_line         task_health.o
+0x20000960        -       0x00000060   Zero   RW         1856    .bss.s_rx_desc      eth_1.o
+Execution Region RW_IRAM2 (Exec base: 0x24000000, Load base: 0x08009480, Size: 0x00031084, Max: 0x00050000, ABSOLUTE)
+0x24029020        -       0x00000060   Zero   RW         1855    .bss.s_tx_desc      eth_1.o
+0x24029080        -       0x00008000   Zero   RW         1801    .bss.ucHeap         heap_4.o
+Total RW  Size (RW Data + ZI Data)            205068 ( 200.26kB)
+Total ROM Size (Code + RO Data + RW Data)      38012 (  37.12kB)

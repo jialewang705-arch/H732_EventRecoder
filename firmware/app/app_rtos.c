@@ -11,6 +11,7 @@
 #include "app_m1.h"
 #include "app_uart.h"
 #include "button.h"
+#include "eth.h"
 #include "tim6_sample.h"
 
 extern UART_HandleTypeDef huart3;
@@ -104,6 +105,19 @@ void app_rtos_log_u64(uint64_t v)
     app_rtos_log_str(&buf[pos]);
 }
 
+static void app_rtos_log_hex32(uint32_t v)
+{
+    static const char digits[] = "0123456789ABCDEF";
+    char buf[9];
+    uint32_t i;
+    for (i = 0U; i < 8U; i++) {
+        buf[7U - i] = digits[v & 0xFU];
+        v >>= 4U;
+    }
+    buf[8] = '\0';
+    app_rtos_log_str(buf);
+}
+
 static void rtos_fatal(const char *what)
 {
     app_rtos_log_str("RTOS INIT FAIL: ");
@@ -149,6 +163,31 @@ void app_rtos_init(void)
 
     /* M1 的环在 RTOS 下也要初始化；窗口缓冲由 window 任务自己管理（双缓冲） */
     app_m1_init_streaming();
+
+    /* M3-T0：ETH/PHY 最小探测（不启动 lwIP；link 可能因网线未接而 down） */
+    {
+        eth_t0_info_t eth;
+        (void)eth_t0_probe(&eth);
+        app_rtos_log_str("ETH t0 rc=");
+        app_rtos_log_u32(eth.hal_rc);
+        app_rtos_log_str(" phy=");
+        app_rtos_log_u32(eth.phy_addr);
+        app_rtos_log_str(" id=0x");
+        app_rtos_log_hex32(eth.phy_id1);
+        app_rtos_log_str("_0x");
+        app_rtos_log_hex32(eth.phy_id2);
+        app_rtos_log_str(" bsr=0x");
+        app_rtos_log_hex32(eth.bsr);
+        app_rtos_log_str(" lan=0x");
+        app_rtos_log_hex32(eth.lan_status);
+        app_rtos_log_str(" link=");
+        app_rtos_log_u32(eth.link_up);
+        app_rtos_log_str(" spd=");
+        app_rtos_log_u32(eth.speed);
+        app_rtos_log_str(" dup=");
+        app_rtos_log_u32(eth.duplex);
+        app_rtos_log_str("\r\n");
+    }
 
     create_task(task_acq, "acq", APP_TASK_ACQ_STACK, APP_TASK_ACQ_PRIO, &g_task_acq);
     create_task(task_cmd, "cmd", APP_TASK_CMD_STACK, APP_TASK_CMD_PRIO, &g_task_cmd);

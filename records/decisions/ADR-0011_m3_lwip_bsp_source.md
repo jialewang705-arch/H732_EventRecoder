@@ -32,17 +32,21 @@ M3 需要：
   M3-T0 再按构建需要复制/引用到工程（工程内 vendor 目录 gitignore）；
 - 校验清单：`records/environment/2026-11-25_lwip_bsp_manifest.txt`
   （539 文件 / 7,524,111 B / manifest SHA256 `8B3FC371…50D8`）；
-- **RTOS 适配路线**：使用 ST 的 `system/OS/sys_arch.c` + FreeRTOS 包内 **CMSIS-RTOS V1 wrapper**
-  （`Source/CMSIS_RTOS/cmsis_os.c/.h`），不重写 `sys_arch.c`；CMSIS-RTOS 仅作为 lwIP 的适配层，
-  我们的应用任务继续用 FreeRTOS 原生 API（两边共享同一内核）。若后续发现 V1 wrapper 与 V10.3.1 不兼容，
-  再评估原生 `sys_arch.c` 移植（记录 ADR）。
+- **RTOS 适配路线**：使用 ST 的 `system/OS/sys_arch.c` + FreeRTOS V10.3.1 包内 **CMSIS-RTOS V2 wrapper**
+  （`Source/CMSIS_RTOS_V2/cmsis_os2.c/.h`）；CMSIS-RTOS 仅作为 lwIP 的适配层，
+  我们的应用任务继续用 FreeRTOS 原生 API（两边共享同一内核）。
+  为兼容 wrapper 与我们的工程，T0 调整了 `FreeRTOSConfig.h`：
+  `configMAX_PRIORITIES=56`、`INCLUDE_xSemaphoreGetMutexHolder=1`、
+  `USE_CUSTOM_SYSTICK_HANDLER_IMPLEMENTATION=1`（SysTick 仍由 FreeRTOS port 提供）。
+  （原计划用 CMSIS-RTOS V1 wrapper；V1 有 4 个 unused-parameter 警告且与 V2 接口并存易混，
+  T0 编译验证后改用 V2。）
 - 参考例子：**`LwIP_HTTP_Server_Netconn_RTOS`**（NO_SYS=0 + FreeRTOS + netconn），
   而不是裸机 `LwIP_TCP_Echo_Server`（NO_SYS=1）。
 
 ## 代价/风险
 
-- ST 的 RTOS lwIP 例子基于 FreeRTOS V10.0.1 + CMSIS-RTOS V1；我们 V10.3.1 + 同一 wrapper 接口基本一致，
-  但需要 T0 编译/运行验证；
+- ST 的 RTOS lwIP 例子基于 FreeRTOS V10.0.1 + CMSIS-RTOS V1；我们改用 V10.3.1 + **CMSIS-RTOS V2**
+  wrapper（ST `sys_arch.c` 同时支持 V1/V2 条件编译），T0 已编译/链接通过；运行期在 T1 验证；
 - 例子时钟为 **HSE BYPASS 8 MHz（ST-LINK MCO）→ 520 MHz SYSCLK / 260 MHz HCLK**，
   我们当前是 HSI PLL 192 MHz；M3-T0 先在现有时钟下验证 ETH/RMII，不行再评估是否切 HSE（切换后需重跑
   M1/M2 回归，不能默默改）；

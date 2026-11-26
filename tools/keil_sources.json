@@ -1,11 +1,18 @@
 {
-  "_comment": "Keil uvprojx 自定义源码组清单；由 tools/sync_keil_sources.ps1 幂等注入（CubeMX 重新生成工程后重跑）。路径相对于 MDK-ARM 目录。",
+  "_comment": "Keil uvprojx \u81ea\u5b9a\u4e49\u6e90\u7801\u7ec4\u6e05\u5355\uff1b\u7531 tools/sync_keil_sources.ps1 \u5e42\u7b49\u6ce8\u5165\uff08CubeMX \u91cd\u65b0\u751f\u6210\u5de5\u7a0b\u540e\u91cd\u8dd1\uff09\u3002\u8def\u5f84\u76f8\u5bf9\u4e8e MDK-ARM \u76ee\u5f55\u3002",
   "include_paths": [
     "../../app",
     "../../protocol",
     "../../bsp",
     "../Middlewares/Third_Party/FreeRTOS/Source/include",
-    "../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F"
+    "../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F",
+    "../../net",
+    "../Drivers/BSP/Components/lan8742",
+    "../Drivers/BSP/Components/Common",
+    "../Middlewares/Third_Party/LwIP/src/include",
+    "../Middlewares/Third_Party/LwIP/system",
+    "../Middlewares/Third_Party/LwIP/system/arch",
+    "../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2"
   ],
   "groups": [
     {
@@ -63,6 +70,66 @@
         "../Middlewares/Third_Party/FreeRTOS/Source/stream_buffer.c",
         "../Middlewares/Third_Party/FreeRTOS/Source/portable/MemMang/heap_4.c",
         "../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/port.c"
+      ]
+    },
+    {
+      "name": "M3/Eth",
+      "files": [
+        "../../bsp/eth.c",
+        "../Drivers/BSP/Components/lan8742/lan8742.c",
+        "../Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_eth.c"
+      ]
+    },
+    {
+      "name": "M3/LwIP",
+      "files": [
+        "../Middlewares/Third_Party/LwIP/src/api/api_lib.c",
+        "../Middlewares/Third_Party/LwIP/src/api/api_msg.c",
+        "../Middlewares/Third_Party/LwIP/src/api/err.c",
+        "../Middlewares/Third_Party/LwIP/src/api/netbuf.c",
+        "../Middlewares/Third_Party/LwIP/src/api/netdb.c",
+        "../Middlewares/Third_Party/LwIP/src/api/netifapi.c",
+        "../Middlewares/Third_Party/LwIP/src/api/sockets.c",
+        "../Middlewares/Third_Party/LwIP/src/api/tcpip.c",
+        "../Middlewares/Third_Party/LwIP/src/core/def.c",
+        "../Middlewares/Third_Party/LwIP/src/core/dns.c",
+        "../Middlewares/Third_Party/LwIP/src/core/inet_chksum.c",
+        "../Middlewares/Third_Party/LwIP/src/core/init.c",
+        "../Middlewares/Third_Party/LwIP/src/core/ip.c",
+        "../Middlewares/Third_Party/LwIP/src/core/mem.c",
+        "../Middlewares/Third_Party/LwIP/src/core/memp.c",
+        "../Middlewares/Third_Party/LwIP/src/core/netif.c",
+        "../Middlewares/Third_Party/LwIP/src/core/pbuf.c",
+        "../Middlewares/Third_Party/LwIP/src/core/raw.c",
+        "../Middlewares/Third_Party/LwIP/src/core/stats.c",
+        "../Middlewares/Third_Party/LwIP/src/core/sys.c",
+        "../Middlewares/Third_Party/LwIP/src/core/tcp.c",
+        "../Middlewares/Third_Party/LwIP/src/core/tcp_in.c",
+        "../Middlewares/Third_Party/LwIP/src/core/tcp_out.c",
+        "../Middlewares/Third_Party/LwIP/src/core/timeouts.c",
+        "../Middlewares/Third_Party/LwIP/src/core/udp.c",
+        "../Middlewares/Third_Party/LwIP/src/core/ipv4/autoip.c",
+        "../Middlewares/Third_Party/LwIP/src/core/ipv4/dhcp.c",
+        "../Middlewares/Third_Party/LwIP/src/core/ipv4/etharp.c",
+        "../Middlewares/Third_Party/LwIP/src/core/ipv4/icmp.c",
+        "../Middlewares/Third_Party/LwIP/src/core/ipv4/igmp.c",
+        "../Middlewares/Third_Party/LwIP/src/core/ipv4/ip4.c",
+        "../Middlewares/Third_Party/LwIP/src/core/ipv4/ip4_addr.c",
+        "../Middlewares/Third_Party/LwIP/src/core/ipv4/ip4_frag.c",
+        "../Middlewares/Third_Party/LwIP/src/netif/ethernet.c",
+        "../Middlewares/Third_Party/LwIP/system/OS/sys_arch.c"
+      ]
+    },
+    {
+      "name": "M3/RtosPort",
+      "files": [
+        "../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.c"
+      ]
+    },
+    {
+      "name": "M3/Net",
+      "files": [
+        "../../net/sys_now.c"
       ]
     }
   ]

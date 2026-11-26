@@ -1,15 +1,14 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-25（M3 准备：依赖已补齐 + M3 计划草案）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`）；**M3 准备中**（依赖已补、计划待确认）；master 固件 0.7.6-rtos-t6。
+更新：2026-11-26（M3-T0 完成：依赖集成 + ETH/PHY 探测；网络适配器待接）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`）；**M3 进行中**（T0 完成，下一步 T1）；master 固件 0.8.0-rtos-m3t0。
 
 ## 一句话状态
 M0/M1/M2 均已验收归档。M1：240 Hz 合成源 → 96 KiB 环 → 960 条事件窗口 → 二进制帧 + CRC32 导出。
 **M2**：FreeRTOS + TIM7 + 5 任务/队列；UART/B1→cmd→trigger；window 双缓冲；export 23,088 B 帧
-UART IT 非阻塞；健康行原子输出。**验收**：601 s 长稳 239.98 Hz、19/19 帧通过、heap 稳定、
-M1 host tool 3/3 PASS、物理 B1 帧 PASS。归档 `records/releases/M2_2026-11-25/`，tag `m2`。
-**M3 准备**：lwIP 2.1.2 + BSP(LAN8742A) + Utilities + NUCLEO-H723ZG LwIP 示例已补（539 文件，
-manifest `8B3FC371…50D8`）；`docs/M3_PLAN.md` 草案完成（以太网/TCP 传输/断连恢复/Cache-DMA/验收），
-待确认 §12 默认项后从 **M3-T0** 开始。
+UART IT 非阻塞；健康行原子输出；验收/归档完成（tag `m2`）。
+**M3-T0 完成**：lwIP 2.1.2 + BSP 注入工程，AC6 **0 error 0 warning**；ETH `rc=0`，
+PHY 地址 0、ID `0x0007_0xC131`（LAN8742A），link=0（网线未接）；M2 回归 240 Hz/cpu 4% 正常。
+下一步 **M3-T1**：启动 lwIP（tcpip_thread/netif）+ ping/ARP；需要 USB-Ethernet 有线连接。
 **遗留**：A5 UART 超时 UNVERIFIED；ISSUE-0007（B1 后 cpu 指标）待排查。
 
 ## 已完成（有证据）
@@ -165,11 +164,19 @@ manifest `8B3FC371…50D8`）；`docs/M3_PLAN.md` 草案完成（以太网/TCP �
   ADR-0011（来源/版本/sys_arch 路线）、`docs/M3_PLAN.md`（T0–T8、M3-A1–A8、风险、待确认项）；
   ISSUE-0003 更新为基本解决。证据：`records/environment/2026-11-25_lwip_bsp_manifest.txt`、
   `records/decisions/ADR-0011_m3_lwip_bsp_source.md`、`records/sessions/2026-11-25_16_m3_kickoff.md`。
+- **M3-T0（2026-11-26）**：lwIP 2.1.2 + BSP 注入工程（`tools/setup_m3_deps.ps1`）；
+  Keil 组 `M3/{Eth,LwIP,RtosPort,Net}`；CMSIS-RTOS V2 wrapper + FreeRTOSConfig 适配
+  （MAX_PRIORITIES=56、xSemaphoreGetMutexHolder、自定义 SysTick）；
+  ETH 初始化 `rc=0`、PHY 0、ID `0x0007_0xC131`、link=0（未接线）；M2 回归 240 Hz/cpu 4%；
+  Code 36,982 / ZI 205,036 B，hex 107,061 B SHA256 `AE99B93B…4863`；烧录 `Verify OK`。
+  证据：`records/build/2026-11-26_m3t0_evidence.md`、
+  `records/measurements/2026-11-26_M3_T0_eth/`、`records/sessions/2026-11-26_01_m3_t0.md`。
 
-## 未完成 / 未验证（M3 起点 + M2 遗留）
-- **M3**：`docs/M3_PLAN.md` 草案待确认 §12 默认项 → 然后 T0–T8（以太网/lwIP/TCP/断连恢复/验收/tag `m3`）。
+## 未完成 / 未验证（M3 进行中 + M2 遗留）
+- **M3**：T1 启动 lwIP（tcpip_thread/netif）+ ping/ARP → T2 TCP 帧传输 → T3 断连恢复 →
+  T4 限速/慢消费者 → T5 Cache/DMA（D2 SRAM+scatter/MPU）→ T6 健康监测 → T7 验收/回归 → T8 tag `m3`。
+- **M3 硬件前提**：需要网线 + **USB-Ethernet 有线网卡**（主机只有 WiFi；A/B/C 方案见 M3_PLAN §13）。
 - **M2 遗留**：A5 UART 发送超时/恢复注入（UNVERIFIED）；ISSUE-0007（B1 后 cpu 指标）待排查。
-- **M3 硬件前提**：需要网线 + 电脑有线网口/USB 网卡；T0 前确认。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
@@ -212,6 +219,10 @@ manifest `8B3FC371…50D8`）；`docs/M3_PLAN.md` 草案完成（以太网/TCP �
   `Projects/NUCLEO-H723ZG/{Applications/LwIP,Templates}`；539 文件 / 7,524,111 B；
   manifest `records/environment/2026-11-25_lwip_bsp_manifest.txt`（`8B3FC371…50D8`）；
   BSP 子模块 commit 见 ADR-0011。参考工程选 `LwIP_HTTP_Server_Netconn_RTOS`（NO_SYS=0）。
+- **M3-T0 事实**：工程内已复制 lwIP/BSP（gitignore，`tools/setup_m3_deps.ps1` 可重建）；
+  lwIP 用 **CMSIS-RTOS V2 wrapper**，FreeRTOSConfig 已调 MAX_PRIORITIES=56/xSemaphoreGetMutexHolder/
+  自定义 SysTick；`firmware/bsp/eth.c` 完成 ETH/MDIO 探测；当前 D-Cache/I-Cache 未启用
+  （T5 再决定 D2 non-cacheable 或维护）；T0 描述符暂在 `.bss`。
 - **M2 任务/队列（T1/T2）**：acq(512w,prio6) / cmd(384w,5) / window(512w,4) / export(512w,3) / health(384w,1)；
   队列 trigger(4)、uart_rx(32)、export(2)、sample_ts(16, u64)；只有 health 写串口；
   T2 起 TIM6 ISR→sample_ts 队列→acq 任务→synth/ring（ISR 只入队+yield）。
@@ -231,16 +242,18 @@ manifest `8B3FC371…50D8`）；`docs/M3_PLAN.md` 草案完成（以太网/TCP �
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M3 计划确认 → M3-T0）
-1. 用户确认 `docs/M3_PLAN.md` §12 的 7 个默认项（传输模式/TCP 参数/netconn/sys_arch/时钟/Cache/网口条件）；
-2. **M3-T0**：依赖注入 Keil、lwIP+BSP+CMSIS-RTOS 编译链接、ETH/PHY 初始化、PHY ID/link、
-   MPU/Cache 审计；0 error 0 warning + 串口/寄存器证据；
-3. 之后 T1–T8；M2 的 tag/归档保持不动；
+## 唯一下一步（M3-T1：lwIP 启动 + ping/ARP）
+1. **前提**：USB-Ethernet 有线网卡 + 网线接好；主机网卡静态 IP `192.168.1.10/24`，
+   板子静态 IP `192.168.1.50/24`；先确认 link up（PHY BSR/状态可读）；
+2. **T1**：`tcpip_init` + netif + 适配 `ethernetif.c`（基于 ST Netconn_RTOS 例子，避免与 `eth.c` 的
+   MSP/描述符重复）；验证 ping/ARP；
+3. 之后 T2 TCP 帧传输；M2 tag/归档保持不动；
 4. 处理 M2 遗留：UART 超时注入、ISSUE-0007（cpu 指标）。
 
 ## 最近记录
-- [2026-11-25 M3 启动：依赖补齐 + M3 计划](sessions/2026-11-25_16_m3_kickoff.md)
-- [M3 计划（草案）](../docs/M3_PLAN.md)｜[ADR-0011 lwIP/BSP 来源](../records/decisions/ADR-0011_m3_lwip_bsp_source.md)
+- [2026-11-26 M3-T0 依赖集成 + ETH/PHY 探测](sessions/2026-11-26_01_m3_t0.md)
+- [M3-T0 构建证据](build/2026-11-26_m3t0_evidence.md)｜[T0 ETH/PHY 测量](measurements/2026-11-26_M3_T0_eth/README.md)
+- [M3 计划（T0 已完成）](../docs/M3_PLAN.md)｜[ADR-0011 lwIP/BSP 来源](../records/decisions/ADR-0011_m3_lwip_bsp_source.md)
 - [M3 依赖 manifest](environment/2026-11-25_lwip_bsp_manifest.txt)｜ISSUE-0003（基本解决）
 - [M2 固件归档](releases/M2_2026-11-25/README.md)｜[M2 计划（含 §13 实施总结）](../docs/M2_PLAN.md)｜tag `m2`
 - [2026-11-25 物理 B1 触发帧测试 PASS](sessions/2026-11-25_15_b1_frame.md)

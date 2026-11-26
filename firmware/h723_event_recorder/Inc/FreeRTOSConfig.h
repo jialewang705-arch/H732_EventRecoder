@@ -23,11 +23,13 @@ extern uint32_t SystemCoreClock;
 
 /* ---------------- 调度与时钟 ---------------- */
 #define configUSE_PREEMPTION                    1
+/* CMSIS-RTOS V2 wrapper: SysTick is handled by the FreeRTOS port in this project */
+#define USE_CUSTOM_SYSTICK_HANDLER_IMPLEMENTATION 1
 #define configUSE_PORT_OPTIMISED_TASK_SELECTION 0
 #define configUSE_TICKLESS_IDLE                 0
 #define configCPU_CLOCK_HZ                      (SystemCoreClock)
 #define configTICK_RATE_HZ                      ((TickType_t)1000)
-#define configMAX_PRIORITIES                    8
+#define configMAX_PRIORITIES                    56
 #define configMINIMAL_STACK_SIZE                ((uint16_t)256)
 #define configMAX_TASK_NAME_LEN                 16
 #define configUSE_16_BIT_TICKS                  0
@@ -107,6 +109,7 @@ extern uint32_t rtos_run_time_get(void);
 #define INCLUDE_xTaskAbortDelay                 1
 #define INCLUDE_xTaskGetHandle                  1
 #define INCLUDE_xTaskResumeFromISR              1
+#define INCLUDE_xSemaphoreGetMutexHolder        1
 #define INCLUDE_xTimerPendFunctionCall          1
 
 /* ---------------- 向量处理器映射（stm32h7xx_it.c 不再定义这三个） ---------------- */

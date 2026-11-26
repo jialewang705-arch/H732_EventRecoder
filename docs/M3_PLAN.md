@@ -1,10 +1,26 @@
 # M3 计划：以太网与缓存一致性（草案 v1）
 
-状态：**草案，依赖已补齐，待用户确认后开始 M3-T0**。日期：2026-11-25。
+状态：**进行中（M3-T0 已完成，2026-11-26；T1 起待做）**。原起草日期：2026-11-25。
 上游依据：`docs/MILESTONES.md` M3 闸门（板载 RJ45、lwIP、DMA 内存、断连与恢复；
 “断网/限速可解释，保存 map/日志/抓包”）、`references/planning/project_specs.md`、
 ADR-0011（依赖来源）、ADR-0010（FreeRTOS 集成）。
 目标与实测分开；文中的任务/内存数字是候选，以 map 与实测为准。
+
+## 实施进度
+
+- [x] **M3-T0 依赖集成/PHY/最小 lwIP 编译**（2026-11-26）：lwIP 2.1.2 + BSP 注入工程；
+      AC6 **0 error 0 warning**；ETH 初始化 `rc=0`、PHY addr=0、ID `0x0007_0xC131`（LAN8742A）、
+      link=0（网线未接）；M2 回归 240 Hz/cpu 4% 正常；
+      Code 36,982 / ZI 205,036 B；hex 107,061 B SHA256 `AE99B93B…4863`。
+      证据 `records/build/2026-11-26_m3t0_evidence.md`、`records/sessions/2026-11-26_01_m3_t0.md`
+- [ ] T1 sys_arch + tcpip_thread + netif；ping/ARP（需要 USB-Ethernet 有线连接）
+- [ ] T2 TCP server + 帧传输
+- [ ] T3 断连/恢复
+- [ ] T4 限速/慢消费者
+- [ ] T5 Cache/DMA（D2 SRAM + MPU/scatter）
+- [ ] T6 健康监测扩展
+- [ ] T7 验收/回归
+- [ ] T8 文档/tag `m3`
 
 ## 1. 目标与完成定义（M3 DoD）
 
@@ -33,8 +49,10 @@ link 状态/断连恢复；速率限制/超时；MPU/Cache/DMA 审计；M3 验�
   manifest SHA256 `8B3FC371…50D8`；来源/子模块 commit 见 ADR-0011。
 - 参考工程：**`Projects/NUCLEO-H723ZG/Applications/LwIP/LwIP_HTTP_Server_Netconn_RTOS`**
   （NO_SYS=0 + FreeRTOS + netconn + LAN8742A）；**不要用**裸机 `LwIP_TCP_Echo_Server`（NO_SYS=1）。
-- RTOS 适配：ST `system/OS/sys_arch.c` + FreeRTOS 包内 **CMSIS-RTOS V1 wrapper**
-  （`Source/CMSIS_RTOS/cmsis_os.c/.h`）；应用任务继续用 FreeRTOS 原生 API。
+- RTOS 适配：ST `system/OS/sys_arch.c` + FreeRTOS 包内 **CMSIS-RTOS V2 wrapper**
+  （`Source/CMSIS_RTOS_V2/cmsis_os2.c/.h`；T0 已验证编译/链接）；应用任务继续用 FreeRTOS 原生 API。
+  为兼容 wrapper：`configMAX_PRIORITIES=56`、`INCLUDE_xSemaphoreGetMutexHolder=1`、
+  `USE_CUSTOM_SYSTICK_HANDLER_IMPLEMENTATION=1`（SysTick 仍由 FreeRTOS port 提供）。
 - 硬件/主机条件：NUCLEO-H723ZG 板载 RJ45；需要网线 + 电脑网口（或 USB 网卡）。
   **开始 T0 前需用户确认电脑有可用有线网口/网卡**，否则 M3 无法验收。
 
@@ -148,7 +166,7 @@ export 的帧输出：可选择“UART 模式”或“TCP 模式”（默认按�
 1. **传输模式**：默认 UART（保回归），TCP 作为网络模式二选一；不做同时双发（可选后续加）；
 2. **TCP 参数**：设备 server、端口 **5000**、静态 IP `192.168.1.50/24`（主机 `192.168.1.10`）；
 3. **lwIP API**：**netconn**（推荐，RTOS 友好），不用 raw API；
-4. **sys_arch**：ST `sys_arch.c` + **CMSIS-RTOS V1 wrapper**（推荐；不重写移植层）；
+4. **sys_arch**：ST `sys_arch.c` + **CMSIS-RTOS V2 wrapper**（推荐；T0 已编译验证，不重写移植层）；
 5. **时钟**：先保持 HSI 192 MHz；ETH 不通再评估 HSE BYPASS 520/260（切换必须回归）；
 6. **Cache/MPU**：ETH 描述符/RX 池放 **D2 SRAM1** 并配 non-cacheable；TX 按需维护；
 7. **网络条件**：电脑需要有可用有线网口/USB 网卡与网线（**这是 M3 验收前提**）；当前主机只有
