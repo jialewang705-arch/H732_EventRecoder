@@ -56,39 +56,73 @@
 
 **第二轮得分：2.5 / 3**（第 1 题满分；第 2 题方向对但理由要改；第 3 题概念要纠正）。
 
-## 我的答案（8 题，待填）
+## 8 题标准答案（批改后，2026-11-26）
 
 ### 1. 23,088 B @115200 8N1 的理论发送时间？为什么 export 等待上限 4 s？
 
-（待填）
+**标准答案：**
+- 115200 是 bit/s；8N1 每字节线上 **10 bit**（1 起始 + 8 数据 + 1 停止，无校验）；
+- 23,088 × 10 / 115,200 = **2.004 s**；
+- export 等待上限 4 s ≈ **2 倍余量**（2.004×2≈4.008），不是“2 个缓冲区”；
+- 超时后 `app_uart_abort_tx()`、`g_export_timeout++`、归还槽位，不阻塞采集。
 
 ### 2. 960 条窗口、4096 条环各对应多少秒？为什么合理？
 
-（待填）
+**标准答案：**
+- 960 / 240 = **4.0 s**（前 2 s + 后 2 s）；
+- 4096 / 240 = **17.07 s**；
+- 环比窗口长（17 s > 4 s），保证触发前 2 s 一定在环里，还给调度/抖动留余量；
+- 4096×24=98,304 B（96 KiB）是 RAM 预算下的选择；写满覆盖最旧。
 
 ### 3. 192 / 96 / 48 / 96 MHz 分别是什么？DWT 为什么按 192 MHz 计数？
 
-（待填）
+**标准答案：**
+- **192 MHz = SYSCLK / CPU / Cortex 时钟**（HSI 64 → PLL M4 N12 P1）；
+- **96 MHz = HCLK / AXI**（HPRE /2）；
+- **48 MHz = APB1 / APB2 外设时钟**（/2）；
+- **96 MHz = TIM2 定时器时钟**（APB1 定时器 ×2）；
+- DWT CYCCNT 按 **CPU 时钟 192 MHz** 计数，所以 1 s 的 `rt t≈192,000,000`。
 
 ### 4. `__main` 和 `main` 的区别？上电后 `.data`/`.bss` 谁负责？
 
-（待填）
+**标准答案：**
+- `__main` 是 ARM C 库启动入口：把 `.data` 初值从 Flash 拷到 RAM、把 `.bss` 清零、初始化 C 库，
+  然后才调用用户 `main()`；
+- `.data` 有初值（初值在 Flash，运行时在 RAM）；`.bss` 无初值/零初始化；
+- 所以进 `main()` 时全局变量已经是初值/0。
 
 ### 5. `s_frame`、`s_ring_storage`、`ucHeap` 分别在哪个内存区域？为什么？
 
-（待填）
+**标准答案：**
+- `s_frame`：DTCM（0x2000073c，23,088 B）。CPU 组帧/发送用、**不走 DMA**，23 KB 放得下；
+- `s_ring_storage`：AXI（0x2400a828，98,304 B）；`s_storage` 窗口也在 AXI（46,080 B）；
+  ring+窗口=144 KB > DTCM 128 KB，且 AXI 容量大、CPU/DMA 可访问；
+- `ucHeap`：AXI（0x2402dc29，32,768 B），FreeRTOS heap_4 的堆。
+- 地址由链接器分配，map 是账本。
 
 ### 6. 为什么 SysTick 从 `stm32h7xx_it.c` 删除？HAL 时基改用哪个定时器？
 
-（待填）
+**标准答案：**
+- SysTick 交给 **FreeRTOS 调度 tick**（1 kHz），由 port 的 `SysTick_Handler`/`xPortSysTickHandler` 处理；
+- HAL 的 `HAL_GetTick()`/超时改用 **TIM7 1 ms**（`HAL_InitTick` 强定义，`TIM7_IRQHandler` 调 `HAL_IncTick`）；
+- 避免 HAL 和 RTOS 抢 SysTick；CubeMX 重生成若又生成 SVC/PendSV/SysTick，要再删。
 
 ### 7. CubeMX 重新生成工程后，为什么必须重跑 `sync_keil_sources.ps1`？
 
-（待填）
+**标准答案：**
+- CubeMX 只生成/管理它自己的文件，会重写 `.uvprojx`，丢掉自定义源文件组和 IncludePath；
+- `sync_keil_sources.ps1` 把 `M1/* M2/* M3/*` 源文件组、include 路径重新注入，幂等；
+- vendor 依赖（FreeRTOS/lwIP/BSP）由 setup 脚本复制，配合 AC6 脚本形成可复现构建。
 
-### 8. T0 的 `No Algorithm found for 0x30000000` 怎么产生？T5 应该怎么做？
+### 8. T0 的 `No Algorithm found for 0x30000000` 是怎么产生的？T5 应该怎么正确做？
 
-（待填）
+**标准答案：**
+- 用 `__attribute__((section(".ARM.__at_0x30000000")))` 把描述符“钉”在 D2 SRAM，
+  Keil 把这个绝对段当成**需要加载/烧录的区域**；
+- Flash 算法没有 D2 SRAM（0x30000000）的烧录算法 → `No Algorithm found` + Partial 编程；
+- 正确做法（T5）：不用“绝对地址当加载段”；用 **scatter 文件**把 D2 定义为执行区
+  （无初值/UNINIT），描述符放该区；配 **MPU non-cacheable**；检查 hex/map 不再有 D2 加载记录。
+
 
 ## 第三轮 8 题验收（2026-11-26，答案写在 S1 讲义 §9 末尾 `A:`）
 

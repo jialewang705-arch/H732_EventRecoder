@@ -106,7 +106,8 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
 2. **M3-T0/T1a 已完成**（2026-11-26）：lwIP 2.1.2 + BSP 注入；ETH/PHY ID `0x0007_0xC131`；
    `tcpip_init` + netif `192.168.1.50/24` + link 线程；`NET init rc=0 link=0`（网线未接）。
 3. **M2 遗留**：A5 补充验收 PASS；ISSUE-0007 已定位/修复（DWT LAR）。
-4. **学习**：读 S1 讲义，回答 `2026-11-26_S1_selfcheck.md` 8 题；补讲后进 S2。
+4. **学习**：S1 已通过（6.25/8）；S2 讲义 `records/learning/2026-11-26_S2_timers_interrupts_timebase.md`
+   已发，8 题待答；之后 S3 环形缓存/窗口/协议。
 5. **USB-Ethernet 到货后**：T1b link up + ping/ARP，然后 T2 netconn TCP + 23,088 B 帧传输；
    正式 M3 版前清理/加开关 `'X'`/`'B'` 诊断钩子。
 
