@@ -25,7 +25,9 @@ master 固件 **0.8.3-rtos-m2diag**（M3-T1a + M2 诊断钩子 + DWT LAR 修复�
 **ISSUE-0007 已定位并修复**：5 分钟无按键抓包 `cpu=100%/rt=0`，根因 `rtos_run_time_init()` 未写
 `DWT->LAR=0xC5ACCE55`，部分启动 CYCCNT 未使能；0.8.3 修复后受控锁定启动验证 cpu 4~5%/rt 正常
 （`records/issues/ISSUE-0007_cpu_metric_anomaly.md`）。
-**下一步**：USB-Ethernet 到货后 T1b ping/ARP + T2 TCP；正式 M3 版前清理 `'X'`/`'B'` 诊断钩子。
+**下一步**：S1 学习（讲义/自测）→ 网卡到货后 T1b ping/ARP + T2 TCP；正式 M3 版前清理 `'X'`/`'B'` 诊断钩子。
+**项目学习**：`docs/LEARNING_PLAN.md`（S1–S7，约 19 h）；S1 讲义 `records/learning/2026-11-26_S1_project_mcu.md`，
+自测 `2026-11-26_S1_selfcheck.md`；网卡到货则先暂停学习做 T1b/T2。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
 
@@ -98,16 +100,15 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（12 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：T1b（等网卡）→ T2
+## 下一步（唯一）：S1 自测 → T1b（等网卡）
 1. **M2 已完成**（2026-11-25）：归档 `records/releases/M2_2026-11-25/`，tag `m2`；
    固件 0.7.6-rtos-t6（hex SHA256 `44C681A9…7234`）。
 2. **M3-T0/T1a 已完成**（2026-11-26）：lwIP 2.1.2 + BSP 注入；ETH/PHY ID `0x0007_0xC131`；
    `tcpip_init` + netif `192.168.1.50/24` + link 线程；`NET init rc=0 link=0`（网线未接）。
-3. **M2 遗留**：A5 补充验收 PASS（`records/acceptance/2026-11-26_M2_A5_injection.md`）；
-   ISSUE-0007 已定位/修复（DWT LAR；`records/issues/ISSUE-0007_cpu_metric_anomaly.md`）。
-4. **USB-Ethernet 到货后**：T1b link up + ping/ARP（主机 `192.168.1.10/24`，板子 `192.168.1.50/24`）；
-   然后 T2 netconn TCP server + 23,088 B 帧传输。
-5. **正式 M3 版本前**：清理/加开关 `'X'`/`'B'` 诊断钩子。
+3. **M2 遗留**：A5 补充验收 PASS；ISSUE-0007 已定位/修复（DWT LAR）。
+4. **学习**：读 S1 讲义，回答 `2026-11-26_S1_selfcheck.md` 8 题；补讲后进 S2。
+5. **USB-Ethernet 到货后**：T1b link up + ping/ARP，然后 T2 netconn TCP + 23,088 B 帧传输；
+   正式 M3 版前清理/加开关 `'X'`/`'B'` 诊断钩子。
 
 ## 快速命令
 ```bat
