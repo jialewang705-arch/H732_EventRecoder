@@ -186,6 +186,8 @@ export 的帧输出：可选择“UART 模式”或“TCP 模式”（默认按�
 | D. 仅 USB 无线网卡 | — | — | **不可行**：NUCLEO 无 WiFi，USB 无线网卡不能替代 RJ45 链路 |
 
 **建议**：优先 A（最稳、可抓包、可复现）；若家里有路由器则 B 也可行。
+采购需求与给购物 AI 的提示词：`records/environment/2026-11-26_usb_ethernet_purchase.md`
+（USB-A 3.0、RJ45、10/100/1000M、RTL8153 或 AX88179A、Win11 免驱、Auto MDI-X、40–100 元）。
 **M3-T0 可以先开始**（依赖集成、编译链接、PHY ID 读取、MPU/Cache 审计不需要网线）；
 ping/TCP/断连/限速等验收必须等 A/B/C 任一有线路径就绪。
 
