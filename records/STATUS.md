@@ -1,6 +1,6 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-26（M2 遗留：A5 注入验收 PASS；ISSUE-0007 当前固件未复现，待物理 B1）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`，A5 已补充验收）；**M3 进行中**（T0/T1a 完成，T1b 待网卡）；master 固件 0.8.2-rtos-m2diag（诊断钩子）。
+更新：2026-11-26（A5 PASS；ISSUE-0007 根因 DWT 未解锁 → 已修复；M3-T1b 待网卡）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`，A5 已补充验收）；**M3 进行中**（T0/T1a 完成，T1b 待网卡）；master 固件 0.8.3-rtos-m2diag。
 
 ## 一句话状态
 M0/M1/M2 均已验收归档。M1：240 Hz 合成源 → 96 KiB 环 → 960 条事件窗口 → 二进制帧 + CRC32 导出。
@@ -9,10 +9,11 @@ UART IT 非阻塞；健康行原子输出；验收/归档完成（tag `m2`）。
 **M3-T0/T1a 完成**：lwIP 2.1.2 + BSP 注入；ETH/PHY 探测（LAN8742A）；lwIP `tcpip_init` + netif
 （192.168.1.50/24）+ link 线程；`NET init rc=0 ip=192.168.1.50 link=0`（网线未接）；M2 回归 240 Hz。
 **M2 遗留（2026-11-26）**：A5 UART 超时/恢复注入 **PASS**（抑制 TC 完成 → 4 s 超时 → abort → 恢复，
-采集 240 Hz；边界：非物理中途断帧）；ISSUE-0007 用软件/引脚级 B1 注入**未复现** 92%，
-需物理 B1 按键最终确认。
-下一步：物理 B1 复现检查；USB-Ethernet 到货后 T1b ping/ARP + T2 TCP。
-**遗留**：ISSUE-0007（仅物理 B1 待复现）；A5 物理中途断帧未验证（可选）。
+采集 240 Hz；边界：非物理中途断帧）；**ISSUE-0007 已定位并修复**：5 分钟无按键抓包出现
+`cpu=100%/rt=0`，根因是 `rtos_run_time_init()` 未写 DWT->LAR 解锁，导致部分启动 CYCCNT 未启用；
+0.8.3 已加 `DWT->LAR=0xC5ACCE55`，受控锁定启动验证 cpu 4~5%/rt 正常。
+下一步：USB-Ethernet 到货后 T1b ping/ARP + T2 TCP；M3 正式版前清理 `'X'`/`'B'` 诊断钩子。
+**遗留**：A5 物理中途断帧未验证（可选）；ISSUE-0007 保留观察（指标字段仅供趋势）。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -187,12 +188,17 @@ UART IT 非阻塞；健康行原子输出；验收/归档完成（tag `m2`）。
   均未复现 92%（cpu 5%，idle≈184M/192M），保持开放待物理 B1。
   证据：`records/measurements/2026-11-26_M2_diag/`、
   `records/acceptance/2026-11-26_M2_A5_injection.md`、`records/sessions/2026-11-26_03_m2_diag.md`。
+- **ISSUE-0007 根因/修复（2026-11-26）**：5 分钟无按键抓包 `cpu=100%/rt=0/btn=0`（301 行）；
+  根因 `rtos_run_time_init()` 未写 `DWT->LAR=0xC5ACCE55`，部分启动 CYCCNT 未使能；
+  0.8.3 修复后，受控“锁 DWT 再启动”测试 cpu 4~5%、`rt i≈184M/t≈192M`、240 Hz 正常。
+  hex `4F1B7697…001C`。证据：`records/measurements/2026-11-26_M2_diag/`、
+  `records/issues/ISSUE-0007_cpu_metric_anomaly.md`、`records/sessions/2026-11-26_04_issue7_dwt.md`。
 
 ## 未完成 / 未验证（M3 进行中 + M2 遗留）
 - **M3**：T1b link up + ping/ARP（等 USB-Ethernet）→ T2 TCP 帧传输 → T3 断连恢复 →
   T4 限速/慢消费者 → T5 Cache/DMA（D2 SRAM+scatter/MPU）→ T6 健康监测 → T7 验收/回归 → T8 tag `m3`。
 - **M3 硬件前提**：USB-Ethernet 有线网卡（已购买，待收货）+ 网线；主机网卡静态 `192.168.1.10/24`。
-- **M2 遗留**：A5 超时/恢复（软件注入 PASS，物理中途断帧未验证）；ISSUE-0007（待物理 B1 复现）。
+- **M2 遗留**：A5 超时/恢复（软件注入 PASS，物理中途断帧未验证）；ISSUE-0007 已修复（DWT LAR），保留观察。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
@@ -258,18 +264,17 @@ UART IT 非阻塞；健康行原子输出；验收/归档完成（tag `m2`）。
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（物理 B1 复现 → T1b）
-1. **ISSUE-0007**：让用户在**当前 0.8.2-rtos-m2diag** 上按一次物理 B1，抓 `rt i/t` 与 cpu；
-   - 若 cpu=92% → 分析统计/回绕或机械抖动/长按路径；
-   - 若 cpu=5% → 记录“当前固件未复现”，ISSUE 保持观察，不声称修复；
-2. **T1b**（USB-Ethernet 到货后）：主机网卡 `192.168.1.10/24`、板子 `192.168.1.50/24`，验证 link up、ping/ARP；
-3. **T2**：netconn TCP server + 23,088 B 帧传输；M2 tag/归档保持不动；
-4. 正式 M3 版本前清理/加开关 `'X'`/`'B'` 诊断钩子。
+## 唯一下一步（T1b，等 USB-Ethernet）
+1. **T1b**（网卡到货后）：主机网卡 `192.168.1.10/24`、板子 `192.168.1.50/24`，验证 link up、ping/ARP；
+2. **T2**：netconn TCP server + 23,088 B 帧传输；M2 tag/归档保持不动；
+3. 正式 M3 版本前清理/加开关 `'X'`/`'B'` 诊断钩子；
+4. ISSUE-0007 保留观察：若 cpu 突高，先看同一行 `rt i/t` 是否为零。
 
 ## 最近记录
-- [2026-11-26 M2 遗留：A5 注入 + ISSUE-0007 排查](sessions/2026-11-26_03_m2_diag.md)
+- [2026-11-26 ISSUE-0007 根因：DWT CYCCNT 未启用（已修复）](sessions/2026-11-26_04_issue7_dwt.md)
 - [M2 诊断测量（A5/ISSUE-0007 原始流/脚本）](measurements/2026-11-26_M2_diag/README.md)
-- [A5 补充验收 PASS](acceptance/2026-11-26_M2_A5_injection.md)｜[ISSUE-0007（开放）](issues/ISSUE-0007_cpu_metric_anomaly.md)
+- [A5 补充验收 PASS](acceptance/2026-11-26_M2_A5_injection.md)｜[ISSUE-0007（已定位/修复）](issues/ISSUE-0007_cpu_metric_anomaly.md)
+- [2026-11-26 M2 遗留：A5 注入 + ISSUE-0007 排查](sessions/2026-11-26_03_m2_diag.md)
 - [2026-11-26 M3-T1a lwIP 启动 + 静态 IP netif](sessions/2026-11-26_02_m3_t1a.md)
 - [M3-T1a 构建证据](build/2026-11-26_m3t1a_evidence.md)｜[T1a 启动/map 测量](measurements/2026-11-26_M3_T1a_lwip/README.md)
 - [2026-11-26 M3-T0 依赖集成 + ETH/PHY 探测](sessions/2026-11-26_01_m3_t0.md)

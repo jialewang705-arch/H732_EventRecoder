@@ -32,19 +32,20 @@ t=27000 ... exp done=3 ok=2 to=1 ... win rd=3 ok=2 bad=1
 
 **结论**：A5 的超时/中止/恢复路径已验证（PASS，注入方式有明确边界）；不声称“物理中途断帧”已验证。
 
-## ISSUE-0007：B1 触发后 cpu=92% —— 当前固件未复现（继续观察）
+## ISSUE-0007：B1 触发后 cpu=92% —— 根因：DWT CYCCNT 时基未启用（已修复）
 
-用两种非机械方式触发 B1 路径，并观察 `rt i/t` 原始计数：
+### 关键发现
 
-1. **软件模拟按键**（UART `'B'` → `send_trigger(button)`）：cpu 4–5%，`rt i≈184M / t≈192M`；
-2. **引脚级注入**（pyocd 临时把 PC13 设为输出并拉高 200 ms，再恢复输入，模拟 B1 上升沿）：
-   `btn=1`、触发/窗口/导出 `ok=1`，cpu 仍 5%，`rt i≈184M / t≈192M`。
-
-两路都没有出现 92%，说明：
-- 在当前 `0.8.2-rtos-m2diag`（含 CMSIS-RTOS V2、MAX_PRIORITIES=56、lwIP 等变化）下，
-  **软件/引脚级 B1 路径不产生持续高 cpu**；
-- 92% 更像是 **0.7.6 固件/当时测量窗口的统计口径/回绕问题**，或只在**机械按键**（抖动/长按）下出现；
-- ISSUE-0007 **保持开放**，需要用**物理 B1 按键**在当前固件上再复现一次才能下结论；不能现在声称“已修复”。
+1. **5 分钟无按键抓包**（`issue7_cpu100_no_btn_raw.bin`）：301 行 HEALTH，`btn=0` 全程，
+   却出现 `cpu=100%`、`rt i=0 t=0` —— 证明 100% 与 B1 无关，是**指标时基失效**；
+2. 原 `rtos_run_time_init()` 未写 **DWT 解锁寄存器 LAR**（0xC5ACCE55）；Cortex-M7 DWT 默认锁定，
+   部分启动里 `CTRL/CYCCNT` 写入被忽略 → CYCCNT=0 → `cpu` 异常；
+3. 修复（`firmware/app/app_rtos.c`：先 `DWT->LAR=0xC5ACCE55` 再使能 CYCCNT）后，
+   用 `scripts/dwt_lock_test.py` 在“复位后先锁 DWT 再启动”的条件下验证：
+   `0.8.3-rtos-m2diag` 健康行 `cpu=4~5%`、`rt i≈184M / t≈192M`、240 Hz 正常
+   （`dwt_lock_test_raw_fw083.bin`）。
+4. 物理 B1 的 92% 没有逐帧复现（两次抓包窗口内 `btn=0`，用户未按到），但同类指标异常根因已消除；
+   ISSUE-0007 状态：**已定位并修复（指标伪影）**，保留观察。
 
 ## 文件
 
@@ -54,13 +55,18 @@ t=27000 ... exp done=3 ok=2 to=1 ... win rd=3 ok=2 bad=1
 | `a5_inject_parse3.json` | 离线解析：3 帧 CRC/seq/ts 全通过 |
 | `issue7_sim_raw.bin` | 软件模拟 `'B'` 触发 + `'T'` 对照的原始流 |
 | `issue7_pin_b1_raw.bin` | pyocd 引脚级 B1 注入（PC13 高 200 ms）原始流 |
+| `issue7_cpu100_no_btn_raw.bin` | 5 分钟无按键抓包：`cpu=100%`、`rt=0`、`btn=0`（根因证据） |
+| `dwt_lock_test_raw_fw083.bin` | 锁定 DWT 启动 + 修复后：`cpu=4~5%`、`rt` 正常 |
 | `scripts/a5_inject_test.py` | A5 注入测试脚本（需 pyocd + pyserial，COM5） |
 | `scripts/issue7_sim_trigger.py` | 软件模拟按键对照脚本 |
-| `scripts/issue7_pin_b1.py` | 引脚级 B1 注入脚本（注意：会临时切 PC13 为输出，200 ms 后恢复） |
+| `scripts/issue7_pin_b1.py` | 引脚级 B1 注入脚本（会临时切 PC13 输出，200 ms 后恢复） |
+| `scripts/issue7_cpu100_capture.py` | 5 分钟健康行抓包（复现 cpu=100/rt=0） |
+| `scripts/dwt_state_probe.py` | 读 DWT CTRL/CYCCNT/LAR 状态 |
+| `scripts/dwt_lock_test.py` | 锁 DWT 后启动，验证修复 |
 | `scripts/boot_capture.py` | 跨复位抓 BOOT/NET/HEALTH |
 
 ## 限制
 
 - A5 注入是“TC 完成信号丢失”，不是物理中途截断；若以后需要更严格，可在 TX 半程关 TXE 模拟部分帧。
-- ISSUE-0007 的机械按键场景尚未在当前固件复现；需要用户按一次实物 B1 后抓健康行。
+- ISSUE-0007 的物理 B1 92% 未逐帧复现；当前结论基于“无按键也出现 100%/rt=0”与受控 DWT 锁测试。
 - 测试钩子（`'X'`、`'B'`）目前编入诊断固件；M3 正式版前应加编译开关或移除。

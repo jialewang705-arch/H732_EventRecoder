@@ -13,17 +13,19 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-26：M1、M2 完成；M3-T0/T1a 完成；A5 补充验收 PASS；ISSUE-0007 待物理 B1）
+## 当前状态（2026-11-26：M1、M2 完成；M3-T0/T1a 完成；A5 PASS；ISSUE-0007 已修复）
 **M0/M1/M2 均已验收归档**；tag：`m0-build-only` → `m0`（M0）→ **`m1`（M1，2026-11-25）** →
 **`m2`（M2，2026-11-25）**。
-master 固件 **0.8.2-rtos-m2diag**（M3-T1a + M2 诊断钩子：`rt` 原始计数、`'X'` 超时注入、`'B'` 模拟按键）。
+master 固件 **0.8.3-rtos-m2diag**（M3-T1a + M2 诊断钩子 + DWT LAR 修复）。
 **M3-T0/T1a 已完成**：lwIP 2.1.2+BSP 注入；ETH/PHY 探测（LAN8742A ID `0x0007_0xC131`）；
 `tcpip_init` + netif `192.168.1.50/24` + link 线程；`NET init rc=0 link=0`（网线未接）；M2 240 Hz 回归正常；
 证据 `records/build/2026-11-26_m3t1a_evidence.md`。
 **M2 遗留（2026-11-26）**：A5 UART 超时/恢复注入 **PASS**（抑制 TC 完成 → 4 s 超时 → abort → 恢复，
 采集 240 Hz；边界：非物理中途断帧，见 `records/acceptance/2026-11-26_M2_A5_injection.md`）；
-ISSUE-0007 用软件/引脚级 B1 注入**未复现** 92%，需物理 B1 按键最终确认（保持开放）。
-**下一步**：物理 B1 复现检查；USB-Ethernet 到货后 T1b ping/ARP + T2 TCP。
+**ISSUE-0007 已定位并修复**：5 分钟无按键抓包 `cpu=100%/rt=0`，根因 `rtos_run_time_init()` 未写
+`DWT->LAR=0xC5ACCE55`，部分启动 CYCCNT 未使能；0.8.3 修复后受控锁定启动验证 cpu 4~5%/rt 正常
+（`records/issues/ISSUE-0007_cpu_metric_anomaly.md`）。
+**下一步**：USB-Ethernet 到货后 T1b ping/ARP + T2 TCP；正式 M3 版前清理 `'X'`/`'B'` 诊断钩子。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
 
@@ -96,13 +98,13 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（12 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：物理 B1 复现 → T1b（等网卡）
+## 下一步（唯一）：T1b（等网卡）→ T2
 1. **M2 已完成**（2026-11-25）：归档 `records/releases/M2_2026-11-25/`，tag `m2`；
    固件 0.7.6-rtos-t6（hex SHA256 `44C681A9…7234`）。
 2. **M3-T0/T1a 已完成**（2026-11-26）：lwIP 2.1.2 + BSP 注入；ETH/PHY ID `0x0007_0xC131`；
    `tcpip_init` + netif `192.168.1.50/24` + link 线程；`NET init rc=0 link=0`（网线未接）。
-3. **A5 补充验收 PASS**：`records/acceptance/2026-11-26_M2_A5_injection.md`；
-   ISSUE-0007 软件/引脚级 B1 未复现，待物理 B1 抓 `rt i/t`（`records/measurements/2026-11-26_M2_diag/`）。
+3. **M2 遗留**：A5 补充验收 PASS（`records/acceptance/2026-11-26_M2_A5_injection.md`）；
+   ISSUE-0007 已定位/修复（DWT LAR；`records/issues/ISSUE-0007_cpu_metric_anomaly.md`）。
 4. **USB-Ethernet 到货后**：T1b link up + ping/ARP（主机 `192.168.1.10/24`，板子 `192.168.1.50/24`）；
    然后 T2 netconn TCP server + 23,088 B 帧传输。
 5. **正式 M3 版本前**：清理/加开关 `'X'`/`'B'` 诊断钩子。

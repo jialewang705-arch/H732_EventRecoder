@@ -50,6 +50,9 @@ volatile uint32_t g_q_export_max = 0U;
 void rtos_run_time_init(void)
 {
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+    /* Cortex-M7 DWT 默认锁定；不先写 LAR，CTRL/CYCCNT 的写可能被忽略，
+     * 导致 CYCCNT 一直为 0、cpu 显示 100%（ISSUE-0007 的统计伪影来源）。 */
+    DWT->LAR = 0xC5ACCE55U;
     DWT->CYCCNT = 0U;
     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 }
