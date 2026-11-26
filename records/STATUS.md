@@ -1,14 +1,14 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-26（M3-T0 完成：依赖集成 + ETH/PHY 探测；网络适配器待接）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`）；**M3 进行中**（T0 完成，下一步 T1）；master 固件 0.8.0-rtos-m3t0。
+更新：2026-11-26（M3-T1a 完成：lwIP 启动 + 静态 IP netif；网卡待接；下一步 M2 遗留排查）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`）；**M3 进行中**（T0/T1a 完成，T1b 待网卡；T2 起）；master 固件 0.8.1-rtos-m3t1a。
 
 ## 一句话状态
 M0/M1/M2 均已验收归档。M1：240 Hz 合成源 → 96 KiB 环 → 960 条事件窗口 → 二进制帧 + CRC32 导出。
 **M2**：FreeRTOS + TIM7 + 5 任务/队列；UART/B1→cmd→trigger；window 双缓冲；export 23,088 B 帧
 UART IT 非阻塞；健康行原子输出；验收/归档完成（tag `m2`）。
-**M3-T0 完成**：lwIP 2.1.2 + BSP 注入工程，AC6 **0 error 0 warning**；ETH `rc=0`，
-PHY 地址 0、ID `0x0007_0xC131`（LAN8742A），link=0（网线未接）；M2 回归 240 Hz/cpu 4% 正常。
-下一步 **M3-T1**：启动 lwIP（tcpip_thread/netif）+ ping/ARP；需要 USB-Ethernet 有线连接。
+**M3-T0/T1a 完成**：lwIP 2.1.2 + BSP 注入；ETH/PHY 探测（LAN8742A）；lwIP `tcpip_init` + netif
+（192.168.1.50/24）+ link 线程；`NET init rc=0 ip=192.168.1.50 link=0`（网线未接）；M2 回归 240 Hz。
+下一步：**M2 遗留排查**（UART 超时注入、ISSUE-0007）；USB-Ethernet 到货后做 T1b ping/ARP + T2 TCP。
 **遗留**：A5 UART 超时 UNVERIFIED；ISSUE-0007（B1 后 cpu 指标）待排查。
 
 ## 已完成（有证据）
@@ -171,11 +171,18 @@ PHY 地址 0、ID `0x0007_0xC131`（LAN8742A），link=0（网线未接）；M2 
   Code 36,982 / ZI 205,036 B，hex 107,061 B SHA256 `AE99B93B…4863`；烧录 `Verify OK`。
   证据：`records/build/2026-11-26_m3t0_evidence.md`、
   `records/measurements/2026-11-26_M3_T0_eth/`、`records/sessions/2026-11-26_01_m3_t0.md`。
+- **M3-T1a（2026-11-26）**：ST `ethernetif.c` 适配 + `net_task.c`（tcpip_init/netif/静态 IP/link 线程）+
+  `eth_irq.c`；`LWIP_DHCP=0`；修复 lwIP `cc.h` printf/assert 拉入 stdio/semihosting 导致
+  `main()` 前卡 `_sys_open` 的问题（改为 trap 循环，可复现 patch）。
+  `NET init rc=0 ip=192.168.1.50 link=0`；240 Hz、heap 12,624 B 稳定；
+  Code 72,310 / ZI 246,644 B，hex 207,698 B SHA256 `90DC3535…5950`。
+  证据：`records/build/2026-11-26_m3t1a_evidence.md`、
+  `records/measurements/2026-11-26_M3_T1a_lwip/`、`records/sessions/2026-11-26_02_m3_t1a.md`。
 
 ## 未完成 / 未验证（M3 进行中 + M2 遗留）
-- **M3**：T1 启动 lwIP（tcpip_thread/netif）+ ping/ARP → T2 TCP 帧传输 → T3 断连恢复 →
+- **M3**：T1b link up + ping/ARP（等 USB-Ethernet）→ T2 TCP 帧传输 → T3 断连恢复 →
   T4 限速/慢消费者 → T5 Cache/DMA（D2 SRAM+scatter/MPU）→ T6 健康监测 → T7 验收/回归 → T8 tag `m3`。
-- **M3 硬件前提**：需要网线 + **USB-Ethernet 有线网卡**（主机只有 WiFi；A/B/C 方案见 M3_PLAN §13）。
+- **M3 硬件前提**：USB-Ethernet 有线网卡（已购买，待收货）+ 网线；主机网卡静态 `192.168.1.10/24`。
 - **M2 遗留**：A5 UART 发送超时/恢复注入（UNVERIFIED）；ISSUE-0007（B1 后 cpu 指标）待排查。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
@@ -185,7 +192,7 @@ PHY 地址 0、ID `0x0007_0xC131`（LAN8742A），link=0（网线未接）；M2 
 
 ## 当前事实（新窗口不要按旧状态猜）
 - ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）；
-  2026-11-25 已多次烧录/运行（0.6.0 → 0.6.2 → 0.7.0-rtos-t0 → 0.7.1-rtos-t1 → 0.7.2-rtos-t2 → 0.7.3-rtos-t3，`Verify OK`），pyocd 可正常访问探针。
+  2026-11-25/26 已多次烧录/运行（0.6.0 → … → 0.7.6 → 0.8.0-rtos-m3t0 → 0.8.1-rtos-m3t1a，`Verify OK`），pyocd 可正常访问探针。
   注意：Keil GUI 进程可能仍开着；**烧录/调试前确认它没有停在调试会话里**。
 - **固件当前行为（master 0.7.6-rtos-t6）**：启动横幅 `BOOT H723_EventRecorder M2 fw=0.7.6-rtos-t6 …`；
   启动 FreeRTOS + TIM6 后，acq 任务按 240 Hz 生产 synth 样本入环；USART3 RXNE 中断与 B1 EXTI
@@ -242,18 +249,18 @@ PHY 地址 0、ID `0x0007_0xC131`（LAN8742A），link=0（网线未接）；M2 
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M3-T1：lwIP 启动 + ping/ARP）
-1. **前提**：USB-Ethernet 有线网卡 + 网线接好；主机网卡静态 IP `192.168.1.10/24`，
-   板子静态 IP `192.168.1.50/24`；先确认 link up（PHY BSR/状态可读）；
-2. **T1**：`tcpip_init` + netif + 适配 `ethernetif.c`（基于 ST Netconn_RTOS 例子，避免与 `eth.c` 的
-   MSP/描述符重复）；验证 ping/ARP；
-3. 之后 T2 TCP 帧传输；M2 tag/归档保持不动；
-4. 处理 M2 遗留：UART 超时注入、ISSUE-0007（cpu 指标）。
+## 唯一下一步（M2 遗留排查 → T1b）
+1. **M2-A5 UART 超时注入**：加受控测试钩子（如发送中 abort）→ 验证 `exp_to` 计数、无死锁、采集不受影响；
+2. **ISSUE-0007**：加 idle/total 原始计数或 ISR 计数，复现 B1 帧后 cpu=92% 并定位（指标口径 vs 真实负载）；
+3. **T1b**（网卡到货后）：主机网卡 `192.168.1.10/24`、板子 `192.168.1.50/24`，验证 link up、ping/ARP；
+4. **T2**：netconn TCP server + 23,088 B 帧传输；M2 tag/归档保持不动。
 
 ## 最近记录
+- [2026-11-26 M3-T1a lwIP 启动 + 静态 IP netif](sessions/2026-11-26_02_m3_t1a.md)
+- [M3-T1a 构建证据](build/2026-11-26_m3t1a_evidence.md)｜[T1a 启动/map 测量](measurements/2026-11-26_M3_T1a_lwip/README.md)
 - [2026-11-26 M3-T0 依赖集成 + ETH/PHY 探测](sessions/2026-11-26_01_m3_t0.md)
 - [M3-T0 构建证据](build/2026-11-26_m3t0_evidence.md)｜[T0 ETH/PHY 测量](measurements/2026-11-26_M3_T0_eth/README.md)
-- [M3 计划（T0 已完成）](../docs/M3_PLAN.md)｜[ADR-0011 lwIP/BSP 来源](../records/decisions/ADR-0011_m3_lwip_bsp_source.md)
+- [M3 计划（T0/T1a 已完成）](../docs/M3_PLAN.md)｜[ADR-0011 lwIP/BSP 来源](../records/decisions/ADR-0011_m3_lwip_bsp_source.md)
 - [M3 依赖 manifest](environment/2026-11-25_lwip_bsp_manifest.txt)｜ISSUE-0003（基本解决）
 - [M2 固件归档](releases/M2_2026-11-25/README.md)｜[M2 计划（含 §13 实施总结）](../docs/M2_PLAN.md)｜tag `m2`
 - [2026-11-25 物理 B1 触发帧测试 PASS](sessions/2026-11-25_15_b1_frame.md)

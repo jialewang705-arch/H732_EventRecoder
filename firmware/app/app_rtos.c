@@ -11,7 +11,7 @@
 #include "app_m1.h"
 #include "app_uart.h"
 #include "button.h"
-#include "eth.h"
+#include "net_task.h"
 #include "tim6_sample.h"
 
 extern UART_HandleTypeDef huart3;
@@ -105,18 +105,6 @@ void app_rtos_log_u64(uint64_t v)
     app_rtos_log_str(&buf[pos]);
 }
 
-static void app_rtos_log_hex32(uint32_t v)
-{
-    static const char digits[] = "0123456789ABCDEF";
-    char buf[9];
-    uint32_t i;
-    for (i = 0U; i < 8U; i++) {
-        buf[7U - i] = digits[v & 0xFU];
-        v >>= 4U;
-    }
-    buf[8] = '\0';
-    app_rtos_log_str(buf);
-}
 
 static void rtos_fatal(const char *what)
 {
@@ -164,28 +152,24 @@ void app_rtos_init(void)
     /* M1 的环在 RTOS 下也要初始化；窗口缓冲由 window 任务自己管理（双缓冲） */
     app_m1_init_streaming();
 
-    /* M3-T0：ETH/PHY 最小探测（不启动 lwIP；link 可能因网线未接而 down） */
+    /* M3-T1a：启动 lwIP + netif（ETH/PHY 的 MSP 与收包由 net/ethernetif.c 负责） */
     {
-        eth_t0_info_t eth;
-        (void)eth_t0_probe(&eth);
-        app_rtos_log_str("ETH t0 rc=");
-        app_rtos_log_u32(eth.hal_rc);
-        app_rtos_log_str(" phy=");
-        app_rtos_log_u32(eth.phy_addr);
-        app_rtos_log_str(" id=0x");
-        app_rtos_log_hex32(eth.phy_id1);
-        app_rtos_log_str("_0x");
-        app_rtos_log_hex32(eth.phy_id2);
-        app_rtos_log_str(" bsr=0x");
-        app_rtos_log_hex32(eth.bsr);
-        app_rtos_log_str(" lan=0x");
-        app_rtos_log_hex32(eth.lan_status);
+        net_status_t net;
+
+        net_init();
+        net_get_status(&net);
+        app_rtos_log_str("NET init rc=");
+        app_rtos_log_u32(net.init_rc);
+        app_rtos_log_str(" ip=");
+        app_rtos_log_u32(net.ip[0]);
+        app_rtos_log_str(".");
+        app_rtos_log_u32(net.ip[1]);
+        app_rtos_log_str(".");
+        app_rtos_log_u32(net.ip[2]);
+        app_rtos_log_str(".");
+        app_rtos_log_u32(net.ip[3]);
         app_rtos_log_str(" link=");
-        app_rtos_log_u32(eth.link_up);
-        app_rtos_log_str(" spd=");
-        app_rtos_log_u32(eth.speed);
-        app_rtos_log_str(" dup=");
-        app_rtos_log_u32(eth.duplex);
+        app_rtos_log_u32(net.link_up);
         app_rtos_log_str("\r\n");
     }
 

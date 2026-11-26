@@ -2,8 +2,9 @@
 STM32H723 多传感器事件记录与故障诊断终端。
 项目根目录：D:\Embedded\Projects\H723_EventRecorder
 建立日期：2026-11-23。当前状态：**M1/M2 完成**（tag `m1`/`m2`，已验收归档）；
-**M3 进行中（T0 完成）**——lwIP 2.1.2 + BSP 已注入、ETH/PHY 探测通过（LAN8742A），
-下一步 T1 启动 lwIP + ping/TCP（需要 USB-Ethernet 有线网卡）；计划见 `docs/M3_PLAN.md`。
+**M3 进行中（T0/T1a 完成）**——lwIP 2.1.2 + BSP 已集成，ETH/PHY 识别 LAN8742A，
+lwIP 已启动、静态 IP `192.168.1.50/24`（link down，待 USB-Ethernet 网线）；
+下一步 T1b ping/TCP + M2 遗留排查；计划见 `docs/M3_PLAN.md`。
 
 **从这里开始：[START_HERE.md](START_HERE.md)。新AI窗口先读 [AI_HANDOFF.md](AI_HANDOFF.md) 和 [AGENTS.md](AGENTS.md)。**
 

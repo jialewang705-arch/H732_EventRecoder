@@ -1,0 +1,18 @@
+# M3-T1a map excerpt (fw 0.8.1-rtos-m3t1a)
+
+task_health.o(.text.task_health) refers to task_health.o(.bss.s_line) for s_line
+task_health.o(.text.hl_reset) refers to task_health.o(.bss.s_line) for s_line
+task_health.o(.text.hl_str) refers to task_health.o(.bss.s_line) for s_line
+heap_4.o(.text.pvPortMalloc) refers to heap_4.o(.bss.ucHeap) for ucHeap
+s_line                                   0x2400a5a8   Data         640  task_health.o(.bss.s_line)
+[Anonymous Symbol]                       0x2400a5a8   Section        0  task_health.o(.bss.s_line)
+ucHeap                                   0x2402dc29   Data       32768  heap_4.o(.bss.ucHeap)
+[Anonymous Symbol]                       0x2402dc29   Section        0  heap_4.o(.bss.ucHeap)
+gnetif                                   0x24000318   Data          52  net_task.o(.bss..L_MergedGlobals)
+Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x00011f60, Max: 0x00100000, ABSOLUTE)
+Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x08011f60, Size: 0x00006234, Max: 0x00020000, ABSOLUTE)
+Execution Region RW_IRAM2 (Exec base: 0x24000000, Load base: 0x08011fe8, Size: 0x00036238, Max: 0x00050000, ABSOLUTE)
+0x2400a5a8        -       0x00000280   Zero   RW         1428    .bss.s_line         task_health.o
+0x2402dc29        -       0x00008000   Zero   RW         1801    .bss.ucHeap         heap_4.o
+Total RW  Size (RW Data + ZI Data)            246892 ( 241.11kB)
+Total ROM Size (Code + RO Data + RW Data)      73816 (  72.09kB)

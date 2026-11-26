@@ -2,6 +2,9 @@
  * @file    eth.c
  * @brief   M3-T0：ETH RMII + LAN8742A PHY 最小探测（不启动 lwIP）。
  *
+ * 注：T1a 起 ETH 的 MSP/句柄/收包改由 `firmware/net/ethernetif.c`（ST 例子）负责，
+ * 本文件不再参与构建，只保留为 T0 证据/快速 PHY 探测参考（见 2026-11-26_m3t0_evidence.md）。
+ *
  * 硬件依据（NUCLEO-H723ZG / MB1364，RMII）：
  *   PA1 REF_CLK, PA2 MDIO, PC1 MDC, PA7 CRS_DV, PC4 RXD0, PC5 RXD1,
  *   PG2 RXER, PG11 TX_EN, PG13 TXD0, PB13 TXD1.

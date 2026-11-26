@@ -75,7 +75,6 @@
     {
       "name": "M3/Eth",
       "files": [
-        "../../bsp/eth.c",
         "../Drivers/BSP/Components/lan8742/lan8742.c",
         "../Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_eth.c"
       ]
@@ -129,7 +128,9 @@
     {
       "name": "M3/Net",
       "files": [
-        "../../net/sys_now.c"
+        "../../net/ethernetif.c",
+        "../../net/net_task.c",
+        "../../net/eth_irq.c"
       ]
     }
   ]

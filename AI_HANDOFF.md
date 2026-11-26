@@ -13,17 +13,15 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-26：M1、M2 完成；M3-T0 完成，T1 待接线）
+## 当前状态（2026-11-26：M1、M2 完成；M3-T0/T1a 完成，T1b 待网卡）
 **M0/M1/M2 均已验收归档**；tag：`m0-build-only` → `m0`（M0）→ **`m1`（M1，2026-11-25）** →
 **`m2`（M2，2026-11-25）**。
-master 固件 **0.8.0-rtos-m3t0**（M2 功能 + ETH/PHY 探测；lwIP 2.1.2+BSP 已编译，未启动协议栈）。
-**M2 验收已完成**：601 s 长稳 239.98 Hz、19/19 帧通过、heap 稳定、M1 host tool 3/3 PASS、
-物理 B1 帧 PASS；归档 `records/releases/M2_2026-11-25/`，tag `m2`。
-**M3-T0 已完成**（2026-11-26）：lwIP/BSP 注入工程，AC6 0 error 0 warning；ETH `rc=0`、
-PHY addr 0、ID `0x0007_0xC131`（LAN8742A）、link=0（网线未接）；M2 回归 240 Hz 正常；
-Code 36,982 / ZI 205,036 B；证据 `records/build/2026-11-26_m3t0_evidence.md`。
-**下一步 M3-T1**：启动 lwIP（tcpip_thread/netif）+ ping/ARP；需要 **USB-Ethernet 有线网卡 + 网线**。
-待办：UART 超时注入 UNVERIFIED、ISSUE-0007（B1 后 cpu 指标）待排查。
+master 固件 **0.8.1-rtos-m3t1a**（M2 功能 + lwIP 启动/静态 IP netif；link down，未接网线）。
+**M3-T0/T1a 已完成**：lwIP 2.1.2+BSP 注入；ETH/PHY 探测（LAN8742A ID `0x0007_0xC131`）；
+`tcpip_init` + netif `192.168.1.50/24` + link 线程；`NET init rc=0 link=0`；M2 240 Hz 回归正常；
+Code 72,310 / ZI 246,644 B，hex 207,698 B SHA256 `90DC3535…5950`；
+证据 `records/build/2026-11-26_m3t1a_evidence.md`。
+**下一步**：M2 遗留排查（UART 超时注入、ISSUE-0007）；USB-Ethernet 到货后 T1b ping/ARP + T2 TCP。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
 
@@ -96,15 +94,16 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（12 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：M3 计划确认 → M3-T0
+## 下一步（唯一）：M2 遗留排查 → T1b（等网卡）
 1. **M2 已完成**（2026-11-25）：归档 `records/releases/M2_2026-11-25/`，tag `m2`；
    固件 0.7.6-rtos-t6（hex SHA256 `44C681A9…7234`）。
-2. **M3 依赖已补**（2026-11-25）：lwIP 2.1.2 + BSP LAN8742A + Utilities + NUCLEO-H723ZG LwIP 示例/
-   Templates；539 文件/7,524,111 B，manifest `records/environment/2026-11-25_lwip_bsp_manifest.txt`；
-   来源 ADR-0011；计划 `docs/M3_PLAN.md`，**待用户确认 §12 默认项**。
-3. **M3-T0（确认后）**：依赖注入 Keil、lwIP+BSP+CMSIS-RTOS V1 wrapper 编译链接、ETH/PHY 初始化、
-   PHY ID/link、MPU/Cache 审计；0 error 0 warning + 串口/寄存器证据。
-4. **M2 遗留**：UART 超时注入（UNVERIFIED）、ISSUE-0007（cpu 指标）；保持 tag `m1`/`m2` 不动。
+2. **M3-T0/T1a 已完成**（2026-11-26）：lwIP 2.1.2 + BSP 注入；ETH/PHY ID `0x0007_0xC131`；
+   `tcpip_init` + netif `192.168.1.50/24` + link 线程；`NET init rc=0 link=0`（网线未接）；
+   M2 240 Hz 回归正常；证据 `records/build/2026-11-26_m3t1a_evidence.md`。
+3. **现在做 M2 遗留**：A5 UART 超时注入（受控 abort，验证 `exp_to`/无死锁/采集不受影响）、
+   ISSUE-0007（B1 后 cpu 指标，加原始 idle/total 计数复现定位）；保持 tag `m1`/`m2` 不动。
+4. **USB-Ethernet 到货后**：T1b link up + ping/ARP（主机 `192.168.1.10/24`，板子 `192.168.1.50/24`）；
+   然后 T2 netconn TCP server + 23,088 B 帧传输。
 
 ## 快速命令
 ```bat

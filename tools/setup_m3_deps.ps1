@@ -62,3 +62,20 @@ if (Test-Path $lan) {
         }
     }
 }
+
+# lwIP cc.h uses printf() in LWIP_PLATFORM_ASSERT, which pulls stdio/semihosting into the
+# image and hangs before main() on this retarget-less project. Replace it with a trap loop
+# (no printf) so assertions stay enabled but no stdio is linked.
+$cc = Join-Path $Proj 'Middlewares\Third_Party\LwIP\system\arch\cc.h'
+if (Test-Path $cc) {
+    $t = [System.IO.File]::ReadAllText($cc)
+    if ($t -match 'printf\("Assertion') {
+        $t = [regex]::Replace(
+            $t,
+            '(?s)#define LWIP_PLATFORM_ASSERT\(x\) do \{.*?\} while\(0\)',
+            '#define LWIP_PLATFORM_ASSERT(x) do { (void)(x); for(;;) { } } while(0)',
+            1)
+        [System.IO.File]::WriteAllText($cc, $t, (New-Object System.Text.UTF8Encoding($false)))
+        Write-Output "Patched lwIP cc.h: LWIP_PLATFORM_ASSERT without printf/semihosting"
+    }
+}

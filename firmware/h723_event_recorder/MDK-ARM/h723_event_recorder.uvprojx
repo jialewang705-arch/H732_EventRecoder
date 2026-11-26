@@ -799,11 +799,6 @@
           <GroupName>M3/Eth</GroupName>
           <Files>
             <File>
-              <FileName>eth.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>../../bsp/eth.c</FilePath>
-            </File>
-            <File>
               <FileName>lan8742.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Drivers/BSP/Components/lan8742/lan8742.c</FilePath>
@@ -1009,9 +1004,19 @@
           <GroupName>M3/Net</GroupName>
           <Files>
             <File>
-              <FileName>sys_now.c</FileName>
+              <FileName>ethernetif.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../../net/sys_now.c</FilePath>
+              <FilePath>../../net/ethernetif.c</FilePath>
+            </File>
+            <File>
+              <FileName>net_task.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../net/net_task.c</FilePath>
+            </File>
+            <File>
+              <FileName>eth_irq.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../net/eth_irq.c</FilePath>
             </File>
           </Files>
         </Group>

@@ -13,7 +13,11 @@ ADR-0011（依赖来源）、ADR-0010（FreeRTOS 集成）。
       link=0（网线未接）；M2 回归 240 Hz/cpu 4% 正常；
       Code 36,982 / ZI 205,036 B；hex 107,061 B SHA256 `AE99B93B…4863`。
       证据 `records/build/2026-11-26_m3t0_evidence.md`、`records/sessions/2026-11-26_01_m3_t0.md`
-- [ ] T1 sys_arch + tcpip_thread + netif；ping/ARP（需要 USB-Ethernet 有线连接）
+- [x] **T1a lwIP 启动 + 静态 IP netif**（2026-11-26）：`tcpip_init` + netif（192.168.1.50/24）+
+      `EthLink` 线程；`NET init rc=0 ip=192.168.1.50 link=0`（无网线）；M2 240 Hz 回归正常；
+      Code 72,310 / ZI 246,644 B，hex 207,698 B SHA256 `90DC3535…5950`。
+      证据 `records/build/2026-11-26_m3t1a_evidence.md`、`records/sessions/2026-11-26_02_m3_t1a.md`
+- [ ] **T1b link up + ping/ARP**（等 USB-Ethernet 到货）
 - [ ] T2 TCP server + 帧传输
 - [ ] T3 断连/恢复
 - [ ] T4 限速/慢消费者
