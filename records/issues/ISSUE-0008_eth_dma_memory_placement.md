@@ -1,6 +1,8 @@
-# ISSUE-0008：ETH 描述符/RX 池放错区域导致 link up 但无 ARP/ping（T1b 临时修复，T5 正式化）
+# ISSUE-0008：ETH 描述符/RX 池放错区域导致 link up 但无 ARP/ping（T5 已解决）
 
-状态：**T1b 临时绕过（2026-11-28）**；T5 用 scatter/MPU 正式解决，烧录 Partial 仍未消除。
+状态：**已解决（2026-11-28 T5）**：scatter 文件正式把 ETH 描述符/RX 池放 D2，
+烧录 **无 Partial**；MPU non-cacheable/Cache 开启后 ping + TCP 10/10 通过。
+早期 T1b 的绝对段临时方案已移除，本文件保留根因与 T5 修复记录。
 
 ## 现象
 
@@ -44,3 +46,14 @@
 
 `records/measurements/2026-11-28_M3_T1b/`（`ping_eth_diag2.txt`、`map_eth.txt`、`ping_20.txt`、
 `link_after_d2rx.txt`）。
+
+## T5 解决记录（2026-11-28）
+
+- `MDK-ARM/h723_event_recorder.sct`：ETH 段放 D2（`0x30000000/0x30000080/0x30000100`），UNINIT；
+- Keil `<umfTarg>0</umfTarg>` + `<ScatterFile>`（否则 scatter 不生效）；
+- MPU：D2 区 non-cacheable；启用 I/D-Cache；
+- 烧录 `Erase/Programming/Verify OK`，**无 Partial/No Algorithm**；
+- ping 5/5、TCP 10/10 帧通过；证据 `records/measurements/2026-11-28_M3_T5/`、
+  `records/sessions/2026-11-28_03_m3_t5.md`。
+- 遗留观察：MPU lwIP heap 区 shareable 时 TCP 大帧失败，改 not shareable；机制待查；
+  D2 描述符布局敏感（不要随意调整顺序/地址）。

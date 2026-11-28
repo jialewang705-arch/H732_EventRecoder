@@ -1,0 +1,46 @@
+; h723_event_recorder.sct - M3-T5 scatter file
+;
+; Flash: vector table + code/RO
+; D2:    ETH DMA descriptors + lwIP RX pool (ETH DMA accessible, MPU non-cacheable)
+; DTCM:  s_frame (CPU-only export buffer)
+; AXI:   startup stack/heap + everything else (ring/window/FreeRTOS heap/net data)
+;
+; D2 sections keep the same addresses used by the working T1b/T2 absolute-section
+; experiment; UNINIT => no load content => no 0x3000... hex segments / Partial flash.
+; The D2 MPU region is configured in main.c MPU_Config().
+
+LR_IROM1 0x08000000 0x00100000
+{
+  ER_IROM1 0x08000000 0x00100000
+  {
+    *.o (RESET, +First)
+    *(InRoot$$Sections)
+    .ANY (+RO)
+  }
+
+  ETH_RX_DESC 0x30000000 UNINIT 0x00000060
+  {
+    *(.bss.RxDescripSection)
+  }
+
+  ETH_TX_DESC 0x30000080 UNINIT 0x00000060
+  {
+    *(.bss.TxDescripSection)
+  }
+
+  ETH_RX_POOL 0x30000100 UNINIT 0x00003200
+  {
+    *(.bss.Rx_PoolSection)
+  }
+
+  RW_IRAM1 0x20000000 0x00020000
+  {
+    *task_export.o (.bss.s_frame)
+  }
+
+  RW_IRAM2 0x24000000 0x00050000
+  {
+    *startup_stm32h723xx.o (+RW +ZI)
+    .ANY (+RW +ZI)
+  }
+}

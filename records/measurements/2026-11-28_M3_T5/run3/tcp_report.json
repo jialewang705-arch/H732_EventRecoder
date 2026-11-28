@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "tcp_bytes": 23088,
+  "frames": [
+    {
+      "offset": 0,
+      "boot_id": 1694629947,
+      "event_id": 4,
+      "count": 960,
+      "seq_first": 4740,
+      "seq_last": 5699,
+      "rate_hz": 239.98080153587713,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "frame_ok": true,
+      "flags": [
+        "synthetic",
+        "trigger_uart"
+      ]
+    }
+  ],
+  "parser_errors": []
+}

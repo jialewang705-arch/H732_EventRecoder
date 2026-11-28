@@ -91,21 +91,20 @@ ETH_DMADescTypeDef  DMATxDscrTab[ETH_TX_DESC_CNT]; /* Ethernet Tx DMA Descriptor
 
 #elif defined ( __CC_ARM )  /* MDK ARM Compiler */
 
-__attribute__((section(".RxDescripSection"))) ETH_DMADescTypeDef  DMARxDscrTab[ETH_RX_DESC_CNT]; /* Ethernet Rx DMA Descriptors */
-__attribute__((section(".TxDescripSection"))) ETH_DMADescTypeDef  DMATxDscrTab[ETH_TX_DESC_CNT]; /* Ethernet Tx DMA Descriptors */
+__attribute__((section(".bss.RxDescripSection"))) ETH_DMADescTypeDef  DMARxDscrTab[ETH_RX_DESC_CNT]; /* Ethernet Rx DMA Descriptors */
+__attribute__((section(".bss.TxDescripSection"))) ETH_DMADescTypeDef  DMATxDscrTab[ETH_TX_DESC_CNT]; /* Ethernet Tx DMA Descriptors */
 
 #elif defined ( __GNUC__ ) /* GNU Compiler */
 
-/* M3-T1b 临时：描述符放 D2 SRAM（ETH DMA 可达）；绝对段由链接器标成 UNINIT，
- * 不产生加载内容。T5 会用 scatter/MPU 正式处理（non-cacheable、UNINIT）。 */
+/* T5：用 scatter 文件把这两个段放到 D2 SRAM（ETH DMA 可达、non-cacheable）。 */
 ETH_DMADescTypeDef DMARxDscrTab[ETH_RX_DESC_CNT]
-    __attribute__((section(".ARM.__at_0x30000000"), aligned(32)));
+    __attribute__((section(".bss.RxDescripSection"), aligned(32)));
 ETH_DMADescTypeDef DMATxDscrTab[ETH_TX_DESC_CNT]
-    __attribute__((section(".ARM.__at_0x30000080"), aligned(32)));
+    __attribute__((section(".bss.TxDescripSection"), aligned(32)));
 
 #endif
 
-/* Memory Pool Declaration */
+/* T5：RX 池放 .Rx_PoolSection，由 scatter 文件放到 D2 SRAM（ETH DMA 可达、non-cacheable）。 */
 volatile uint32_t g_eth_rx_cb_count = 0U;
 volatile uint32_t g_eth_tx_cb_count = 0U;
 volatile uint32_t g_eth_err_cb_count = 0U;
@@ -113,14 +112,10 @@ volatile uint32_t g_eth_rx_frames = 0U;
 volatile uint32_t g_eth_tx_frames = 0U;
 volatile uint32_t g_eth_tx_err = 0U;
 volatile uint32_t g_eth_input_calls = 0U;
-#if defined ( __GNUC__ )
-/* M3-T1b 临时：RX 池也放 D2 SRAM（0x30000100），否则自动 scatter 会放到 AXI/DTCM，
- * ETH DMA 可能访问不到；T5 用 scatter/MPU 正式处理。 */
 #undef LWIP_DECLARE_MEMORY_ALIGNED
 #define LWIP_DECLARE_MEMORY_ALIGNED(variable_name, size) \
     u8_t variable_name[LWIP_MEM_ALIGN_BUFFER(size)] \
-        __attribute__((section(".ARM.__at_0x30000100"), aligned(32)))
-#endif
+        __attribute__((section(".bss.Rx_PoolSection"), aligned(32)))
 LWIP_MEMPOOL_DECLARE(RX_POOL, ETH_RX_BUFFER_CNT, sizeof(RxBuff_t), "Zero-copy RX PBUF pool");
 
 #if defined ( __ICCARM__ ) /*!< IAR Compiler */

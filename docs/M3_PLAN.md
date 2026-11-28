@@ -27,7 +27,13 @@ ADR-0011（依赖来源）、ADR-0010（FreeRTOS 集成）。
       遗留：烧录仍 Partial（T5 scatter）、网线拔插（T3）。
 - [ ] T3 断连/恢复
 - [ ] T4 限速/慢消费者
-- [ ] T5 Cache/DMA（D2 SRAM + MPU/scatter）
+- [x] **T5 Cache/DMA（scatter + MPU + D-Cache）**（2026-11-28）：scatter 文件把 ETH 描述符/RX 池
+      正式放 D2（UNINIT，hex 无 0x3000 加载段）；`umfTarg=0` 使 scatter 生效；
+      MPU region1/2 non-cacheable；启用 I/D-Cache；烧录 **无 Partial**；
+      ping 5/5、TCP **10/10** 帧 CRC/seq/ts 全通过、采集 240 Hz。
+      关键坑：lwIP heap 的 MPU 区域 shareable 时 TCP 大帧失败，改 not shareable；
+      D2 描述符布局需用 0x30000000/0x80/0x100；startup 栈/堆留 AXI。
+      证据 `records/measurements/2026-11-28_M3_T5/`、`records/sessions/2026-11-28_03_m3_t5.md`。
 - [ ] T6 健康监测扩展
 - [ ] T7 验收/回归
 - [ ] T8 文档/tag `m3`

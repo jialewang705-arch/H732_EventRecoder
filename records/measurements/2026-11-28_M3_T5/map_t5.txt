@@ -1,0 +1,19 @@
+# M3-T5 scatter/map excerpt
+
+ethernetif.o(.text.ethernetif_init) refers to ethernetif.o(.bss.TxDescripSection) for DMATxDscrTab
+ethernetif.o(.text.ethernetif_init) refers to ethernetif.o(.bss.RxDescripSection) for DMARxDscrTab
+ethernetif.o(.rodata.memp_RX_POOL) refers to ethernetif.o(.bss.Rx_PoolSection) for memp_memory_RX_POOL_base
+s_frame                                  0x20000000   Data       23088  task_export.o(.bss.s_frame)
+ucHeap                                   0x2402b20a   Data       40960  heap_4.o(.bss.ucHeap)
+Stack_Mem                                0x24035458   Data        1024  startup_stm32h723xx.o(STACK)
+DMARxDscrTab                             0x30000000   Data          96  ethernetif.o(.bss.RxDescripSection)
+DMATxDscrTab                             0x30000080   Data          96  ethernetif.o(.bss.TxDescripSection)
+memp_memory_RX_POOL_base                 0x30000100   Data       12675  ethernetif.o(.bss.Rx_PoolSection)
+Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x00014a30, Max: 0x00100000, ABSOLUTE)
+Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x08014a30, Size: 0x00005a30, Max: 0x00020000, ABSOLUTE)
+Execution Region RW_IRAM2 (Exec base: 0x24000000, Load base: 0x08014a30, Size: 0x00035858, Max: 0x00050000, ABSOLUTE)
+Execution Region ETH_RX_DESC (Exec base: 0x30000000, Load base: 0x08014a30, Size: 0x00000060, Max: 0x00000060, ABSOLUTE, UNINIT)
+Execution Region ETH_TX_DESC (Exec base: 0x30000080, Load base: 0x08014a30, Size: 0x00000060, Max: 0x00000060, ABSOLUTE, UNINIT)
+Execution Region ETH_RX_POOL (Exec base: 0x30000100, Load base: 0x08014a30, Size: 0x00003184, Max: 0x00003200, ABSOLUTE, UNINIT)
+Total RW  Size (RW Data + ZI Data)            255180 ( 249.20kB)
+Total ROM Size (Code + RO Data + RW Data)      84584 (  82.60kB)
