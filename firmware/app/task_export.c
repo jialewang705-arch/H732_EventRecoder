@@ -16,12 +16,14 @@
 #include "crc32.h"
 #include "event_window.h"
 #include "frame.h"
+#include "net_task.h"
 
 #define APP_FRAME_MAX_LEN \
     (FRAME_HEADER_SIZE + ((uint32_t)EVENT_WINDOW_TOTAL_SAMPLES * FRAME_SAMPLE_SIZE) + FRAME_CRC_SIZE)
 
 #define APP_EXPORT_MUTEX_WAIT_MS 1000U
 #define APP_EXPORT_DONE_WAIT_MS  4000U /* 23,088 B @115200 ≈ 2.0 s，留 2 倍余量 */
+#define APP_EXPORT_NET_WAIT_MS   5000U /* TCP 发送等待上限 */
 
 static uint8_t s_frame[APP_FRAME_MAX_LEN];
 static uint32_t s_event_id = 0U;
@@ -108,6 +110,14 @@ void task_export(void *arg)
             len = build_frame(&msg);
             if (len == 0U) {
                 g_export_err++;
+            } else if (net_is_connected() != 0U) {
+                /* T2：有 TCP 客户端时优先走网络（与 UART 互斥，避免双发/双倍时延） */
+                if (net_send_frame(s_frame, (uint16_t)len, APP_EXPORT_NET_WAIT_MS) == 0U) {
+                    g_export_net_ok++;
+                    g_export_ok++;
+                } else {
+                    g_export_net_err++;
+                }
             } else if (xSemaphoreTake(g_uart_tx_mutex, pdMS_TO_TICKS(APP_EXPORT_MUTEX_WAIT_MS)) != pdTRUE) {
                 g_export_timeout++;
             } else {

@@ -21,7 +21,10 @@ ADR-0011（依赖来源）、ADR-0010（FreeRTOS 集成）。
       板子 `192.168.1.50/24`；ping **20/20**、ARP 正常；`net L=1`、`eth=STARTED`；
       临时把 ETH 描述符/RX 池放 D2（绝对段），**烧录 Partial 待 T5 scatter/MPU 修**（ISSUE-0008）。
       证据 `records/measurements/2026-11-28_M3_T1b/`、`records/sessions/2026-11-28_01_m3_t1b.md`
-- [ ] T2 TCP server + 帧传输
+- [x] **T2 TCP server + 帧传输**（2026-11-28）：netconn server 5000；export 有客户端时走 TCP
+      （与 UART 互斥），UART 保留 fallback；`host_tools/m3_tcp_frame.py` 接收/校验；
+      **10/10 帧** 23,088 B，CRC/seq/ts 全通过，`nok=10/nerr=0`，可重连；采集 240 Hz。
+      遗留：烧录仍 Partial（T5 scatter）、网线拔插（T3）。
 - [ ] T3 断连/恢复
 - [ ] T4 限速/慢消费者
 - [ ] T5 Cache/DMA（D2 SRAM + MPU/scatter）

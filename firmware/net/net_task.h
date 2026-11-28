@@ -17,15 +17,31 @@ typedef struct
     uint8_t mask[4];
     uint8_t gw[4];
     uint8_t link_up;
+    uint8_t connected;   /* TCP client accepted */
+    uint8_t srv_ready;   /* TCP server listening */
     uint32_t link_changes;
-    uint32_t init_rc; /* 0 = netif_add 成功 */
+    uint32_t init_rc;    /* 0 = netif_add 成功 */
+    uint32_t tx_ok;
+    uint32_t tx_err;
+    uint32_t tx_timeout;
 } net_status_t;
 
-/** @brief 初始化 lwIP（tcpip_init）+ netif（静态 IP 192.168.1.50/24）+ link 监测线程。 */
+/** @brief 初始化 lwIP（tcpip_init）+ netif（静态 IP 192.168.1.50/24）+ link/server 线程。 */
 void net_init(void);
 
-/** @brief 读取当前 netif 状态（线程安全：只读快照）。 */
+/** @brief 读取当前 netif/服务器状态（只读快照）。 */
 void net_get_status(net_status_t *out);
+
+/** @brief 是否有 TCP 客户端连接。 */
+uint8_t net_is_connected(void);
+
+/**
+ * @brief 通过 TCP 发送一帧（export 任务调用；会等待 net 任务完成/超时）。
+ * @param data/len 帧数据（调用期间有效）
+ * @param timeout_ms 等待网络发送完成的超时
+ * @retval 0 成功；1 未连接/队列满/发送失败/超时
+ */
+uint8_t net_send_frame(const uint8_t *data, uint16_t len, uint32_t timeout_ms);
 
 /** @brief 通知 netif 状态变化（link 回调内部使用；外部只读）。 */
 extern volatile uint32_t g_net_link_changes;

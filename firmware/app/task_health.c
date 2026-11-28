@@ -238,6 +238,10 @@ void task_health(void *arg)
         hl_u32(g_export_ok);
         hl_str(" to=");
         hl_u32(g_export_timeout);
+        hl_str(" nok=");
+        hl_u32(g_export_net_ok);
+        hl_str(" nerr=");
+        hl_u32(g_export_net_err);
         hl_str(" err=");
         hl_u32(g_export_err);
         hl_str(" logdrop=");
@@ -267,6 +271,16 @@ void task_health(void *arg)
         hl_u32(EthHandle.ErrorCode);
         hl_str("/");
         hl_u32(EthHandle.DMAErrorCode);
+        hl_str(" srv=");
+        hl_u32(net.srv_ready);
+        hl_str(" conn=");
+        hl_u32(net.connected);
+        hl_str(" ntx=");
+        hl_u32(net.tx_ok);
+        hl_str("/");
+        hl_u32(net.tx_err);
+        hl_str("/");
+        hl_u32(net.tx_timeout);
         hl_str(" irq=");
         hl_u32(g_eth_irq_count);
         hl_str(" rx=");

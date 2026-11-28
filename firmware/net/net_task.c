@@ -15,15 +15,39 @@
 #include "lwip/netif.h"
 #include "lwip/ip_addr.h"
 #include "lwip/netifapi.h"
+#include "lwip/api.h"
 #include "ethernetif.h"
 #include "cmsis_os.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "queue.h"
+#include "semphr.h"
+
+#define NET_TCP_PORT 5000U
+#define NET_TASK_STACK_WORDS 1024U
+#define NET_TASK_PRIO 2U
 
 struct netif gnetif;
 
 static net_status_t s_status;
 static osThreadId_t s_link_thread = NULL;
+static TaskHandle_t s_net_task = NULL;
+static QueueHandle_t s_q_net_frame = NULL;
+static SemaphoreHandle_t s_net_tx_done = NULL;
+
+typedef struct
+{
+    const uint8_t *data;
+    uint16_t len;
+    volatile uint8_t *result;
+} net_tx_msg_t;
 
 volatile uint32_t g_net_link_changes = 0U;
+volatile uint8_t g_net_connected = 0U;
+volatile uint8_t g_net_srv_ready = 0U;
+volatile uint32_t g_net_tx_ok = 0U;
+volatile uint32_t g_net_tx_err = 0U;
+volatile uint32_t g_net_tx_timeout = 0U;
 
 static void net_link_callback(struct netif *netif)
 {
@@ -35,12 +59,77 @@ static void net_link_callback(struct netif *netif)
     g_net_link_changes++;
 }
 
+static void net_server_task(void *arg)
+{
+    struct netconn *srv;
+    struct netconn *conn;
+    net_tx_msg_t msg;
+
+    (void)arg;
+
+    srv = netconn_new(NETCONN_TCP);
+    if (srv == NULL) {
+        s_status.init_rc = 3U;
+        for (;;) { vTaskDelay(pdMS_TO_TICKS(1000)); }
+    }
+
+    if (netconn_bind(srv, IP_ADDR_ANY, NET_TCP_PORT) != ERR_OK) {
+        s_status.init_rc = 4U;
+        netconn_delete(srv);
+        for (;;) { vTaskDelay(pdMS_TO_TICKS(1000)); }
+    }
+    if (netconn_listen(srv) != ERR_OK) {
+        s_status.init_rc = 5U;
+        netconn_delete(srv);
+        for (;;) { vTaskDelay(pdMS_TO_TICKS(1000)); }
+    }
+    g_net_srv_ready = 1U;
+
+    for (;;) {
+        err_t acc_err = netconn_accept(srv, &conn);
+        if ((acc_err != ERR_OK) || (conn == NULL)) {
+            vTaskDelay(pdMS_TO_TICKS(50));
+            continue;
+        }
+        g_net_connected = 1U;
+        netconn_set_recvtimeout(conn, 100);
+
+        for (;;) {
+            struct netbuf *inbuf = NULL;
+            err_t recv_err = netconn_recv(conn, &inbuf);
+            if (recv_err == ERR_OK) {
+                netbuf_delete(inbuf);
+                continue;
+            }
+            if ((recv_err != ERR_TIMEOUT) && (recv_err != ERR_WOULDBLOCK)) {
+                break; /* client closed/reset */
+            }
+
+            if (xQueueReceive(s_q_net_frame, &msg, pdMS_TO_TICKS(100)) != pdPASS) {
+                continue;
+            }
+            if (netconn_write(conn, msg.data, msg.len, NETCONN_COPY) == ERR_OK) {
+                *msg.result = 1U;
+                g_net_tx_ok++;
+            } else {
+                *msg.result = 0U;
+                g_net_tx_err++;
+                break;
+            }
+            (void)xSemaphoreGive(s_net_tx_done);
+        }
+
+        g_net_connected = 0U;
+        netconn_close(conn);
+        netconn_delete(conn);
+    }
+}
+
 void net_init(void)
 {
     ip_addr_t ip;
     ip_addr_t mask;
     ip_addr_t gw;
-    err_t rc;
     osThreadAttr_t attr;
 
     (void)memset(&s_status, 0, sizeof(s_status));
@@ -49,18 +138,21 @@ void net_init(void)
     /* lwIP 的堆（LWIP_RAM_HEAP_POINTER）在 D2 SRAM1；先开时钟 */
     __HAL_RCC_D2SRAM1_CLK_ENABLE();
 
+    s_q_net_frame = xQueueCreate(2U, sizeof(net_tx_msg_t));
+    s_net_tx_done = xSemaphoreCreateBinary();
+    if ((s_q_net_frame == NULL) || (s_net_tx_done == NULL)) {
+        s_status.init_rc = 6U;
+        return;
+    }
+
     tcpip_init(NULL, NULL);
 
     IP_ADDR4(&ip, 192U, 168U, 1U, 50U);
     IP_ADDR4(&mask, 255U, 255U, 255U, 0U);
     IP_ADDR4(&gw, 0U, 0U, 0U, 0U);
 
-    rc = ERR_OK;
     if (netif_add(&gnetif, &ip, &mask, &gw, NULL, ethernetif_init, tcpip_input) == NULL) {
-        rc = ERR_IF;
-    }
-    s_status.init_rc = (uint32_t)rc;
-    if (rc != ERR_OK) {
+        s_status.init_rc = 7U;
         return;
     }
 
@@ -83,8 +175,17 @@ void net_init(void)
     attr.priority = osPriorityNormal;
     s_link_thread = osThreadNew(ethernet_link_thread, &gnetif, &attr);
     if (s_link_thread == NULL) {
-        s_status.init_rc = 2U;
+        s_status.init_rc = 8U;
+        return;
     }
+
+    if (xTaskCreate(net_server_task, "net", NET_TASK_STACK_WORDS, NULL,
+                    NET_TASK_PRIO, &s_net_task) != pdPASS) {
+        s_status.init_rc = 9U;
+        return;
+    }
+
+    s_status.init_rc = 0U;
 }
 
 void net_get_status(net_status_t *out)
@@ -94,4 +195,39 @@ void net_get_status(net_status_t *out)
     }
     *out = s_status;
     out->link_changes = g_net_link_changes;
+    out->connected = g_net_connected;
+    out->srv_ready = g_net_srv_ready;
+    out->tx_ok = g_net_tx_ok;
+    out->tx_err = g_net_tx_err;
+    out->tx_timeout = g_net_tx_timeout;
+}
+
+uint8_t net_is_connected(void)
+{
+    return g_net_connected;
+}
+
+uint8_t net_send_frame(const uint8_t *data, uint16_t len, uint32_t timeout_ms)
+{
+    net_tx_msg_t msg;
+    volatile uint8_t result = 0U;
+
+    if ((data == NULL) || (len == 0U) || (g_net_connected == 0U) ||
+        (s_q_net_frame == NULL) || (s_net_tx_done == NULL)) {
+        return 1U;
+    }
+
+    msg.data = data;
+    msg.len = len;
+    msg.result = &result;
+
+    if (xQueueSend(s_q_net_frame, &msg, pdMS_TO_TICKS(100)) != pdPASS) {
+        g_net_tx_err++;
+        return 1U;
+    }
+    if (xSemaphoreTake(s_net_tx_done, pdMS_TO_TICKS(timeout_ms)) != pdTRUE) {
+        g_net_tx_timeout++;
+        return 1U;
+    }
+    return (result != 0U) ? 0U : 1U;
 }

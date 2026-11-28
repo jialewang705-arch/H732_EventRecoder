@@ -2,8 +2,8 @@
 STM32H723 多传感器事件记录与故障诊断终端。
 项目根目录：D:\Embedded\Projects\H723_EventRecorder
 建立日期：2026-11-23。当前状态：**M1/M2 完成**（tag `m1`/`m2`，已验收归档）；
-**M3 进行中**——lwIP + ETH 已跑通，USB-Ethernet 直连 **ping 20/20、ARP 正常**（T0/T1a/T1b）；
-下一步 T2 TCP 帧传输；T5 需用 scatter/MPU 正式化 ETH DMA 内存（ISSUE-0008）；
+**M3 进行中**——USB-Ethernet 直连 **ping 20/20、ARP 正常**；**T2 TCP 帧传输 10/10 PASS**
+（23,088 B/帧，CRC/seq/ts 全通过）；下一步 T3 断连/恢复 + T5 scatter/MPU；
 项目学习暂停在 S2b（测试优先）。计划见 `docs/M3_PLAN.md`、`docs/LEARNING_PLAN.md`。
 
 **从这里开始：[START_HERE.md](START_HERE.md)。新AI窗口先读 [AI_HANDOFF.md](AI_HANDOFF.md) 和 [AGENTS.md](AGENTS.md)。**

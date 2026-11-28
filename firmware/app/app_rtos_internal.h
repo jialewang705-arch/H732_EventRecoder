@@ -78,7 +78,9 @@ extern volatile uint32_t g_window_ok;       /* export 校验通过（960 条/seq
 extern volatile uint32_t g_window_bad;      /* export 校验失败 */
 extern volatile uint32_t g_window_drop;     /* 无空闲槽位/入队失败丢弃的触发 */
 extern volatile uint32_t g_export_done;     /* export 任务处理完的窗口数 */
-extern volatile uint32_t g_export_ok;       /* 帧发送完成（UART 异步） */
+extern volatile uint32_t g_export_ok;       /* 帧发送完成（UART/TCP 成功） */
+extern volatile uint32_t g_export_net_ok;   /* TCP 发送成功 */
+extern volatile uint32_t g_export_net_err;  /* TCP 发送失败/超时 */
 extern volatile uint32_t g_export_timeout;  /* 发送等待超时/互斥获取失败 */
 extern volatile uint32_t g_export_err;      /* 组帧/启动发送失败 */
 extern volatile uint32_t g_uart_log_drops;  /* 健康日志因等不到发送锁被丢弃 */
