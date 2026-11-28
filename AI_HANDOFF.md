@@ -13,15 +13,15 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-28：M3-T7 PASS（复验）；下一步 T8 tag）
-**M0/M1/M2 均已验收归档**；tag：`m0-build-only` → `m0` → **`m1`** → **`m2`**。
-master 固件 **0.8.6-rtos-m3t6**（lwIP/netconn TCP + D2 scatter/MPU + 有界发送 + NET 健康行）。
-**M3 T0/T1a/T1b/T2/T3/T4/T5/T6/T7 已完成；T7 复验 PASS**：
-- T7 首轮条件：A1 10M/半双工、首次 soak 不可达；用户重新插紧网线 + reset 后：
-  主机 **100M/FD**、板子 `spd=100 fd=1`、ping 20/20、TCP 通过、10 min soak **20/20**；
-- ISSUE-0009、ISSUE-0010 已关闭；验收报告 `records/acceptance/2026-11-28_M3_acceptance.md`。
-**下一步**：T8 归档/README/tag `m3`（annotated，不移动旧 tag）。
-**项目学习**：暂停在 S2b（S1/S2 已通过，S2b 8 题待答）。
+## 当前状态（2026-11-28：M3 完成，tag `m3`；下一步 M4/学习）
+**M0/M1/M2/M3 均已验收归档**；tag：`m0-build-only` → `m0` → **`m1`** → **`m2`** → **`m3`**。
+master 固件 **0.8.6-rtos-m3t6**（FreeRTOS + lwIP 2.1.2 + netconn TCP + D2 scatter/MPU/Cache）。
+**M3 T0–T8 完成**：TCP server 5000 传 23,088 B 帧；100M/FD、ping 100/100、TCP 10/10、
+5 s 拔插恢复、30 s 慢消费者、10 min soak 20/20；烧录无 Partial；HEALTH+NET 健康行。
+验收报告 `records/acceptance/2026-11-28_M3_acceptance.md`；
+release `records/releases/M3_2026-11-28/`（hex SHA256 `3C77AD76…AD99`）。
+**下一步**：M4 规划（传感器扩展板未确认购入，先做可离线部分）或补 S2b 学习。
+**保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧可选。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
 
@@ -94,12 +94,11 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（12 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：T8 文档/归档/tag `m3`
-1. **T7 已 PASS（复验）**：报告 `records/acceptance/2026-11-28_M3_acceptance.md`；
-   证据 `records/measurements/2026-11-28_M3_T7_reseat/`、`records/sessions/2026-11-28_08_t7_reaccept.md`。
-2. **T8**：归档 `records/releases/M3_2026-11-28/`（hex/构建/map/验收/测量索引），
-   更新 README/STATUS，打 annotated tag `m3`（不移动 `m1`/`m2`）。
-3. 学习 S2b 暂停，后续补。
+## 下一步（唯一）：M4/学习
+1. **M3 已完成**：release `records/releases/M3_2026-11-28/`、tag `m3`、
+   验收 `records/acceptance/2026-11-28_M3_acceptance.md`。
+2. **M4 规划**：传感器扩展板未确认购入；先规划/做可离线部分，等扩展板再实物。
+3. **学习**：补 S2b 8 题，继续 S3；保留 DWT/MPU/A5 观察项。
 
 ## 快速命令
 ```bat

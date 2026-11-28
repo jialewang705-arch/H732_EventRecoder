@@ -1,23 +1,16 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-28（M3-T7 复验 PASS：100M/FD + 10min soak 20/20；下一步 T8 tag `m3`）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`，A5 已补充验收）；**M3 进行中**（T0/T1a/T1b/T2/T3/T4/T5/T6 完成，T7 验收）；master 固件 0.8.6-rtos-m3t6。
+更新：2026-11-28（M3 完成：T8 归档 + annotated tag `m3`；下一步 M4/学习）
+当前里程碑：**M1 完成**（tag `m1`）；**M2 完成**（tag `m2`，A5 补充验收）；**M3 完成**（tag `m3`，T0–T8 全部归档）；master 固件 0.8.6-rtos-m3t6。
 
 ## 一句话状态
-M0/M1/M2 均已验收归档；**M2 遗留已收口**（A5 PASS；ISSUE-0007 根因 DWT 未解锁→已修复，
-但网络起来后 DWT 100%/rt=0 仍偶发观察）。
-**M3-T0/T1a/T1b 完成**：lwIP 2.1.2 + BSP；ETH/PHY（LAN8742A）；netif `192.168.1.50/24` + link；
-USB-Ethernet 直连 **ping 20/20、ARP 正常**。
-**M3-T2 完成**：netconn TCP server 5000；10/10 帧 23,088 B，CRC/seq/ts 全通过。
-**M3-T5/T3 完成**：scatter + MPU + Cache，烧录无 Partial；物理拔插网线 `C` 1→3、恢复。
-**M3-T4 完成**：慢消费者/不读 10 s + 5 触发；发送有界（2 s send timeout），采集 240 Hz；重连帧通过。
-**M3-T6 完成**：HEALTH 后新增 `NET` 行（link/speed/duplex、IP、srv/conn、连接/
-TX/RX 字节、drop/error、ETH 计数）；`host_tools/m3_health_parse.py` 解析 CSV/JSON；采集 240 Hz。
-**M3-T7 完成（2026-11-28，PASS）**：ping 100/100、TCP 10/10、5 s 拔插恢复、30 s 慢消费者、
-10 min soak **20/20**（插紧后）、UART/240 Hz/960 条回归；A1 **100M/FD** 恢复；
-ISSUE-0009/0010 关闭。
-**项目学习暂停**在 S2b（测试优先）；S1/S2 已通过，S2b 8 题待做。
-下一步：**T8 文档/归档/tag `m3`**。
-**遗留**：DWT 指标观察、A5 物理中途断帧可选；MPU shareable 机制待查。
+M0/M1/M2 已验收归档；**M3 完成（2026-11-28）**：FreeRTOS + lwIP 2.1.2 + LAN8742A，
+TCP server 5000 传 23,088 B 事件帧；A1–A8 全通过（100M/FD、ping 100/100、TCP 10/10、
+5 s 拔插恢复、30 s 慢消费者、10 min soak 20/20）；T5 scatter/MPU/Cache、烧录无 Partial；
+T6 HEALTH+NET；验收报告 `records/acceptance/2026-11-28_M3_acceptance.md`；
+release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
+**项目学习暂停**在 S2b（S1/S2 已通过，S2b 8 题待答）。
+下一步：M4 规划（传感器扩展板未确认购入，先做基础/学习）或补 S2b 学习。
+**遗留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧可选。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -225,7 +218,10 @@ ISSUE-0009/0010 关闭。
   A8 资源/可观测。A1 **插紧后 100M/FD**；A6 **插紧后 10 min soak 20/20**；
   ISSUE-0009/0010 关闭。
   验收报告：`records/acceptance/2026-11-28_M3_acceptance.md`；
-  测量 `records/measurements/2026-11-28_M3_T7/`、`2026-11-28_M3_T7_reseat/`。
+  测量：`records/measurements/2026-11-28_M3_T7/`、`2026-11-28_M3_T7_reseat/`。
+- **M3-T8（2026-11-28）**：归档 `records/releases/M3_2026-11-28/`（hex/map/验收/build/flash/
+  SHA256SUMS/README）；annotated tag **`m3`**（不移动 `m1`/`m2`）。hex SHA256 `3C77AD76…AD99`。
+  证据：`records/sessions/2026-11-28_09_m3_t8.md`。
 - **M2 遗留（2026-11-26）**：A5 UART 超时注入钩子（`'X'` 抑制 TC 完成）+ `rt i/t` 原始计数；
   A5 PASS：`inj=1/1`、`exp to=1`、`ok=0`、`hz=240`、恢复后 `ok=2`，3 帧 CRC/seq/ts 全通过；
   边界：注入为“完成信号丢失”，非物理中途断帧。ISSUE-0007：软件 `'B'` 与 pyocd 引脚级 B1 注入
@@ -241,18 +237,18 @@ ISSUE-0009/0010 关闭。
   hex `4F1B7697…001C`。证据：`records/measurements/2026-11-26_M2_diag/`、
   `records/issues/ISSUE-0007_cpu_metric_anomaly.md`、`records/sessions/2026-11-26_04_issue7_dwt.md`。
 
-## 未完成 / 未验证（M3 进行中 + M2 遗留）
-- **M3**：T8 文档/归档/tag `m3`（T7 复验 PASS，A1/A6 条件解除）。
+## 未完成 / 未验证（M3 完成后 / M2 遗留）
+- **M3**：**已完成并 tag `m3`**（T0–T8）；release `records/releases/M3_2026-11-28/`。
 - **M3 硬件**：USB-Ethernet + 网线已就绪；主机 `192.168.1.10/24`、板子 `192.168.1.50/24`。
 - **M2 遗留**：A5 超时/恢复（软件注入 PASS，物理中途断帧未验证）；ISSUE-0007 保留观察
   （网络起来后 DWT 100%/rt=0 又出现）。
 - **ISSUE-0008 已解决**：T5 scatter/MPU 后烧录无 Partial，ping/TCP 通过。
-- **项目学习**：**暂停在 S2b**（网卡到货，测试优先）；S1/S2 已通过，S2b 8 题待答。
+- **项目学习**：**暂停在 S2b**（S1/S2 已通过，S2b 8 题待答）；M3 完成后可继续。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
 - 提交身份仍是占位值（`H723 EventRecorder <baseline@localhost>`）；需要时设置真实姓名/邮箱。
-- 固件包缺 `Projects/`、`Utilities/`、`Drivers/BSP/`（ISSUE-0003 部分解决）：M3/M4 前补齐。
+- 固件包缺 `Projects/`、`Utilities/`、`Drivers/BSP/`（ISSUE-0003 部分解决）：M4 前补齐。
 
 ## 当前事实（新窗口不要按旧状态猜）
 - ST-LINK 已连接：`USB\VID_0483&PID_374F`，VCP=**COM5**（COM3/COM4 是蓝牙）；
@@ -313,17 +309,18 @@ ISSUE-0009/0010 关闭。
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（T8 文档/归档/tag `m3`）
-1. **T7 已 PASS（复验后）**：A1 100M/FD、A6 soak 20/20，ISSUE-0009/0010 关闭；
-2. **T8**：归档测量/验收报告、更新 README/STATUS、打 annotated tag `m3`（不移动旧 tag）；
-3. 学习 S2b 暂停，后续补。
+## 唯一下一步（M3 已完成 → M4/学习）
+1. **M3 已完成并 tag `m3`**：release `records/releases/M3_2026-11-28/`，验收报告 A1–A8；
+2. **M4 规划**：传感器扩展板未确认购入，先做可离线部分/规划；或补 S2b 学习；
+3. 保留观察：DWT 指标、MPU heap shareable 机制、A5 物理中途断帧。
 
 ## 最近记录
+- [2026-11-28 M3-T8：归档 + tag `m3`](sessions/2026-11-28_09_m3_t8.md)
+- [M3 release（hex/map/验收/SHA256SUMS）](releases/M3_2026-11-28/README.md)
 - [2026-11-28 T7 复验：插紧后 100M/FD + soak 20/20 PASS](sessions/2026-11-28_08_t7_reaccept.md)
 - [T7 复验证据](measurements/2026-11-28_M3_T7_reseat/README.md)
-- [2026-11-28 M3-T7：验收/回归（首轮记录）](sessions/2026-11-28_07_m3_t7.md)
 - [M3 验收报告（A1–A8）](../acceptance/2026-11-28_M3_acceptance.md)
-- [T7 测量/证据（ping/TCP/拔插/慢消费者/soak）](measurements/2026-11-28_M3_T7/README.md)
+- [2026-11-28 M3-T7：验收/回归（首轮记录）](sessions/2026-11-28_07_m3_t7.md)
 - [ISSUE-0009 链路降速（已关闭）](issues/ISSUE-0009_link_speed_downgrade.md)
 - [ISSUE-0010 首次 soak 不可达（已关闭）](issues/ISSUE-0010_soak_first_attempt_unreachable.md)
 - [2026-11-28 M3-T6：NET 健康行 + 主机解析](sessions/2026-11-28_06_m3_t6.md)

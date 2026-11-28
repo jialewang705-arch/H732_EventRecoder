@@ -52,7 +52,9 @@ ADR-0011（依赖来源）、ADR-0010（FreeRTOS 集成）。
       测量 `records/measurements/2026-11-28_M3_T7/`、`2026-11-28_M3_T7_reseat/`；
       会话 `2026-11-28_07_m3_t7.md`、`2026-11-28_08_t7_reaccept.md`；
       ISSUE-0009/0010 关闭。**可进入 T8**。
-- [ ] T8 文档/tag `m3`
+- [x] **T8 文档/tag `m3`**（2026-11-28）：归档 `records/releases/M3_2026-11-28/`
+      （hex/map/验收/build/flash/SHA256SUMS），annotated tag `m3` 指向本 T8 归档提交；
+      详见 `records/sessions/2026-11-28_09_m3_t8.md`。
 
 ## 1. 目标与完成定义（M3 DoD）
 
