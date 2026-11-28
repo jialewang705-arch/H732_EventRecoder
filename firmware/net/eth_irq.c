@@ -6,8 +6,10 @@
 #include "stm32h7xx_hal_eth.h"
 
 extern ETH_HandleTypeDef EthHandle;
+volatile uint32_t g_eth_irq_count = 0U;
 
 void ETH_IRQHandler(void)
 {
+    g_eth_irq_count++;
     HAL_ETH_IRQHandler(&EthHandle);
 }

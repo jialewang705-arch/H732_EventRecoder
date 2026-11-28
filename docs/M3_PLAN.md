@@ -17,7 +17,10 @@ ADR-0011（依赖来源）、ADR-0010（FreeRTOS 集成）。
       `EthLink` 线程；`NET init rc=0 ip=192.168.1.50 link=0`（无网线）；M2 240 Hz 回归正常；
       Code 72,310 / ZI 246,644 B，hex 207,698 B SHA256 `90DC3535…5950`。
       证据 `records/build/2026-11-26_m3t1a_evidence.md`、`records/sessions/2026-11-26_02_m3_t1a.md`
-- [ ] **T1b link up + ping/ARP**（等 USB-Ethernet 到货）
+- [x] **T1b link up + ping/ARP**（2026-11-28）：USB-Ethernet 直连，主机 `192.168.1.10/24`，
+      板子 `192.168.1.50/24`；ping **20/20**、ARP 正常；`net L=1`、`eth=STARTED`；
+      临时把 ETH 描述符/RX 池放 D2（绝对段），**烧录 Partial 待 T5 scatter/MPU 修**（ISSUE-0008）。
+      证据 `records/measurements/2026-11-28_M3_T1b/`、`records/sessions/2026-11-28_01_m3_t1b.md`
 - [ ] T2 TCP server + 帧传输
 - [ ] T3 断连/恢复
 - [ ] T4 限速/慢消费者

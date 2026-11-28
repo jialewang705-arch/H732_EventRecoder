@@ -36,7 +36,7 @@
 /* Time to block waiting for transmissions to finish */
 #define ETHIF_TX_TIMEOUT                       (2000U)
 /* Stack size of the interface thread */
-#define INTERFACE_THREAD_STACK_SIZE            ( 512 )
+#define INTERFACE_THREAD_STACK_SIZE            ( 1024 )
 
 /* Define those to better describe your network interface. */
 #define IFNAME0 's'
@@ -96,12 +96,31 @@ __attribute__((section(".TxDescripSection"))) ETH_DMADescTypeDef  DMATxDscrTab[E
 
 #elif defined ( __GNUC__ ) /* GNU Compiler */
 
-ETH_DMADescTypeDef DMARxDscrTab[ETH_RX_DESC_CNT] __attribute__((section(".RxDescripSection"))); /* Ethernet Rx DMA Descriptors */
-ETH_DMADescTypeDef DMATxDscrTab[ETH_TX_DESC_CNT] __attribute__((section(".TxDescripSection")));   /* Ethernet Tx DMA Descriptors */
+/* M3-T1b 临时：描述符放 D2 SRAM（ETH DMA 可达）；绝对段由链接器标成 UNINIT，
+ * 不产生加载内容。T5 会用 scatter/MPU 正式处理（non-cacheable、UNINIT）。 */
+ETH_DMADescTypeDef DMARxDscrTab[ETH_RX_DESC_CNT]
+    __attribute__((section(".ARM.__at_0x30000000"), aligned(32)));
+ETH_DMADescTypeDef DMATxDscrTab[ETH_TX_DESC_CNT]
+    __attribute__((section(".ARM.__at_0x30000080"), aligned(32)));
 
 #endif
 
 /* Memory Pool Declaration */
+volatile uint32_t g_eth_rx_cb_count = 0U;
+volatile uint32_t g_eth_tx_cb_count = 0U;
+volatile uint32_t g_eth_err_cb_count = 0U;
+volatile uint32_t g_eth_rx_frames = 0U;
+volatile uint32_t g_eth_tx_frames = 0U;
+volatile uint32_t g_eth_tx_err = 0U;
+volatile uint32_t g_eth_input_calls = 0U;
+#if defined ( __GNUC__ )
+/* M3-T1b 临时：RX 池也放 D2 SRAM（0x30000100），否则自动 scatter 会放到 AXI/DTCM，
+ * ETH DMA 可能访问不到；T5 用 scatter/MPU 正式处理。 */
+#undef LWIP_DECLARE_MEMORY_ALIGNED
+#define LWIP_DECLARE_MEMORY_ALIGNED(variable_name, size) \
+    u8_t variable_name[LWIP_MEM_ALIGN_BUFFER(size)] \
+        __attribute__((section(".ARM.__at_0x30000100"), aligned(32)))
+#endif
 LWIP_MEMPOOL_DECLARE(RX_POOL, ETH_RX_BUFFER_CNT, sizeof(RxBuff_t), "Zero-copy RX PBUF pool");
 
 #if defined ( __ICCARM__ ) /*!< IAR Compiler */
@@ -344,6 +363,15 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p)
     }
   }while(errval == ERR_BUF);
 
+  if(errval == ERR_OK)
+  {
+    g_eth_tx_frames++;
+  }
+  else
+  {
+    g_eth_tx_err++;
+  }
+
   return errval;
 }
 
@@ -365,6 +393,11 @@ static struct pbuf * low_level_input(struct netif *netif)
     HAL_ETH_ReadData(&EthHandle, (void **)&p);
   }
 
+  if(p != NULL)
+  {
+    g_eth_rx_frames++;
+  }
+
   return p;
 }
 
@@ -383,6 +416,7 @@ void ethernetif_input( void* argument )
   {
     if (osSemaphoreAcquire( RxPktSemaphore, TIME_WAITING_FOR_INPUT)==osOK)
     {
+      g_eth_input_calls++;
       do
       {
         p = low_level_input( netif );
@@ -544,6 +578,7 @@ void HAL_ETH_MspInit(ETH_HandleTypeDef *heth)
 void HAL_ETH_RxCpltCallback(ETH_HandleTypeDef *heth)
 {
   (void)heth;
+  g_eth_rx_cb_count++;
   osSemaphoreRelease(RxPktSemaphore);
 }
 
@@ -555,6 +590,7 @@ void HAL_ETH_RxCpltCallback(ETH_HandleTypeDef *heth)
 void HAL_ETH_TxCpltCallback(ETH_HandleTypeDef *heth)
 {
   (void)heth;
+  g_eth_tx_cb_count++;
   osSemaphoreRelease(TxPktSemaphore);
 }
 
@@ -565,6 +601,7 @@ void HAL_ETH_TxCpltCallback(ETH_HandleTypeDef *heth)
   */
 void HAL_ETH_ErrorCallback(ETH_HandleTypeDef *heth)
 {
+  g_eth_err_cb_count++;
   if((HAL_ETH_GetDMAError(heth) & ETH_DMACSR_RBU) == ETH_DMACSR_RBU)
   {
     osSemaphoreRelease(RxPktSemaphore);

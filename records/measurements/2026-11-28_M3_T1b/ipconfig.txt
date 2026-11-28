@@ -1,0 +1,29 @@
+﻿
+
+ComputerName         : JIALEWANG
+InterfaceAlias       : 以太网 2
+InterfaceIndex       : 40
+InterfaceDescription : ASIX USB to Gigabit Ethernet Family Adapter
+CompartmentId        : 1
+NetAdapter           : MSFT_NetAdapter (CreationClassName = "MSFT_NetAdapter", DeviceID = "{E01BE244-27D4-40DE-B67B-8C2
+                       35F1ACD4B}", SystemCreationClassName = "CIM_NetworkPort", SystemName = "JialeWang")
+NetCompartment       : MSFT_NetCompartment (InstanceID = ";55;")
+NetIPv6Interface     : MSFT_NetIPInterface (Name = "?:55??55;", CreationClassName = "", SystemCreationClassName = "", S
+                       ystemName = "")
+NetIPv4Interface     : MSFT_NetIPInterface (Name = "?:55?55;", CreationClassName = "", SystemCreationClassName = "", Sy
+                       stemName = "")
+NetProfile           : MSFT_NetConnectionProfile (InstanceID = "{E01BE244-27D4-40DE-B67B-8C235F1ACD4B}")
+AllIPAddresses       : {192.168.1.10, fe80::e902:e954:16cc:cc63%40}
+IPv6Address          : {}
+IPv6TemporaryAddress : {}
+IPv6LinkLocalAddress : {fe80::e902:e954:16cc:cc63%40}
+IPv4Address          : {192.168.1.10}
+IPv6DefaultGateway   : 
+IPv4DefaultGateway   : 
+DNSServer            : {MSFT_DNSClientServerAddress (Name = "40", CreationClassName = "", SystemCreationClassName = "",
+                        SystemName = "23"), MSFT_DNSClientServerAddress (Name = "40", CreationClassName = "", SystemCre
+                       ationClassName = "", SystemName = "2")}
+Detailed             : False
+
+
+

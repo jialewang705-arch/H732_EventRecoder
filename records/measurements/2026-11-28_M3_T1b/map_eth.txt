@@ -1,0 +1,16 @@
+# M3-T1b ETH memory placement / descriptors
+
+ethernetif.o(.text.ethernetif_init) refers to ethernetif.o(.ARM.__at_0x30000080) for DMATxDscrTab
+ethernetif.o(.text.ethernetif_init) refers to ethernetif.o(.ARM.__at_0x30000000) for DMARxDscrTab
+ethernetif.o(.rodata.memp_RX_POOL) refers to ethernetif.o(.ARM.__at_0x30000100) for memp_memory_RX_POOL_base
+DMARxDscrTab                             0x30000000   Data          96  ethernetif.o(.ARM.__at_0x30000000)
+DMATxDscrTab                             0x30000080   Data          96  ethernetif.o(.ARM.__at_0x30000080)
+memp_memory_RX_POOL_base                 0x30000100   Data       12675  ethernetif.o(.ARM.__at_0x30000100)
+Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x00012234, Max: 0x00100000, ABSOLUTE)
+Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x08012234, Size: 0x00005a30, Max: 0x00020000, ABSOLUTE)
+Execution Region RW_IRAM2 (Exec base: 0x24000000, Load base: 0x08012238, Size: 0x00035818, Max: 0x00050000, ABSOLUTE)
+Execution Region ER$$.ARM.__at_0x30000000 (Exec base: 0x30000000, Load base: 0x30000000, Size: 0x00000060, Max: 0x00000060, ABSOLUTE, UNINIT)
+Execution Region ER$$.ARM.__at_0x30000080 (Exec base: 0x30000080, Load base: 0x30000080, Size: 0x00000060, Max: 0x00000060, ABSOLUTE, UNINIT)
+Execution Region ER$$.ARM.__at_0x30000100 (Exec base: 0x30000100, Load base: 0x30000100, Size: 0x00003184, Max: 0x00003184, ABSOLUTE, UNINIT)
+Total RW  Size (RW Data + ZI Data)            255116 ( 249.14kB)
+Total ROM Size (Code + RO Data + RW Data)      87216 (  85.17kB)

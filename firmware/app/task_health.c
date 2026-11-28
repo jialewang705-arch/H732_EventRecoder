@@ -18,6 +18,18 @@
 #include "app_m1.h"
 #include "app_uart.h"
 #include "button.h"
+#include "net_task.h"
+#include "stm32h7xx_hal_eth.h"
+
+extern ETH_HandleTypeDef EthHandle;
+extern volatile uint32_t g_eth_irq_count;
+extern volatile uint32_t g_eth_rx_cb_count;
+extern volatile uint32_t g_eth_tx_cb_count;
+extern volatile uint32_t g_eth_err_cb_count;
+extern volatile uint32_t g_eth_rx_frames;
+extern volatile uint32_t g_eth_tx_frames;
+extern volatile uint32_t g_eth_tx_err;
+extern volatile uint32_t g_eth_input_calls;
 
 #define HEALTH_LINE_MAX 640U
 
@@ -78,6 +90,7 @@ void task_health(void *arg)
     uint32_t cpu_last = 0U;
     uint8_t first = 1U;
     app_m1_src_stats_t src;
+    net_status_t net;
     char states[8];
 
     (void)arg;
@@ -100,6 +113,7 @@ void task_health(void *arg)
                           (led != 0U) ? GPIO_PIN_SET : GPIO_PIN_RESET);
 
         app_m1_get_src_stats(&src);
+        net_get_status(&net);
 
         now_tick = xTaskGetTickCount();
         dt_ticks = now_tick - prev_tick;
@@ -232,6 +246,43 @@ void task_health(void *arg)
         hl_u32(g_last_win_first);
         hl_str("-");
         hl_u32(g_last_win_last);
+
+        hl_str(" | net L=");
+        hl_u32(net.link_up);
+        hl_str(" C=");
+        hl_u32(net.link_changes);
+        hl_str(" rc=");
+        hl_u32(net.init_rc);
+        hl_str(" ip=");
+        hl_u32(net.ip[0]);
+        hl_str(".");
+        hl_u32(net.ip[1]);
+        hl_str(".");
+        hl_u32(net.ip[2]);
+        hl_str(".");
+        hl_u32(net.ip[3]);
+        hl_str(" eth=");
+        hl_u32((uint32_t)EthHandle.gState);
+        hl_str("/");
+        hl_u32(EthHandle.ErrorCode);
+        hl_str("/");
+        hl_u32(EthHandle.DMAErrorCode);
+        hl_str(" irq=");
+        hl_u32(g_eth_irq_count);
+        hl_str(" rx=");
+        hl_u32(g_eth_rx_cb_count);
+        hl_str(" tx=");
+        hl_u32(g_eth_tx_cb_count);
+        hl_str(" rf=");
+        hl_u32(g_eth_rx_frames);
+        hl_str(" tf=");
+        hl_u32(g_eth_tx_frames);
+        hl_str(" te=");
+        hl_u32(g_eth_tx_err);
+        hl_str(" in=");
+        hl_u32(g_eth_input_calls);
+        hl_str(" ee=");
+        hl_u32(g_eth_err_cb_count);
 
         hl_str(" | st=");
         hl_str(states);

@@ -1,16 +1,19 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-26（M3-T1b 待网卡；开始项目学习：S1 已发，待自测）
-当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`，A5 已补充验收）；**M3 进行中**（T0/T1a 完成，T1b 待网卡）；master 固件 0.8.3-rtos-m2diag。
+更新：2026-11-28（M3-T1b PASS：USB-Ethernet link up + ping 20/20；下一步 T2 TCP）
+当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`，A5 已补充验收）；**M3 进行中**（T0/T1a/T1b 完成，T2 起）；master 固件 0.8.4-rtos-m3t1b。
 
 ## 一句话状态
-M0/M1/M2 均已验收归档；**M2 遗留已收口**（A5 PASS；ISSUE-0007 根因 DWT 未解锁→已修复）。
+M0/M1/M2 均已验收归档；**M2 遗留已收口**（A5 PASS；ISSUE-0007 根因 DWT 未解锁→已修复，
+但网络起来后 DWT 100%/rt=0 又出现观察项）。
 **M3-T0/T1a 完成**：lwIP 2.1.2 + BSP 注入；ETH/PHY 探测（LAN8742A）；`tcpip_init` + netif
-（192.168.1.50/24）+ link 线程；`NET init rc=0 ip=192.168.1.50 link=0`（网线未接）；M2 回归 240 Hz。
-**USB-Ethernet 到货前**：启动项目学习（`docs/LEARNING_PLAN.md`）；**S1 已发**
-（`records/learning/2026-11-26_S1_project_mcu.md`：项目全景 + H723 启动/时钟/内存/构建链），
-待你完成 `2026-11-26_S1_selfcheck.md` 的 8 题后进入 S2（定时器/中断/时间基准）。
-下一步：S1 自测批改/补讲；网卡到货后 T1b ping/ARP + T2 TCP。
-**遗留**：A5 物理中途断帧未验证（可选）；ISSUE-0007 保留观察（指标字段仅供趋势）。
+（192.168.1.50/24）+ link 线程；M2 回归 240 Hz。
+**M3-T1b 完成（2026-11-28）**：USB-Ethernet（ASIX）主机 `192.168.1.10/24` 直连板子
+`192.168.1.50/24`；**ping 20/20、ARP 正常**、`net L=1`、`eth=STARTED`。
+**临时/遗留**：ETH 描述符/RX 池用绝对段临时放 D2，烧录 **Partial**，T5 必须 scatter/MPU 正式化
+（ISSUE-0008）；DWT cpu 指标在网络上后出现 100%/rt=0 观察项。
+**项目学习暂停**在 S2b（网卡到货，测试优先）；S1/S2 已通过，S2b 8 题待做。
+下一步：**T2 netconn TCP server + 23,088 B 帧传输**。
+**遗留**：ISSUE-0008（T5）、DWT 指标观察、A5 物理中途断帧可选。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -179,6 +182,12 @@ M0/M1/M2 均已验收归档；**M2 遗留已收口**（A5 PASS；ISSUE-0007 根�
   Code 72,310 / ZI 246,644 B，hex 207,698 B SHA256 `90DC3535…5950`。
   证据：`records/build/2026-11-26_m3t1a_evidence.md`、
   `records/measurements/2026-11-26_M3_T1a_lwip/`、`records/sessions/2026-11-26_02_m3_t1a.md`。
+- **M3-T1b（2026-11-28）**：USB-Ethernet（ASIX）直连；主机 `192.168.1.10/24`、板子 `192.168.1.50/24`；
+  **ping 20/20、ARP 正常、`net L=1`、`eth=STARTED`**；发现自动 scatter 把 ETH RX 描述符放到 DTCM、
+  RX 池放 AXI → link up 但无 ARP/ping；临时把它们移到 D2 后恢复（ISSUE-0008）。
+  临时绝对段导致 **烧录 Partial**，T5 必须 scatter/MPU 正式化。hex SHA `7E72AA1F…EE4D`。
+  证据：`records/measurements/2026-11-28_M3_T1b/`、`records/sessions/2026-11-28_01_m3_t1b.md`、
+  `records/issues/ISSUE-0008_eth_dma_memory_placement.md`。
 - **M2 遗留（2026-11-26）**：A5 UART 超时注入钩子（`'X'` 抑制 TC 完成）+ `rt i/t` 原始计数；
   A5 PASS：`inj=1/1`、`exp to=1`、`ok=0`、`hz=240`、恢复后 `ok=2`，3 帧 CRC/seq/ts 全通过；
   边界：注入为“完成信号丢失”，非物理中途断帧。ISSUE-0007：软件 `'B'` 与 pyocd 引脚级 B1 注入
@@ -195,13 +204,13 @@ M0/M1/M2 均已验收归档；**M2 遗留已收口**（A5 PASS；ISSUE-0007 根�
   `records/issues/ISSUE-0007_cpu_metric_anomaly.md`、`records/sessions/2026-11-26_04_issue7_dwt.md`。
 
 ## 未完成 / 未验证（M3 进行中 + M2 遗留）
-- **M3**：T1b link up + ping/ARP（等 USB-Ethernet）→ T2 TCP 帧传输 → T3 断连恢复 →
-  T4 限速/慢消费者 → T5 Cache/DMA（D2 SRAM+scatter/MPU）→ T6 健康监测 → T7 验收/回归 → T8 tag `m3`。
-- **M3 硬件前提**：USB-Ethernet 有线网卡（已购买，待收货）+ 网线；主机网卡静态 `192.168.1.10/24`。
-- **M2 遗留**：A5 超时/恢复（软件注入 PASS，物理中途断帧未验证）；ISSUE-0007 已修复（DWT LAR），保留观察。
-- **项目学习**：**S1 通过**（6.25/8）；**S2 通过**（自测 6.75/8，3 条纠错已记录）；
-  **S2b RTOS 先导已发**（调度/队列/信号量/互斥量/任务通知 + 项目使用矩阵，8 题待答）；
-  计划 `docs/LEARNING_PLAN.md`。
+- **M3**：T2 TCP 帧传输 → T3 断连恢复 → T4 限速/慢消费者 →
+  **T5 Cache/DMA（D2 SRAM+scatter/MPU，解决 ISSUE-0008/Partial 烧录）** → T6 健康监测 → T7 验收/回归 → T8 tag `m3`。
+- **M3 硬件**：USB-Ethernet + 网线已就绪；主机 `192.168.1.10/24`、板子 `192.168.1.50/24`。
+- **M2 遗留**：A5 超时/恢复（软件注入 PASS，物理中途断帧未验证）；ISSUE-0007 保留观察
+  （网络起来后 DWT 100%/rt=0 又出现）。
+- **ISSUE-0008**：ETH 描述符/RX 池临时绝对段放 D2，T1b 可通信但烧录 Partial；T5 必须修。
+- **项目学习**：**暂停在 S2b**（网卡到货，测试优先）；S1/S2 已通过，S2b 8 题待答。
 - 电压/时钟实测（万用表/示波器）：未做（时钟仅有串口周期间接证据）。
 - 10 分钟以外长稳、故障注入：M5 阶段再做。
 - 贴纸序列号行、跳帽逐脚位置：照片未看清；板子工作正常，非阻塞。
@@ -267,20 +276,20 @@ M0/M1/M2 均已验收归档；**M2 遗留已收口**（A5 PASS；ISSUE-0007 根�
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（S1 自测 → T1b）
-1. **S1 学习**：读 `records/learning/2026-11-26_S1_project_mcu.md`，回答
-   `2026-11-26_S1_selfcheck.md` 的 8 题；我按答案补讲，然后进入 S2；
-2. **T1b**（网卡到货后）：主机网卡 `192.168.1.10/24`、板子 `192.168.1.50/24`，验证 link up、ping/ARP；
-3. **T2**：netconn TCP server + 23,088 B 帧传输；M2 tag/归档保持不动；
-4. 正式 M3 版本前清理/加开关 `'X'`/`'B'` 诊断钩子。
+## 唯一下一步（T2：netconn TCP server + 帧传输）
+1. **T2**：net_task 加 netconn TCP server（端口 5000），export 把 23,088 B 帧交给网络发送；
+   主机 Python 工具接收并用 `m1_frame_parser.py` 校验；
+2. **T5**：scatter/MPU 正式把 ETH 描述符/RX 池放 D2，消除 ISSUE-0008 的 Partial 烧录；
+3. **T3/T4**：断连恢复、限速/慢消费者；
+4. 正式 M3 版本前清理/加开关 `'X'`/`'B'` 诊断钩子；学习 S2b 暂停，后续补。
 
 ## 最近记录
-- [项目学习计划 S1–S7](../docs/LEARNING_PLAN.md)｜[S1 讲义](learning/2026-11-26_S1_project_mcu.md)｜[S1 自测](learning/2026-11-26_S1_selfcheck.md)
+- [2026-11-28 M3-T1b：USB-Ethernet link up + ping/ARP](sessions/2026-11-28_01_m3_t1b.md)
+- [T1b 测量/证据（ping 20/20、map、ARP）](measurements/2026-11-28_M3_T1b/README.md)
+- [ISSUE-0008 ETH DMA 内存放置（T5 修）](issues/ISSUE-0008_eth_dma_memory_placement.md)
+- [项目学习计划 S1–S7](../docs/LEARNING_PLAN.md)｜[S2b RTOS 先导](learning/2026-11-26_S2b_rtos_primer.md)
 - [2026-11-26 ISSUE-0007 根因：DWT CYCCNT 未启用（已修复）](sessions/2026-11-26_04_issue7_dwt.md)
 - [M2 诊断测量（A5/ISSUE-0007 原始流/脚本）](measurements/2026-11-26_M2_diag/README.md)
-- [A5 补充验收 PASS](acceptance/2026-11-26_M2_A5_injection.md)｜[ISSUE-0007（已定位/修复）](issues/ISSUE-0007_cpu_metric_anomaly.md)
-- [2026-11-26 M2 遗留：A5 注入 + ISSUE-0007 排查](sessions/2026-11-26_03_m2_diag.md)
-- [2026-11-26 M3-T1a lwIP 启动 + 静态 IP netif](sessions/2026-11-26_02_m3_t1a.md)
 - [M3-T1a 构建证据](build/2026-11-26_m3t1a_evidence.md)｜[T1a 启动/map 测量](measurements/2026-11-26_M3_T1a_lwip/README.md)
 - [2026-11-26 M3-T0 依赖集成 + ETH/PHY 探测](sessions/2026-11-26_01_m3_t0.md)
 - [M3-T0 构建证据](build/2026-11-26_m3t0_evidence.md)｜[T0 ETH/PHY 测量](measurements/2026-11-26_M3_T0_eth/README.md)

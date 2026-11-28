@@ -79,7 +79,7 @@ void net_init(void)
 
     (void)memset(&attr, 0, sizeof(attr));
     attr.name = "EthLink";
-    attr.stack_size = 2048U;
+    attr.stack_size = 4096U;
     attr.priority = osPriorityNormal;
     s_link_thread = osThreadNew(ethernet_link_thread, &gnetif, &attr);
     if (s_link_thread == NULL) {
