@@ -9,6 +9,8 @@
 | `m1_frame_parser.py` | **离线解析**：从原始抓包里按 magic 扫描帧，校验并输出摘要/JSON/提取 frame |
 | `m1_analyze_raw.py` | **raw log 统计**：从 `--raw-log` 文件统计 SRC 速率/覆盖关系/EVT/EXPORT/BOOT（T7 验收用） |
 | `m3_tcp_frame.py` | **M3-T2 TCP 收帧/校验**：连接板子 TCP server（192.168.1.50:5000），发 UART `'T'`，接收并校验 23,088 B 帧（复用 `m1_frame_parser`） |
+| `m3_slow_consumer.py` | **M3-T4 慢消费者**：连接后不读 10 s + 多触发，验证发送有界/连接关闭，再重连收帧 |
+| `m3_health_parse.py` | **M3-T6 健康行解析**：HEALTH/NET 行 → CSV/JSON，缺失字段检查 |
 | `capture_serial_raw.ps1` | 抓原始串口字节（可选发一个触发字节），保存为 `.bin` 供离线解析 |
 
 ## 依赖

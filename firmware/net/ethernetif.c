@@ -112,6 +112,10 @@ volatile uint32_t g_eth_rx_frames = 0U;
 volatile uint32_t g_eth_tx_frames = 0U;
 volatile uint32_t g_eth_tx_err = 0U;
 volatile uint32_t g_eth_input_calls = 0U;
+volatile uint32_t g_eth_rx_drop = 0U;
+volatile uint32_t g_eth_link_status = 0U;
+volatile uint32_t g_eth_link_speed_mbps = 0U;
+volatile uint32_t g_eth_link_full_duplex = 0U;
 #undef LWIP_DECLARE_MEMORY_ALIGNED
 #define LWIP_DECLARE_MEMORY_ALIGNED(variable_name, size) \
     u8_t variable_name[LWIP_MEM_ALIGN_BUFFER(size)] \
@@ -697,9 +701,12 @@ void ethernet_link_thread( void* argument )
   {
 
     PHYLinkState = LAN8742_GetLinkState(&LAN8742);
+    g_eth_link_status = (uint32_t)PHYLinkState;
 
     if(netif_is_link_up(netif) && (PHYLinkState <= LAN8742_STATUS_LINK_DOWN))
     {
+      g_eth_link_speed_mbps = 0U;
+      g_eth_link_full_duplex = 0U;
       HAL_ETH_Stop_IT(&EthHandle);
       netifapi_netif_set_down(netif);
       netifapi_netif_set_link_down(netif);
@@ -711,21 +718,29 @@ void ethernet_link_thread( void* argument )
       case LAN8742_STATUS_100MBITS_FULLDUPLEX:
         duplex = ETH_FULLDUPLEX_MODE;
         speed = ETH_SPEED_100M;
+        g_eth_link_speed_mbps = 100U;
+        g_eth_link_full_duplex = 1U;
         linkchanged = 1;
         break;
       case LAN8742_STATUS_100MBITS_HALFDUPLEX:
         duplex = ETH_HALFDUPLEX_MODE;
         speed = ETH_SPEED_100M;
+        g_eth_link_speed_mbps = 100U;
+        g_eth_link_full_duplex = 0U;
         linkchanged = 1;
         break;
       case LAN8742_STATUS_10MBITS_FULLDUPLEX:
         duplex = ETH_FULLDUPLEX_MODE;
         speed = ETH_SPEED_10M;
+        g_eth_link_speed_mbps = 10U;
+        g_eth_link_full_duplex = 1U;
         linkchanged = 1;
         break;
       case LAN8742_STATUS_10MBITS_HALFDUPLEX:
         duplex = ETH_HALFDUPLEX_MODE;
         speed = ETH_SPEED_10M;
+        g_eth_link_speed_mbps = 10U;
+        g_eth_link_full_duplex = 0U;
         linkchanged = 1;
         break;
       default:
@@ -765,6 +780,7 @@ void HAL_ETH_RxAllocateCallback(uint8_t **buff)
   else
   {
     RxAllocStatus = RX_ALLOC_ERROR;
+    g_eth_rx_drop++;
     *buff = NULL;
   }
 }

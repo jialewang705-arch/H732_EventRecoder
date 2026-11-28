@@ -41,7 +41,10 @@ ADR-0011（依赖来源）、ADR-0010（FreeRTOS 集成）。
       关键坑：lwIP heap 的 MPU 区域 shareable 时 TCP 大帧失败，改 not shareable；
       D2 描述符布局需用 0x30000000/0x80/0x100；startup 栈/堆留 AXI。
       证据 `records/measurements/2026-11-28_M3_T5/`、`records/sessions/2026-11-28_03_m3_t5.md`。
-- [ ] T6 健康监测扩展
+- [x] **T6 健康监测扩展**（2026-11-28）：HEALTH 后新增 `NET` 行（link/speed/duplex、IP、srv/conn、
+      conn total/closed/accept err、ntx ok/err/timeout、txb/rxb、drop、ETH irq/rf/rdrop/tf/te）；
+      `host_tools/m3_health_parse.py` → CSV/JSON；空载/TCP 后字段齐全，采集 240 Hz。
+      证据 `records/measurements/2026-11-28_M3_T6/`、`records/sessions/2026-11-28_06_m3_t6.md`。
 - [ ] T7 验收/回归
 - [ ] T8 文档/tag `m3`
 

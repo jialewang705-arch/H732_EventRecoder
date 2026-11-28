@@ -49,6 +49,15 @@ volatile uint8_t g_net_srv_ready = 0U;
 volatile uint32_t g_net_tx_ok = 0U;
 volatile uint32_t g_net_tx_err = 0U;
 volatile uint32_t g_net_tx_timeout = 0U;
+volatile uint32_t g_net_conn_total = 0U;
+volatile uint32_t g_net_conn_closed = 0U;
+volatile uint32_t g_net_accept_err = 0U;
+volatile uint32_t g_net_tx_drop = 0U;
+volatile uint32_t g_net_tx_bytes = 0U;
+volatile uint32_t g_net_rx_bytes = 0U;
+extern volatile uint32_t g_eth_link_speed_mbps;
+extern volatile uint32_t g_eth_link_full_duplex;
+extern volatile uint32_t g_eth_rx_drop;
 
 static void net_link_callback(struct netif *netif)
 {
@@ -111,9 +120,11 @@ static void net_server_task(void *arg)
     for (;;) {
         err_t acc_err = netconn_accept(srv, &conn);
         if ((acc_err != ERR_OK) || (conn == NULL)) {
+            g_net_accept_err++;
             vTaskDelay(pdMS_TO_TICKS(50));
             continue;
         }
+        g_net_conn_total++;
         g_net_connected = 1U;
         netconn_set_recvtimeout(conn, 100);
         netconn_set_sendtimeout(conn, NET_TCP_SEND_TIMEOUT_MS);
@@ -122,6 +133,9 @@ static void net_server_task(void *arg)
             struct netbuf *inbuf = NULL;
             err_t recv_err = netconn_recv(conn, &inbuf);
             if (recv_err == ERR_OK) {
+                if (inbuf != NULL) {
+                    g_net_rx_bytes += netbuf_len(inbuf);
+                }
                 netbuf_delete(inbuf);
                 continue;
             }
@@ -135,6 +149,7 @@ static void net_server_task(void *arg)
             if (net_write_all(conn, msg.data, msg.len) != 0U) {
                 *msg.result = 1U;
                 g_net_tx_ok++;
+                g_net_tx_bytes += msg.len;
             } else {
                 *msg.result = 0U;
                 g_net_tx_err++;
@@ -145,6 +160,7 @@ static void net_server_task(void *arg)
         }
 
         g_net_connected = 0U;
+        g_net_conn_closed++;
         netconn_close(conn);
         netconn_delete(conn);
     }
@@ -225,6 +241,15 @@ void net_get_status(net_status_t *out)
     out->tx_ok = g_net_tx_ok;
     out->tx_err = g_net_tx_err;
     out->tx_timeout = g_net_tx_timeout;
+    out->conn_total = g_net_conn_total;
+    out->conn_closed = g_net_conn_closed;
+    out->accept_err = g_net_accept_err;
+    out->tx_drop = g_net_tx_drop;
+    out->tx_bytes = g_net_tx_bytes;
+    out->rx_bytes = g_net_rx_bytes;
+    out->eth_rx_drop = g_eth_rx_drop;
+    out->link_speed_mbps = (uint8_t)g_eth_link_speed_mbps;
+    out->full_duplex = (uint8_t)g_eth_link_full_duplex;
 }
 
 uint8_t net_is_connected(void)
@@ -247,6 +272,7 @@ uint8_t net_send_frame(const uint8_t *data, uint16_t len, uint32_t timeout_ms)
     msg.result = &result;
 
     if (xQueueSend(s_q_net_frame, &msg, pdMS_TO_TICKS(100)) != pdPASS) {
+        g_net_tx_drop++;
         g_net_tx_err++;
         return 1U;
     }

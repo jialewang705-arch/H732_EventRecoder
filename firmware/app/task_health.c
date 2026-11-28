@@ -314,6 +314,78 @@ void task_health(void *arg)
 
         app_uart_log((const uint8_t *)s_line, (uint16_t)s_len);
 
+        /* T6：网络健康行（与 HEALTH 解耦，避免主行超过 640 B）。 */
+        s_len = 0U;
+        s_line[0] = '\0';
+        hl_str("NET t=");
+        hl_u32((uint32_t)now_tick);
+        hl_str(" L=");
+        hl_u32(net.link_up);
+        hl_str(" spd=");
+        hl_u32(net.link_speed_mbps);
+        hl_str(" fd=");
+        hl_u32(net.full_duplex);
+        hl_str(" C=");
+        hl_u32(net.link_changes);
+        hl_str(" ip=");
+        hl_u32(net.ip[0]);
+        hl_str(".");
+        hl_u32(net.ip[1]);
+        hl_str(".");
+        hl_u32(net.ip[2]);
+        hl_str(".");
+        hl_u32(net.ip[3]);
+        hl_str(" srv=");
+        hl_u32(net.srv_ready);
+        hl_str(" conn=");
+        hl_u32(net.connected);
+        hl_str(" acc=");
+        hl_u32(net.conn_total);
+        hl_str(" cls=");
+        hl_u32(net.conn_closed);
+        hl_str(" aerr=");
+        hl_u32(net.accept_err);
+        hl_str(" ntx=");
+        hl_u32(net.tx_ok);
+        hl_str("/");
+        hl_u32(net.tx_err);
+        hl_str("/");
+        hl_u32(net.tx_timeout);
+        hl_str(" nerr=");
+        hl_u32(g_export_net_err);
+        hl_str(" tdrop=");
+        hl_u32(net.tx_drop);
+        hl_str(" txb=");
+        hl_u32(net.tx_bytes);
+        hl_str(" rxb=");
+        hl_u32(net.rx_bytes);
+        hl_str(" eth=");
+        hl_u32((uint32_t)EthHandle.gState);
+        hl_str("/");
+        hl_u32(EthHandle.ErrorCode);
+        hl_str("/");
+        hl_u32(EthHandle.DMAErrorCode);
+        hl_str(" irq=");
+        hl_u32(g_eth_irq_count);
+        hl_str(" rf=");
+        hl_u32(g_eth_rx_frames);
+        hl_str(" rdrop=");
+        hl_u32(net.eth_rx_drop);
+        hl_str(" tf=");
+        hl_u32(g_eth_tx_frames);
+        hl_str(" te=");
+        hl_u32(g_eth_tx_err);
+        hl_str(" in=");
+        hl_u32(g_eth_input_calls);
+        hl_str(" ee=");
+        hl_u32(g_eth_err_cb_count);
+        hl_str(" hz=");
+        hl_u32(rate_hz);
+        hl_str(" heap=");
+        hl_u32((uint32_t)xPortGetFreeHeapSize());
+        hl_str("\r\n");
+        app_uart_log((const uint8_t *)s_line, (uint16_t)s_len);
+
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(1000U));
     }
 }

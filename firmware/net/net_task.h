@@ -19,11 +19,20 @@ typedef struct
     uint8_t link_up;
     uint8_t connected;   /* TCP client accepted */
     uint8_t srv_ready;   /* TCP server listening */
+    uint8_t link_speed_mbps;
+    uint8_t full_duplex;
     uint32_t link_changes;
     uint32_t init_rc;    /* 0 = netif_add 成功 */
+    uint32_t conn_total;
+    uint32_t conn_closed;
+    uint32_t accept_err;
     uint32_t tx_ok;
     uint32_t tx_err;
     uint32_t tx_timeout;
+    uint32_t tx_drop;
+    uint32_t tx_bytes;
+    uint32_t rx_bytes;
+    uint32_t eth_rx_drop;
 } net_status_t;
 
 /** @brief 初始化 lwIP（tcpip_init）+ netif（静态 IP 192.168.1.50/24）+ link/server 线程。 */
