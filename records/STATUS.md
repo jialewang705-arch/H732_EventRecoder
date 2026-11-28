@@ -1,5 +1,5 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-28（M3-T5 PASS：scatter/MPU/Cache，烧录已无 Partial；下一步 T3 断连/恢复）
+更新：2026-11-28（M3-T3/T5 完成：scatter/MPU/Cache + 网线拔插恢复；下一步 T4 限速）
 当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`，A5 已补充验收）；**M3 进行中**（T0/T1a/T1b/T2/T5 完成，T3 起）；master 固件 0.8.5-rtos-m3t2 + T5 scatter/MPU。
 
 ## 一句话状态
@@ -8,13 +8,10 @@ M0/M1/M2 均已验收归档；**M2 遗留已收口**（A5 PASS；ISSUE-0007 根�
 **M3-T0/T1a/T1b 完成**：lwIP 2.1.2 + BSP；ETH/PHY（LAN8742A）；netif `192.168.1.50/24` + link；
 USB-Ethernet 直连 **ping 20/20、ARP 正常**。
 **M3-T2 完成**：netconn TCP server 5000；10/10 帧 23,088 B，CRC/seq/ts 全通过。
-**M3-T5 完成（2026-11-28）**：scatter 文件把 ETH 描述符/RX 池正式放 D2；
-`umfTarg=0` 使 scatter 生效；MPU non-cacheable；启用 I/D-Cache；
-**烧录 Erase/Programming/Verify OK（无 Partial）**；ping 5/5、TCP **10/10**、采集 240 Hz。
-**关键坑**：lwIP heap 的 MPU 区域 shareable 时 TCP 大帧失败，改 not shareable；D2 描述符布局敏感；
-startup 栈/堆留 AXI。
+**M3-T5 + T3 完成（2026-11-28）**：scatter + MPU + Cache，烧录无 Partial；物理拔插网线
+`C` 1→3、link 恢复、ping/TCP 恢复；采集 240 Hz。
 **项目学习暂停**在 S2b（测试优先）；S1/S2 已通过，S2b 8 题待做。
-下一步：**T3 断连/恢复**（网线拔插/link down）→ T4 限速 → T6/T7/T8。
+下一步：**T4 限速/慢消费者** → T6/T7/T8。
 **遗留**：DWT 指标观察、A5 物理中途断帧可选；MPU shareable 机制待查。
 
 ## 已完成（有证据）
@@ -204,6 +201,10 @@ startup 栈/堆留 AXI。
   startup 栈/堆留 AXI；D2 描述符 0x30000000/0x80/0x100 布局敏感。
   证据：`records/measurements/2026-11-28_M3_T5/`、`records/sessions/2026-11-28_03_m3_t5.md`、
   `records/issues/ISSUE-0008_eth_dma_memory_placement.md`（已解决）。
+- **M3-T3（2026-11-28）**：物理拔网线约 3 s 再插回（板子未复位）；`net C` **1→3**、`L=1`，
+  `srv=1`，ping 5/5、TCP 23,088 B 帧通过、采集 240 Hz。
+  边界：未持续抓 `L=0`；TCP 保持连接时拔线未单独测（T2 已测客户端 close 重连）。
+  证据：`records/measurements/2026-11-28_M3_T3/`、`records/sessions/2026-11-28_04_m3_t3.md`。
 - **M2 遗留（2026-11-26）**：A5 UART 超时注入钩子（`'X'` 抑制 TC 完成）+ `rt i/t` 原始计数；
   A5 PASS：`inj=1/1`、`exp to=1`、`ok=0`、`hz=240`、恢复后 `ok=2`，3 帧 CRC/seq/ts 全通过；
   边界：注入为“完成信号丢失”，非物理中途断帧。ISSUE-0007：软件 `'B'` 与 pyocd 引脚级 B1 注入
@@ -220,8 +221,7 @@ startup 栈/堆留 AXI。
   `records/issues/ISSUE-0007_cpu_metric_anomaly.md`、`records/sessions/2026-11-26_04_issue7_dwt.md`。
 
 ## 未完成 / 未验证（M3 进行中 + M2 遗留）
-- **M3**：T3 断连恢复（网线拔插/link down）→ T4 限速/慢消费者 →
-  T6 健康监测 → T7 验收/回归 → T8 tag `m3`。
+- **M3**：T4 限速/慢消费者 → T6 健康监测 → T7 验收/回归 → T8 tag `m3`。
 - **M3 硬件**：USB-Ethernet + 网线已就绪；主机 `192.168.1.10/24`、板子 `192.168.1.50/24`。
 - **M2 遗留**：A5 超时/恢复（软件注入 PASS，物理中途断帧未验证）；ISSUE-0007 保留观察
   （网络起来后 DWT 100%/rt=0 又出现）。
@@ -292,12 +292,13 @@ startup 栈/堆留 AXI。
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（T3 断连/恢复）
-1. **T3**：拔/插网线、link down/up、TCP 客户端断开/重连的检测与计数，恢复后重新服务；
-2. **T4**：慢消费者/限速，采集 240 Hz 不受影响；
-3. **T6/T7/T8**：健康字段、验收/回归、tag `m3`；学习 S2b 暂停，后续补。
+## 唯一下一步（T4 限速/慢消费者）
+1. **T4**：主机慢读/不读、发送超时、丢帧计数；采集 240 Hz 不中断；
+2. **T6/T7/T8**：健康字段、验收/回归、tag `m3`；学习 S2b 暂停，后续补。
 
 ## 最近记录
+- [2026-11-28 M3-T3：网线拔插/link down/up 恢复](sessions/2026-11-28_04_m3_t3.md)
+- [T3 测量/证据（C 1→3、ping/TCP）](measurements/2026-11-28_M3_T3/README.md)
 - [2026-11-28 M3-T5：scatter/MPU/Cache，烧录无 Partial](sessions/2026-11-28_03_m3_t5.md)
 - [T5 测量/证据（10 帧 cache、map、ping）](measurements/2026-11-28_M3_T5/README.md)
 - [2026-11-28 M3-T2：TCP 帧传输 10/10 PASS](sessions/2026-11-28_02_m3_t2.md)

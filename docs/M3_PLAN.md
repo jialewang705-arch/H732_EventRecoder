@@ -25,7 +25,10 @@ ADR-0011（依赖来源）、ADR-0010（FreeRTOS 集成）。
       （与 UART 互斥），UART 保留 fallback；`host_tools/m3_tcp_frame.py` 接收/校验；
       **10/10 帧** 23,088 B，CRC/seq/ts 全通过，`nok=10/nerr=0`，可重连；采集 240 Hz。
       遗留：烧录仍 Partial（T5 scatter）、网线拔插（T3）。
-- [ ] T3 断连/恢复
+- [x] **T3 断连/恢复**（2026-11-28）：物理拔/插网线 3 s；`net C` 1→3、`L=1`，
+      服务器继续监听；ping 5/5、TCP 23,088 B 帧通过、采集 240 Hz（板子未复位）。
+      边界：未持续抓 `L=0` 行；TCP 保持连接时拔线未单独测（T2 已测客户端 close 重连）。
+      证据 `records/measurements/2026-11-28_M3_T3/`、`records/sessions/2026-11-28_04_m3_t3.md`。
 - [ ] T4 限速/慢消费者
 - [x] **T5 Cache/DMA（scatter + MPU + D-Cache）**（2026-11-28）：scatter 文件把 ETH 描述符/RX 池
       正式放 D2（UNINIT，hex 无 0x3000 加载段）；`umfTarg=0` 使 scatter 生效；
