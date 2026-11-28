@@ -26,6 +26,7 @@
 #define NET_TCP_PORT 5000U
 #define NET_TASK_STACK_WORDS 1024U
 #define NET_TASK_PRIO 2U
+#define NET_TCP_SEND_TIMEOUT_MS 2000U
 
 struct netif gnetif;
 
@@ -57,6 +58,28 @@ static void net_link_callback(struct netif *netif)
         s_status.link_up = 0U;
     }
     g_net_link_changes++;
+}
+
+/* 有界发送：send_timeout 非 0 时 netconn_write() 不能直接用于阻塞发送；
+ * 用 netconn_write_partly() 分块，单次最多等 NET_TCP_SEND_TIMEOUT_MS，慢消费者会失败返回。 */
+static uint8_t net_write_all(struct netconn *conn, const uint8_t *data, uint16_t len)
+{
+    size_t offset = 0U;
+
+    while (offset < (size_t)len) {
+        size_t written = 0U;
+        err_t err = netconn_write_partly(conn, data + offset,
+                                         (size_t)len - offset,
+                                         NETCONN_COPY, &written);
+        offset += written;
+        if (offset >= (size_t)len) {
+            return 1U;
+        }
+        if ((err != ERR_OK) || (written == 0U)) {
+            return 0U;
+        }
+    }
+    return 1U;
 }
 
 static void net_server_task(void *arg)
@@ -93,6 +116,7 @@ static void net_server_task(void *arg)
         }
         g_net_connected = 1U;
         netconn_set_recvtimeout(conn, 100);
+        netconn_set_sendtimeout(conn, NET_TCP_SEND_TIMEOUT_MS);
 
         for (;;) {
             struct netbuf *inbuf = NULL;
@@ -108,12 +132,13 @@ static void net_server_task(void *arg)
             if (xQueueReceive(s_q_net_frame, &msg, pdMS_TO_TICKS(100)) != pdPASS) {
                 continue;
             }
-            if (netconn_write(conn, msg.data, msg.len, NETCONN_COPY) == ERR_OK) {
+            if (net_write_all(conn, msg.data, msg.len) != 0U) {
                 *msg.result = 1U;
                 g_net_tx_ok++;
             } else {
                 *msg.result = 0U;
                 g_net_tx_err++;
+                (void)xSemaphoreGive(s_net_tx_done);
                 break;
             }
             (void)xSemaphoreGive(s_net_tx_done);

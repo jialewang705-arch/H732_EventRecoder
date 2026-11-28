@@ -1,5 +1,5 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-28（M3-T3/T5 完成：scatter/MPU/Cache + 网线拔插恢复；下一步 T4 限速）
+更新：2026-11-28（M3-T4 PASS：慢消费者/发送有界；下一步 T6 健康/ T7 验收）
 当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`，A5 已补充验收）；**M3 进行中**（T0/T1a/T1b/T2/T5 完成，T3 起）；master 固件 0.8.5-rtos-m3t2 + T5 scatter/MPU。
 
 ## 一句话状态
@@ -8,10 +8,11 @@ M0/M1/M2 均已验收归档；**M2 遗留已收口**（A5 PASS；ISSUE-0007 根�
 **M3-T0/T1a/T1b 完成**：lwIP 2.1.2 + BSP；ETH/PHY（LAN8742A）；netif `192.168.1.50/24` + link；
 USB-Ethernet 直连 **ping 20/20、ARP 正常**。
 **M3-T2 完成**：netconn TCP server 5000；10/10 帧 23,088 B，CRC/seq/ts 全通过。
-**M3-T5 + T3 完成（2026-11-28）**：scatter + MPU + Cache，烧录无 Partial；物理拔插网线
-`C` 1→3、link 恢复、ping/TCP 恢复；采集 240 Hz。
+**M3-T5/T3 完成**：scatter + MPU + Cache，烧录无 Partial；物理拔插网线 `C` 1→3、恢复。
+**M3-T4 完成（2026-11-28）**：慢消费者/不读 10 s + 5 触发；发送有界（2 s send timeout），
+`exp nerr=2`、`ntx=4/1/1`、`win drop=3`，采集 240 Hz；重连后帧通过。
 **项目学习暂停**在 S2b（测试优先）；S1/S2 已通过，S2b 8 题待做。
-下一步：**T4 限速/慢消费者** → T6/T7/T8。
+下一步：**T6 健康监测完善 → T7 验收/回归 → T8 tag `m3`**。
 **遗留**：DWT 指标观察、A5 物理中途断帧可选；MPU shareable 机制待查。
 
 ## 已完成（有证据）
@@ -205,6 +206,11 @@ USB-Ethernet 直连 **ping 20/20、ARP 正常**。
   `srv=1`，ping 5/5、TCP 23,088 B 帧通过、采集 240 Hz。
   边界：未持续抓 `L=0`；TCP 保持连接时拔线未单独测（T2 已测客户端 close 重连）。
   证据：`records/measurements/2026-11-28_M3_T3/`、`records/sessions/2026-11-28_04_m3_t3.md`。
+- **M3-T4（2026-11-28）**：`LWIP_SO_SNDTIMEO=1` + `netconn_set_sendtimeout(2000)`；
+  lwIP 限制要求 `netconn_write_partly` 分块（`netconn_write` 在 send_timeout 下 ERR_VAL）；
+  主机不读 10 s + 5 触发：`exp done=5 ok=3 nerr=2`、`ntx=4/1/1`、`win drop=3`；
+  采集 240 Hz 不中断；重连后帧 CRC/seq/ts 通过。hex `8E5A1C19…A2DF`。
+  证据：`records/measurements/2026-11-28_M3_T4/`、`records/sessions/2026-11-28_05_m3_t4.md`。
 - **M2 遗留（2026-11-26）**：A5 UART 超时注入钩子（`'X'` 抑制 TC 完成）+ `rt i/t` 原始计数；
   A5 PASS：`inj=1/1`、`exp to=1`、`ok=0`、`hz=240`、恢复后 `ok=2`，3 帧 CRC/seq/ts 全通过；
   边界：注入为“完成信号丢失”，非物理中途断帧。ISSUE-0007：软件 `'B'` 与 pyocd 引脚级 B1 注入
@@ -221,7 +227,7 @@ USB-Ethernet 直连 **ping 20/20、ARP 正常**。
   `records/issues/ISSUE-0007_cpu_metric_anomaly.md`、`records/sessions/2026-11-26_04_issue7_dwt.md`。
 
 ## 未完成 / 未验证（M3 进行中 + M2 遗留）
-- **M3**：T4 限速/慢消费者 → T6 健康监测 → T7 验收/回归 → T8 tag `m3`。
+- **M3**：T6 健康监测 → T7 验收/回归 → T8 tag `m3`。
 - **M3 硬件**：USB-Ethernet + 网线已就绪；主机 `192.168.1.10/24`、板子 `192.168.1.50/24`。
 - **M2 遗留**：A5 超时/恢复（软件注入 PASS，物理中途断帧未验证）；ISSUE-0007 保留观察
   （网络起来后 DWT 100%/rt=0 又出现）。
@@ -292,11 +298,13 @@ USB-Ethernet 直连 **ping 20/20、ARP 正常**。
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（T4 限速/慢消费者）
-1. **T4**：主机慢读/不读、发送超时、丢帧计数；采集 240 Hz 不中断；
-2. **T6/T7/T8**：健康字段、验收/回归、tag `m3`；学习 S2b 暂停，后续补。
+## 唯一下一步（T6 健康监测完善）
+1. **T6**：health 行网络字段补全（link/conn/tx/rx/drop/err、TCP 状态）、主机解析；
+2. **T7/T8**：验收/回归、tag `m3`；学习 S2b 暂停，后续补。
 
 ## 最近记录
+- [2026-11-28 M3-T4：慢消费者/发送有界](sessions/2026-11-28_05_m3_t4.md)
+- [T4 测量/证据（slow consumer 报告、健康行）](measurements/2026-11-28_M3_T4/README.md)
 - [2026-11-28 M3-T3：网线拔插/link down/up 恢复](sessions/2026-11-28_04_m3_t3.md)
 - [T3 测量/证据（C 1→3、ping/TCP）](measurements/2026-11-28_M3_T3/README.md)
 - [2026-11-28 M3-T5：scatter/MPU/Cache，烧录无 Partial](sessions/2026-11-28_03_m3_t5.md)

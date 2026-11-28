@@ -13,13 +13,13 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-28：M3-T2/T3/T5 PASS；下一步 T4 限速）
+## 当前状态（2026-11-28：M3-T2/T3/T4/T5 PASS；下一步 T6 健康）
 **M0/M1/M2 均已验收归档**；tag：`m0-build-only` → `m0` → **`m1`** → **`m2`**。
-master 固件 **0.8.5-rtos-m3t2 + T5 scatter/MPU**（lwIP/netif/netconn TCP；D2 ETH 缓冲）。
-**M3 已完成 T0/T1a/T1b/T2/T3/T5**：
-- T2 TCP 10/10 帧；T5 scatter 正式放 D2、MPU、Cache，烧录无 Partial；
-- T3 物理拔插网线：`C` 1→3、link 恢复、ping/TCP 恢复、采集 240 Hz。
-**下一步**：T4 限速/慢消费者 → T6 健康 → T7 验收 → T8 tag `m3`。
+master 固件带 T5 scatter/MPU + T4 有界发送（lwIP/netconn TCP；D2 ETH 缓冲）。
+**M3 已完成 T0/T1a/T1b/T2/T3/T4/T5**：
+- T2 TCP 10/10；T5 scatter/MPU/Cache、烧录无 Partial；T3 物理拔插恢复；
+- T4 慢消费者：`LWIP_SO_SNDTIMEO` + `netconn_write_partly`，发送有界，采集 240 Hz。
+**下一步**：T6 健康字段 → T7 验收 → T8 tag `m3`。
 **项目学习**：暂停在 S2b（S1/S2 已通过，S2b 8 题待答）。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
@@ -93,10 +93,11 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（12 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：T4 限速/慢消费者
-1. **T3 已完成**：物理拔插网线，`C` 1→3、ping/TCP 恢复；证据 `records/measurements/2026-11-28_M3_T3/`。
-2. **T4**：主机慢读/不读，TCP 发送超时/丢帧计数；采集 240 Hz 不中断。
-3. **T6–T8**：健康字段、验收/回归、tag `m3`；学习 S2b 暂停，后续补。
+## 下一步（唯一）：T6 健康监测完善
+1. **T4 已完成**：慢消费者/不读有界发送，采集 240 Hz；证据
+   `records/measurements/2026-11-28_M3_T4/`、`records/sessions/2026-11-28_05_m3_t4.md`。
+2. **T6**：health 行网络字段补全/主机解析，汇总 link/conn/ntx/nerr/timeout。
+3. **T7/T8**：验收/回归、tag `m3`；学习 S2b 暂停，后续补。
 
 ## 快速命令
 ```bat

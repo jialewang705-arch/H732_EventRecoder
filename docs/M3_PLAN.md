@@ -29,7 +29,11 @@ ADR-0011（依赖来源）、ADR-0010（FreeRTOS 集成）。
       服务器继续监听；ping 5/5、TCP 23,088 B 帧通过、采集 240 Hz（板子未复位）。
       边界：未持续抓 `L=0` 行；TCP 保持连接时拔线未单独测（T2 已测客户端 close 重连）。
       证据 `records/measurements/2026-11-28_M3_T3/`、`records/sessions/2026-11-28_04_m3_t3.md`。
-- [ ] T4 限速/慢消费者
+- [x] **T4 限速/慢消费者**（2026-11-28）：`LWIP_SO_SNDTIMEO=1` + `netconn_set_sendtimeout(2000)`；
+      lwIP 要求 `netconn_write_partly` 分块（send_timeout 下 `netconn_write` 会 ERR_VAL）；
+      主机不读 10 s + 5 触发：`exp done=5 ok=3 nerr=2`、`ntx=4/1/1`、`win drop=3`；
+      采集 **240 Hz** 不中断；重连后帧 CRC/seq/ts 通过。
+      证据 `records/measurements/2026-11-28_M3_T4/`、`records/sessions/2026-11-28_05_m3_t4.md`。
 - [x] **T5 Cache/DMA（scatter + MPU + D-Cache）**（2026-11-28）：scatter 文件把 ETH 描述符/RX 池
       正式放 D2（UNINIT，hex 无 0x3000 加载段）；`umfTarg=0` 使 scatter 生效；
       MPU region1/2 non-cacheable；启用 I/D-Cache；烧录 **无 Partial**；
