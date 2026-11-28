@@ -1,0 +1,166 @@
+# M4 计划：单传感器真实数据源（LSM6DSV16X / X-NUCLEO-IKS4A1）
+
+状态：**规划稿 v1（2026-11-28）**。硬件**尚未确认购入/未上板验证**；M4-T0A 可离线开始，
+T0B 起必须等 IKS4A1 到货。M3 已 tag `m3`，本计划不修改 M3 已验收路径。
+
+上游依据：`docs/MILESTONES.md` M4（单传感器：IKS4A1 上的 IMU、WHO_AM_I、自检、
+DRDY/FIFO、单位/量程）；`references/planning/project_specs.md` L1；
+`references/planning/hardware_bom_review.md`（IKS4A1 引脚/BOM 研究）；
+`docs/PROTOCOL_M1.md`（v1 合成帧语义：M4 接真实 IMU 必须清除 SYNTHETIC 并另立版本）。
+
+## 1. 目标与完成定义（M4 DoD）
+
+1. 在 **X-NUCLEO-IKS4A1 的 LSM6DSV16X** 上完成：I2C 访问、WHO_AM_I、复位、量程/ODR 配置、
+   自检、DRDY 采样；真实数据与 synthetic 严格区分；
+2. 240 Hz 单传感器数据进入现有 **M1 环形缓存 → M2 窗口 → M3 UART/TCP 帧**路径；
+   不破坏 M1/M2/M3 已验收功能；
+3. 真实数据帧使用**协议 v2**（自描述量程/ODR/传感器），主机可解析并显示单位；
+4. 基本完整性：序号连续、时间戳单调、DRDY/丢样/溢出可观测；能说明“检测不到哪些丢样”；
+5. 证据：接线/板照、WHO_AM_I/寄存器原始值、自检结果、静态/已知转动数据、主机日志、
+   map/资源；**没有实测就不写通过**。
+
+## 2. 范围 / 非范围
+
+**做**：单 IMU（LSM6DSV16X）、I2C1、INT1/DRDY、自检、量程/ODR、序列/时间戳、
+真实数据接入/协议 v2、主机解析、M3 回归。
+
+**不做（留给 M6/后续）**：第二 IMU LSM6DSO16IS、双 IMU 时间映射、传感器融合、
+ROS/ROS2 接口、环境传感器（磁/压/温）、低功耗、OTA、Linux 主机端、8 设备压力测试。
+
+## 3. 硬件前提与接线（待核，不是已确认事实）
+
+- 目标板：**X-NUCLEO-IKS4A1 原厂成品**（含 LSM6DSV16X 主 IMU；LSM6DSO16IS 暂不使用）。
+  当前**未确认已购买/库存/针脚已焊**；BOM 报告是选型研究，不是收货验证。
+- NUCLEO-H723ZG 与 IKS4A1 均用已焊的 Arduino/Zio 接口，不依赖未焊的 Morpho 孔。
+- 候选接线（**上板前按 IKS4A1 原理图/万用表逐根核**）：
+
+| 功能 | H723 | IKS4A1 | 备注 |
+|---|---|---|---|
+| 3.3V | CN8-7 / 3V3 | CN6-4 | **不接 5V/VIN** |
+| GND | GND | GND | 共地 |
+| IOREF | IOREF | IOREF | 电平参考，不能省 |
+| I2C SCL | PB8 / D15 | SCL | 400 kHz 初始；以原理图为准 |
+| I2C SDA | PB9 / D14 | SDA | 地址 0x6A/0x6B 待扫描确认 |
+| INT1/DRDY | PE11 / D5 | INT1 | 只先启用这一条；EXTI11 |
+| INT2（可选） | PE14 / D4 | INT2 | M4 不启用 |
+| 第二 IMU INT2 | PG12 / D7 | — | 留 M6，不用 |
+
+- 不执行 SB55/SB62/ADC 等改焊；保留 IKS4A1 默认地址焊桥；不插 DIL24 额外 IMU。
+- 检查点：3.3V 对 GND 电阻/上电电压、I2C 上拉、地址扫描、INT1 空闲电平；
+  拍板照/线序照；记录板 revision/跳帽位置。
+- 未到货前只做 T0A 离线部分；不得用“计划值”冒充实测。
+
+## 4. 架构
+
+```text
+TIM6 240Hz (synthetic fallback) ─┐
+                                 ├─> sensor_source_read() ─> task_acq ─> ring buffer
+LSM6DSV16X DRDY EXTI11 ─> queue ─┘        (M1/M2 既有窗口/帧路径)
+                                                 │
+                                                 v
+                                    M2 window / M3 UART/TCP export
+```
+
+- **source 抽象**：`sensor_source` 统一提供 `{ts_us, sample_seq, ax..gz, quality}`；
+  synthetic 源保留（M1/M2 回归），IMU 源是新增实现；默认 **synthetic**，不因传感器缺席而启动失败。
+- **驱动**：`firmware/sensors/lsm6dsv16x.c/.h`，最小寄存器级 I2C（400 kHz，阻塞读，
+  M4 不做 I2C DMA）；WHO_AM_I/复位/ODR/FS/BDU/自检/DRDY 配置。
+- **中断**：DRDY → EXTI11 → 只取 TIM2 64-bit 时间戳并投递队列（不在 ISR 里 I2C）；
+  EXTI 优先级需 ≤ `configMAX_SYSCALL_INTERRUPT_PRIORITY` 的约束（数值 ≥5，建议 6）。
+- **任务**：采集任务从 source 取样本/时间戳；队列深度/溢出计数进 health；不阻塞窗口/导出。
+- **FIFO（stretch）**：DRDY 单样本路径先通过；FIFO watermark/burst 作为增强，
+  需记录溢出/丢样，不能把 FIFO 溢出静默当 0。
+- **源选择**：UART 命令 `'I'`/`'S'`（或编译开关）切换 IMU/synthetic；只有 IMU
+  init+WHO_AM_I 成功后允许切；health 显示 `src=`。
+
+### 协议 v2（候选，M4-T2 冻结）
+
+v1 帧为 44 B 头 + N×24 B + CRC，flags 的 SYNTHETIC 位在 M1/M2/M3 恒置 1；
+`docs/PROTOCOL_M1.md` 已明确“真实 IMU 后清除该位并另立协议版本”。
+
+M4 候选 v2：
+
+- `version=0x02`，仍为 EVENT_WINDOW；**清除 SYNTHETIC**；
+- 增加 16 B `sensor_meta`（放在 44 B 头之后、样本之前）：
+  `sensor_id(u16)`、`acc_fs_g_x100(u16)`、`gyro_fs_dps(u16)`、`odr_hz(u16)`、
+  `flags2(u16)`、`fifo_watermark(u16)`、`reserved(u32)`；
+- 样本仍 24 B/条（原始 int16 + ts + seq），主机按 meta 换算 mg/dps；
+- v1 合成帧继续由 host parser 支持（回归）；v2 解析器单独路径；
+- 最终字段/字节序/兼容策略在 **ADR-0013** 记录后再实现，不在计划阶段假装已定。
+
+## 5. 任务分解
+
+| ID | 任务 | 产出 | 验证 | 预估 |
+|---|---|---|---|---|
+| M4-T0A | 离线：计划/ADR/协议 v2 草案、硬件采购清单、source 抽象设计；可选：source 抽象空实现保持 synthetic 不变 | 文档、构建仍 0/0、M3 回归 | 无硬件可做 | 2 h |
+| M4-T0B | 到货/上板：板 revision、针脚、3.3V/GND/IOREF、I2C 扫描、INT1 | 照片、电压/扫描日志 | 人工检查 + 串口 | 1–2 h |
+| M4-T1 | I2C/WHO_AM_I/复位/超时定位 | 驱动最小可读、错误码 | 读回 WHO_AM_I 与手册一致 | 3 h |
+| M4-T2 | 量程/ODR 配置（240 Hz、±4 g、±500 dps 候选）、单位换算 | 寄存器配置/回读、静态 raw 数据 | 万用表/静置/手册换算 | 3 h |
+| M4-T3 | 自检 + 失败注入（错 WHO/错配置/断线） | 自检报告/失败日志 | 按数据手册流程，失败可解释 | 3 h |
+| M4-T4 | DRDY EXTI/时间戳/seq/ring 接入；60 s 速率/连续性 | 真实源 240 Hz 数据、计数 | 连续 60 s 序号无缺口；时间戳单调 | 3 h |
+| M4-T5 | FIFO（stretch）或明确 DRDY-only 限制 | FIFO 配置/溢出计数 | 水印/溢出可解释 | 3 h |
+| M4-T6 | 真实源接入 + 协议 v2 + UART/TCP + 主机解析；M3 回归 | 真实帧、v2 parser、回归报告 | CRC/seq/ts；TCP/UART 路径不变 | 3 h |
+| M4-T7 | 验收：静态/已知转动、数据质量、30 min 连续、资源/map | 验收报告/原始数据 | A1–A8 | 3 h |
+| M4-T8 | 归档/README/tag `m4`（如通过） | release | 可复现 | 2 h |
+
+合计约 **22–24 h**（15 h/周，约 1.5–2 周），不含等板时间。硬件到货是 T0B 的硬门。
+
+## 6. 验收标准（目标，实测另填）
+
+| # | 测试 | 方法 | 合格条件 |
+|---|---|---|---|
+| M4-A1 | 硬件/总线 | 目检、电压、I2C 扫描、WHO_AM_I | 板/接线正确；WHO_AM_I 与手册一致；无总线卡死 |
+| M4-A2 | 配置/单位 | 240 Hz、±4 g、±500 dps；静态读数 | 回读一致；raw→mg/dps 换算/端序正确；无明显错帧 |
+| M4-A3 | 自检 | 数据手册 self-test；错 WHO/断线注入 | 自检结果可解释；失败能被检测，不静默通过 |
+| M4-A4 | DRDY/完整性 | 60 s 连续、序号/时间戳/中断计数 | seq 连续（或缺口有计数）、ts 单调、速率约 240 Hz |
+| M4-A5 | FIFO（选做） | watermark/burst/overflow | 溢出可检测；未做则明确 DRDY-only 边界 |
+| M4-A6 | 集成/回归 | 真实帧 v2 经 UART/TCP；M3 A2/A3/A4/A5 回归 | 960 样本/帧、CRC/seq/ts 通过；网络/慢消费者不回归 |
+| M4-A7 | 数据质量 | 静置/已知方向/慢转；原始日志 | 轴向/符号/单位可解释；不宣称已标定/高精度 |
+| M4-A8 | 资源/可观测 | map/health/日志 | Flash/RAM 在预算；source/WHO/ODR/DRDY/FIFO/溢出计数可读 |
+
+## 7. 资源预算（待实测）
+
+| 项 | 估计 | 说明 |
+|---|---|---|
+| 驱动 + source | ~3–6 KB Flash | 以 map 为准 |
+| 队列/样本缓冲 | <2 KB | DRDY 队列 16–32 条 |
+| I2C 负载 | ~5 KB/s @240 Hz | 12–20 B/样本 + 状态；400 kHz 足够，实测抖动 |
+| M3 现状 | Code 84,390 / RW 56 / ZI 255,212 B | M4 不得破坏分区/网络缓冲 |
+
+## 8. 风险与对策
+
+| 风险 | 影响 | 对策 |
+|---|---|---|
+| IKS4A1 未购买/缺货/针脚未焊 | M4 无法开始硬件 | T0A 先做；采购前确认原厂成品/针脚；不拿裸板/旧型号凑 |
+| 接线错/5V/短路 | 损坏板/传感器 | 断电接线、万用表核 3.3V/GND/IOREF、限流电源、逐根核 |
+| I2C 地址/WHO_AM_I 记错 | 读不到 | 手册 + 扫描 + 原始读回；8 位/7 位地址分开记录 |
+| EXTI 优先级/冲突 | 丢 DRDY/系统卡 | 优先级 ≥5 约束、单中断源先通、计数验证 |
+| 240 Hz 阻塞 I2C | 采样抖动/丢样 | 400 kHz、只读必要寄存器、后续 FIFO/优化 |
+| 真实/合成混淆 | 诚信/验收错误 | flags 必须清 SYNTHETIC；真实数据单独标记；计划值不当实测 |
+| 协议 v2 改坏 M3 | 回归 | v1 路径保留，v2 走独立版本；M3 A2/A3/A4/A5 回归 |
+| 自检流程理解错 | 假通过 | 按手册/ST 官方流程；错配置/断线注入作对照 |
+
+## 9. 需要你确认的默认选择
+
+1. **采购**：是否购买 **X-NUCLEO-IKS4A1 原厂成品**（不是裸板/其他型号）？目前是否已下单/已有？
+2. **范围**：M4 只做**单 IMU LSM6DSV16X**，第二 IMU 留 M6（推荐）；
+3. **总线**：I2C1（PB8/PB9，400 kHz）+ INT1（PE11）先做，不做 SPI；
+4. **量程/ODR**：240 Hz、±4 g、±500 dps（项目规格未指定时推荐；可按你的机械臂场景调整）；
+5. **DRDY vs FIFO**：DRDY 为必做门槛，FIFO 作为 stretch；
+6. **源选择**：默认 synthetic；UART `'I'` 切 IMU，`'S'` 切回（只有 WHO/自检通过才允许切）；
+7. **协议**：真实数据用 v2（带 sensor_meta），v1 synthetic 保留回归。
+
+## 10. 时间安排（15 h/周）
+
+- 第 1 周：T0A 离线（source 抽象/协议草案/采购确认）；板到后 T0B–T1；
+- 第 2 周：T2–T4（配置/自检/DRDY）；
+- 第 3 周前段：T5–T7（FIFO/集成/验收）；T8 归档/tag（若通过）。
+- 若板未到：只做 T0A，不把 T1+ 标为进行中。
+
+## 11. 记录要求
+
+- 每阶段 `records/measurements/YYYY-MM-DD_M4_T*/` 保存原始串口/寄存器/I2C 日志、照片、引脚；
+- 计划值/实测值分开；synthetic 与 real 的 flags/来源必须可追溯；
+- 失败/超时/总线错误写 session，不补造；
+- 重要取舍（协议 v2、总线、量程、FIFO）写 ADR；
+- 通过后 release `records/releases/M4_<date>/`，annotated tag `m4`（不移动 `m3`）。

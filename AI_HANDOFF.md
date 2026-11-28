@@ -13,15 +13,15 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-28：M3 完成，tag `m3`；下一步 M4/学习）
+## 当前状态（2026-11-28：M3 完成 tag `m3`；M4 规划稿 v1，未实施）
 **M0/M1/M2/M3 均已验收归档**；tag：`m0-build-only` → `m0` → **`m1`** → **`m2`** → **`m3`**。
-master 固件 **0.8.6-rtos-m3t6**（FreeRTOS + lwIP 2.1.2 + netconn TCP + D2 scatter/MPU/Cache）。
-**M3 T0–T8 完成**：TCP server 5000 传 23,088 B 帧；100M/FD、ping 100/100、TCP 10/10、
-5 s 拔插恢复、30 s 慢消费者、10 min soak 20/20；烧录无 Partial；HEALTH+NET 健康行。
-验收报告 `records/acceptance/2026-11-28_M3_acceptance.md`；
-release `records/releases/M3_2026-11-28/`（hex SHA256 `3C77AD76…AD99`）。
-**下一步**：M4 规划（传感器扩展板未确认购入，先做可离线部分）或补 S2b 学习。
-**保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧可选。
+master 固件 **0.8.6-rtos-m3t6**（FreeRTOS + lwIP TCP + D2 scatter/MPU/Cache；M3 验收 A1–A8）。
+**M4 规划完成（规划稿 v1）**：`docs/M4_PLAN.md`、`records/decisions/ADR-0012_m4_sensor_scope.md`
+（Proposed）：单 LSM6DSV16X（X-NUCLEO-IKS4A1）、I2C1 PB8/PB9、INT1 PE11、
+240 Hz/±4 g/±500 dps 候选、DRDY 必做/FIFO stretch、synthetic 默认 + `'I'/'S'`、协议 v2。
+**硬件未确认**：IKS4A1 未确认购买/到货/针脚已焊；T0A 可离线，T0B 起等板；未到货不标 M4 进行中。
+**下一步**：用户确认采购/默认选择 → M4-T0A；或补 S2b 学习。
+**保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
 
@@ -94,11 +94,12 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（12 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：M4/学习
+## 下一步（唯一）：M4 规划确认 → T0A/学习
 1. **M3 已完成**：release `records/releases/M3_2026-11-28/`、tag `m3`、
    验收 `records/acceptance/2026-11-28_M3_acceptance.md`。
-2. **M4 规划**：传感器扩展板未确认购入；先规划/做可离线部分，等扩展板再实物。
-3. **学习**：补 S2b 8 题，继续 S3；保留 DWT/MPU/A5 观察项。
+2. **M4 规划稿 v1**：`docs/M4_PLAN.md`；ADR-0012 Proposed；需用户确认采购 IKS4A1 与默认选择。
+3. 未到货：先做 **M4-T0A**（source 抽象/协议 v2 草案，不改 M3 行为）或补 S2b 学习；
+   板到后 T0B–T7；T8 归档/tag `m4`。
 
 ## 快速命令
 ```bat

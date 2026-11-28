@@ -3,7 +3,8 @@ STM32H723 多传感器事件记录与故障诊断终端。
 项目根目录：D:\Embedded\Projects\H723_EventRecorder
 建立日期：2026-11-23。当前状态：**M1/M2/M3 完成**（tag `m1`/`m2`/`m3`，均已验收归档）；
 M3：FreeRTOS + lwIP TCP 事件帧，100M/FD、ping 100/100、TCP 10/10、断连/慢消费者/10 min soak 通过；
-release `records/releases/M3_2026-11-28/`；下一步 M4/学习（S2b 暂停）。
+release `records/releases/M3_2026-11-28/`；**M4 规划稿 v1 完成**（单 IMU/IKS4A1，`docs/M4_PLAN.md`，
+硬件待确认）；下一步 M4-T0A 或补 S2b 学习。
 
 **从这里开始：[START_HERE.md](START_HERE.md)。新AI窗口先读 [AI_HANDOFF.md](AI_HANDOFF.md) 和 [AGENTS.md](AGENTS.md)。**
 

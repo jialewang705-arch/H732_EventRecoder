@@ -21,5 +21,7 @@ RTOS、Ethernet调试若同时失败很难定位，所以分阶段引入。
 - M1：**完成**（tag `m1`，2026-11-25；验收 `records/acceptance/2026-11-25_M1_acceptance.md`）
 - M2：**完成**（tag `m2`，2026-11-25；验收 `records/acceptance/2026-11-25_M2_acceptance.md`，
   归档 `records/releases/M2_2026-11-25/`；A5 超时未验证、ISSUE-0007 待查）
-- M3：**进行中（T0/T1a 完成）**（lwIP 启动 + 静态 IP netif；link down 待网线；T1b ping/T2 TCP 待做；
-  计划 `docs/M3_PLAN.md`）
+- M3：**完成**（tag `m3`，2026-11-28；验收 `records/acceptance/2026-11-28_M3_acceptance.md`，
+  归档 `records/releases/M3_2026-11-28/`；A1–A8 PASS，DWT 指标保留观察）
+- M4：**规划完成（规划稿 v1）**（`docs/M4_PLAN.md`、`ADR-0012` 提议；
+  等 IKS4A1 采购/到货；T0A 可离线开始；未到货不标进行中）
