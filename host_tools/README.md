@@ -11,6 +11,7 @@
 | `m3_tcp_frame.py` | **M3-T2 TCP 收帧/校验**：连接板子 TCP server（192.168.1.50:5000），发 UART `'T'`，接收并校验 23,088 B 帧（复用 `m1_frame_parser`） |
 | `m3_slow_consumer.py` | **M3-T4 慢消费者**：连接后不读 10 s + 多触发，验证发送有界/连接关闭，再重连收帧 |
 | `m3_health_parse.py` | **M3-T6 健康行解析**：HEALTH/NET 行 → CSV/JSON，缺失字段检查 |
+| `m3_soak.py` | **M3-T7 长稳**：单进程持有 COM5 抓 HEALTH/NET，并每 30 s 连接 TCP/触发/校验一帧，跑 10 min |
 | `capture_serial_raw.ps1` | 抓原始串口字节（可选发一个触发字节），保存为 `.bin` 供离线解析 |
 
 ## 依赖

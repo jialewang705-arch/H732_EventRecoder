@@ -1,0 +1,108 @@
+{
+  "minutes": 10.0,
+  "interval_s": 30.0,
+  "frames_total": 20,
+  "frames_ok": 0,
+  "records": [
+    {
+      "t": 2.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 32.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 62.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 92.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 122.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 152.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 182.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 212.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 242.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 272.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 302.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 332.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 362.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 392.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 422.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 452.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 482.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 512.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 542.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    },
+    {
+      "t": 572.0,
+      "ok": false,
+      "error": "TimeoutError('timed out')"
+    }
+  ]
+}

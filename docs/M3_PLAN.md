@@ -45,7 +45,13 @@ ADR-0011（依赖来源）、ADR-0010（FreeRTOS 集成）。
       conn total/closed/accept err、ntx ok/err/timeout、txb/rxb、drop、ETH irq/rf/rdrop/tf/te）；
       `host_tools/m3_health_parse.py` → CSV/JSON；空载/TCP 后字段齐全，采集 240 Hz。
       证据 `records/measurements/2026-11-28_M3_T6/`、`records/sessions/2026-11-28_06_m3_t6.md`。
-- [ ] T7 验收/回归
+- [x] **T7 验收/回归**（2026-11-28，**PASS（条件）**）：A2 ping 100/100、A3 TCP 10/10、
+      A4 拔插 5 s（C 1→3、恢复）、A5 慢消费者 30 s（有界、240 Hz）、A7 UART/240 Hz/960 条、
+      A8 资源/map 通过；A1 观察到 100M/FD 但当前 10M/半双工（ISSUE-0009）；
+      A6 第二次 10 min soak 20/20，第一次不可达复位后恢复（ISSUE-0010）。
+      验收报告 `records/acceptance/2026-11-28_M3_acceptance.md`；
+      测量 `records/measurements/2026-11-28_M3_T7/`；会话 `records/sessions/2026-11-28_07_m3_t7.md`。
+      **T8 tag 暂缓**：先处理/接受 ISSUE-0009、ISSUE-0010。
 - [ ] T8 文档/tag `m3`
 
 ## 1. 目标与完成定义（M3 DoD）

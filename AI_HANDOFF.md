@@ -13,13 +13,16 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-28：M3-T2/T3/T4/T5/T6 PASS；下一步 T7 验收）
+## 当前状态（2026-11-28：M3-T7 PASS 条件；T8 tag 暂缓）
 **M0/M1/M2 均已验收归档**；tag：`m0-build-only` → `m0` → **`m1`** → **`m2`**。
 master 固件 **0.8.6-rtos-m3t6**（lwIP/netconn TCP + D2 scatter/MPU + 有界发送 + NET 健康行）。
-**M3 已完成 T0/T1a/T1b/T2/T3/T4/T5/T6**：
-- T2 TCP 10/10；T5 scatter/MPU/Cache、烧录无 Partial；T3 物理拔插恢复；
-- T4 慢消费者有界发送；T6 HEALTH+NET 行、主机解析、采集 240 Hz。
-**下一步**：T7 验收/回归（A1–A6、10 帧、断连/慢消费者回归、10 分钟长稳）→ T8 文档/tag。
+**M3 已完成 T0/T1a/T1b/T2/T3/T4/T5/T6/T7**：
+- T2 TCP 10/10；T5 scatter/MPU/Cache、烧录无 Partial；T3 拔插恢复；T4 慢消费者有界；
+  T6 HEALTH+NET；T7 ping 100/100、TCP 10/10、5 s 拔插、30 s 慢消费者、10 min soak 20/20（第二次）。
+**未关闭（T8 tag 暂缓）**：
+- ISSUE-0009：物理 link 从 100M/FD 降为 10M/半双工（功能仍正常，A1 目标不持续）；
+- ISSUE-0010：第一次 10 min soak 板子不可达，复位后恢复；未定位。
+**下一步**：换线/插紧/强制 100M Full；复现/接受 ISSUE-0010；再 T8 文档/tag `m3`。
 **项目学习**：暂停在 S2b（S1/S2 已通过，S2b 8 题待答）。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
@@ -93,11 +96,12 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（12 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：T7 验收/回归
-1. **T6 已完成**：HEALTH+NET 行、主机解析；证据 `records/measurements/2026-11-28_M3_T6/`、
-   `records/sessions/2026-11-28_06_m3_t6.md`。
-2. **T7**：A1–A6、10 帧 TCP、断连/慢消费者回归、10 分钟长稳、map/hex/烧录证据。
-3. **T8**：验收报告、tag `m3`；学习 S2b 暂停，后续补。
+## 下一步（唯一）：T7 收口 → T8
+1. **T7 已 PASS（条件）**：报告 `records/acceptance/2026-11-28_M3_acceptance.md`；
+   证据 `records/measurements/2026-11-28_M3_T7/`、`records/sessions/2026-11-28_07_m3_t7.md`。
+2. **ISSUE-0009**：换线/插紧/强制 100M Full，确认 A1 持续 100M 全双工。
+3. **ISSUE-0010**：复现第一次 soak 不可达；若不可复现，决定是否接受风险。
+4. 收口后再 **T8**：归档/README、tag `m3`；学习 S2b 暂停。
 
 ## 快速命令
 ```bat

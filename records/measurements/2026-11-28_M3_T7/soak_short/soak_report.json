@@ -1,0 +1,63 @@
+{
+  "minutes": 1.5,
+  "interval_s": 20.0,
+  "frames_total": 5,
+  "frames_ok": 5,
+  "records": [
+    {
+      "t": 2.0,
+      "ok": true,
+      "boot_id": 1694629961,
+      "event_id": 2,
+      "count": 960,
+      "bytes": 23088,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "t": 22.0,
+      "ok": true,
+      "boot_id": 1694629961,
+      "event_id": 3,
+      "count": 960,
+      "bytes": 23088,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "t": 42.0,
+      "ok": true,
+      "boot_id": 1694629961,
+      "event_id": 4,
+      "count": 960,
+      "bytes": 23088,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "t": 62.0,
+      "ok": true,
+      "boot_id": 1694629961,
+      "event_id": 5,
+      "count": 960,
+      "bytes": 23088,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    },
+    {
+      "t": 82.0,
+      "ok": true,
+      "boot_id": 1694629961,
+      "event_id": 6,
+      "count": 960,
+      "bytes": 23088,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true
+    }
+  ]
+}

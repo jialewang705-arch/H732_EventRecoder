@@ -1,0 +1,130 @@
+﻿
+
+MacAddress                                       : 9C-69-D3-D0-37-AD
+Status                                           : Up
+LinkSpeed                                        : 100 Mbps
+MediaType                                        : 802.3
+PhysicalMediaType                                : 802.3
+AdminStatus                                      : Up
+MediaConnectionState                             : Connected
+DriverInformation                                : Driver Date 2024-06-07 Version 3.22.2.0 NDIS 6.70
+DriverFileName                                   : AxUsbEth.sys
+NdisVersion                                      : 6.70
+ifOperStatus                                     : Up
+ifAlias                                          : 以太网 2
+InterfaceAlias                                   : 以太网 2
+ifIndex                                          : 40
+ifDesc                                           : ASIX USB to Gigabit Ethernet Family Adapter
+ifName                                           : ethernet_32776
+DriverVersion                                    : 3.22.2.0
+LinkLayerAddress                                 : 9C-69-D3-D0-37-AD
+Caption                                          : 
+Description                                      : 
+ElementName                                      : 
+InstanceID                                       : {E01BE244-27D4-40DE-B67B-8C235F1ACD4B}
+CommunicationStatus                              : 
+DetailedStatus                                   : 
+HealthState                                      : 
+InstallDate                                      : 
+Name                                             : 以太网 2
+OperatingStatus                                  : 
+OperationalStatus                                : 
+PrimaryStatus                                    : 
+StatusDescriptions                               : 
+AvailableRequestedStates                         : 
+EnabledDefault                                   : 2
+EnabledState                                     : 5
+OtherEnabledState                                : 
+RequestedState                                   : 12
+TimeOfLastStateChange                            : 
+TransitioningToState                             : 12
+AdditionalAvailability                           : 
+Availability                                     : 
+CreationClassName                                : MSFT_NetAdapter
+DeviceID                                         : {E01BE244-27D4-40DE-B67B-8C235F1ACD4B}
+ErrorCleared                                     : 
+ErrorDescription                                 : 
+IdentifyingDescriptions                          : 
+LastErrorCode                                    : 
+MaxQuiesceTime                                   : 
+OtherIdentifyingInfo                             : 
+PowerManagementCapabilities                      : 
+PowerManagementSupported                         : 
+PowerOnHours                                     : 
+StatusInfo                                       : 
+SystemCreationClassName                          : CIM_NetworkPort
+SystemName                                       : JialeWang
+TotalPowerOnHours                                : 
+MaxSpeed                                         : 
+OtherPortType                                    : 
+PortType                                         : 
+RequestedSpeed                                   : 
+Speed                                            : 100000000
+UsageRestriction                                 : 
+ActiveMaximumTransmissionUnit                    : 1500
+AutoSense                                        : 
+FullDuplex                                       : True
+LinkTechnology                                   : 
+NetworkAddresses                                 : {9C69D3D037AD}
+OtherLinkTechnology                              : 
+OtherNetworkPortType                             : 
+PermanentAddress                                 : 9C69D3D037AD
+PortNumber                                       : 0
+SupportedMaximumTransmissionUnit                 : 
+AdminLocked                                      : False
+ComponentID                                      : USB\VID_0B95&PID_1790&REV_0200
+ConnectorPresent                                 : True
+DeviceName                                       : \Device\{E01BE244-27D4-40DE-B67B-8C235F1ACD4B}
+DeviceWakeUpEnable                               : True
+DriverDate                                       : 2024-06-07
+DriverDateData                                   : 133621920000000000
+DriverDescription                                : ASIX USB to Gigabit Ethernet Family Adapter
+DriverMajorNdisVersion                           : 6
+DriverMinorNdisVersion                           : 70
+DriverName                                       : \SystemRoot\System32\DriverStore\FileRepository\axusbeth.inf_amd64_0
+                                                   0da554e0fe424fd\AxUsbEth.sys
+DriverProvider                                   : ASIX
+DriverVersionString                              : 3.22.2.0
+EndPointInterface                                : False
+HardwareInterface                                : True
+Hidden                                           : False
+HigherLayerInterfaceIndices                      : {41}
+IMFilter                                         : False
+InterfaceAdminStatus                             : 1
+InterfaceDescription                             : ASIX USB to Gigabit Ethernet Family Adapter
+InterfaceGuid                                    : {E01BE244-27D4-40DE-B67B-8C235F1ACD4B}
+InterfaceIndex                                   : 40
+InterfaceName                                    : ethernet_32776
+InterfaceOperationalStatus                       : 1
+InterfaceType                                    : 6
+iSCSIInterface                                   : False
+LowerLayerInterfaceIndices                       : 
+MajorDriverVersion                               : 5
+MediaConnectState                                : 1
+MediaDuplexState                                 : 2
+MinorDriverVersion                               : 12
+MtuSize                                          : 1500
+NdisMedium                                       : 0
+NdisPhysicalMedium                               : 14
+NetLuid                                          : 1689399750295552
+NetLuidIndex                                     : 32776
+NotUserRemovable                                 : False
+OperationalStatusDownDefaultPortNotAuthenticated : False
+OperationalStatusDownInterfacePaused             : False
+OperationalStatusDownLowPowerState               : False
+OperationalStatusDownMediaDisconnected           : False
+PnPDeviceID                                      : USB\VID_0B95&PID_1790\00D037AD
+PromiscuousMode                                  : False
+ReceiveLinkSpeed                                 : 100000000
+State                                            : 2
+TransmitLinkSpeed                                : 100000000
+Virtual                                          : False
+VlanID                                           : 
+WdmInterface                                     : True
+PSComputerName                                   : 
+CimClass                                         : ROOT/StandardCimv2:MSFT_NetAdapter
+CimInstanceProperties                            : {Caption, Description, ElementName, InstanceID...}
+CimSystemProperties                              : Microsoft.Management.Infrastructure.CimSystemProperties
+
+
+
