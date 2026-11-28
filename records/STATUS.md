@@ -1,5 +1,5 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-28（M3-T7 PASS（条件）：A2/A3/A4/A5/A7/A8 通过；A1/A6 有遗留；T8 tag 暂缓）
+更新：2026-11-28（M3-T7 复验 PASS：100M/FD + 10min soak 20/20；下一步 T8 tag `m3`）
 当前里程碑：**M1 完成**（tag `m0`/`m1`）；**M2 完成**（tag `m2`，A5 已补充验收）；**M3 进行中**（T0/T1a/T1b/T2/T3/T4/T5/T6 完成，T7 验收）；master 固件 0.8.6-rtos-m3t6。
 
 ## 一句话状态
@@ -12,11 +12,11 @@ USB-Ethernet 直连 **ping 20/20、ARP 正常**。
 **M3-T4 完成**：慢消费者/不读 10 s + 5 触发；发送有界（2 s send timeout），采集 240 Hz；重连帧通过。
 **M3-T6 完成**：HEALTH 后新增 `NET` 行（link/speed/duplex、IP、srv/conn、连接/
 TX/RX 字节、drop/error、ETH 计数）；`host_tools/m3_health_parse.py` 解析 CSV/JSON；采集 240 Hz。
-**M3-T7 完成（2026-11-28，PASS 条件）**：ping 100/100、TCP 10/10、5 s 拔插恢复、30 s 慢消费者、
-10 min soak 第二次 20/20、UART/240 Hz/960 条回归；A1 当前 link 10M/半双工（ISSUE-0009）、
-第一次 soak 不可达（ISSUE-0010）→ **T8 tag 暂缓**。
+**M3-T7 完成（2026-11-28，PASS）**：ping 100/100、TCP 10/10、5 s 拔插恢复、30 s 慢消费者、
+10 min soak **20/20**（插紧后）、UART/240 Hz/960 条回归；A1 **100M/FD** 恢复；
+ISSUE-0009/0010 关闭。
 **项目学习暂停**在 S2b（测试优先）；S1/S2 已通过，S2b 8 题待做。
-下一步：处理/接受 ISSUE-0009、ISSUE-0010 → T8 文档/tag `m3`。
+下一步：**T8 文档/归档/tag `m3`**。
 **遗留**：DWT 指标观察、A5 物理中途断帧可选；MPU shareable 机制待查。
 
 ## 已完成（有证据）
@@ -220,11 +220,12 @@ TX/RX 字节、drop/error、ETH 计数）；`host_tools/m3_health_parse.py` 解�
   `host_tools/m3_health_parse.py` 解析 CSV/JSON；空载/TCP 后字段齐全，采集 240 Hz。
   构建 0/0：Code 84,390 / RO 1,418 / RW 56 / ZI 255,212 B；hex `3C77AD76…AD99`。
   证据：`records/measurements/2026-11-28_M3_T6/`、`records/sessions/2026-11-28_06_m3_t6.md`。
-- **M3-T7（2026-11-28，PASS 条件）**：A2 ping 100/100；A3 TCP 10/10；A4 拔插 5 s（C 1→3、
-  ping 10/10、TCP 通过、未复位）；A5 慢消费者 30 s（有界、240 Hz）；A6 第二次 10 min soak 20/20；
-  A7 UART 1/1、240 Hz、960 条；A8 资源/可观测。A1 观察到 100M/FD 但当前 10M/半双工
-  （ISSUE-0009）；第一次 soak 不可达、复位恢复（ISSUE-0010）→ **T8 tag 暂缓**。
-  验收报告：`records/acceptance/2026-11-28_M3_acceptance.md`；测量 `records/measurements/2026-11-28_M3_T7/`。
+- **M3-T7（2026-11-28，PASS）**：A2 ping 100/100；A3 TCP 10/10；A4 拔插 5 s（C 1→3、
+  ping 10/10、TCP 通过、未复位）；A5 慢消费者 30 s（有界、240 Hz）；A7 UART 1/1、240 Hz、960 条；
+  A8 资源/可观测。A1 **插紧后 100M/FD**；A6 **插紧后 10 min soak 20/20**；
+  ISSUE-0009/0010 关闭。
+  验收报告：`records/acceptance/2026-11-28_M3_acceptance.md`；
+  测量 `records/measurements/2026-11-28_M3_T7/`、`2026-11-28_M3_T7_reseat/`。
 - **M2 遗留（2026-11-26）**：A5 UART 超时注入钩子（`'X'` 抑制 TC 完成）+ `rt i/t` 原始计数；
   A5 PASS：`inj=1/1`、`exp to=1`、`ok=0`、`hz=240`、恢复后 `ok=2`，3 帧 CRC/seq/ts 全通过；
   边界：注入为“完成信号丢失”，非物理中途断帧。ISSUE-0007：软件 `'B'` 与 pyocd 引脚级 B1 注入
@@ -241,7 +242,7 @@ TX/RX 字节、drop/error、ETH 计数）；`host_tools/m3_health_parse.py` 解�
   `records/issues/ISSUE-0007_cpu_metric_anomaly.md`、`records/sessions/2026-11-26_04_issue7_dwt.md`。
 
 ## 未完成 / 未验证（M3 进行中 + M2 遗留）
-- **M3**：T8 tag `m3` 暂缓，先处理/接受 ISSUE-0009（10M 半双工）、ISSUE-0010（首次 soak 不可达）。
+- **M3**：T8 文档/归档/tag `m3`（T7 复验 PASS，A1/A6 条件解除）。
 - **M3 硬件**：USB-Ethernet + 网线已就绪；主机 `192.168.1.10/24`、板子 `192.168.1.50/24`。
 - **M2 遗留**：A5 超时/恢复（软件注入 PASS，物理中途断帧未验证）；ISSUE-0007 保留观察
   （网络起来后 DWT 100%/rt=0 又出现）。
@@ -312,17 +313,19 @@ TX/RX 字节、drop/error、ETH 计数）；`host_tools/m3_health_parse.py` 解�
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（T7 → T8 决策）
-1. **T7 已 PASS（条件）**：A2/A3/A4/A5/A7/A8 通过；A1/A6 有遗留；
-2. 先处理/接受 ISSUE-0009（换线/插紧/强制 100M Full）、ISSUE-0010（复现不可达）；
-3. 收口后再 **T8**：归档、README、tag `m3`；学习 S2b 暂停，后续补。
+## 唯一下一步（T8 文档/归档/tag `m3`）
+1. **T7 已 PASS（复验后）**：A1 100M/FD、A6 soak 20/20，ISSUE-0009/0010 关闭；
+2. **T8**：归档测量/验收报告、更新 README/STATUS、打 annotated tag `m3`（不移动旧 tag）；
+3. 学习 S2b 暂停，后续补。
 
 ## 最近记录
-- [2026-11-28 M3-T7：验收/回归（PASS 条件）](sessions/2026-11-28_07_m3_t7.md)
+- [2026-11-28 T7 复验：插紧后 100M/FD + soak 20/20 PASS](sessions/2026-11-28_08_t7_reaccept.md)
+- [T7 复验证据](measurements/2026-11-28_M3_T7_reseat/README.md)
+- [2026-11-28 M3-T7：验收/回归（首轮记录）](sessions/2026-11-28_07_m3_t7.md)
 - [M3 验收报告（A1–A8）](../acceptance/2026-11-28_M3_acceptance.md)
 - [T7 测量/证据（ping/TCP/拔插/慢消费者/soak）](measurements/2026-11-28_M3_T7/README.md)
-- [ISSUE-0009 链路降为 10M/半双工](issues/ISSUE-0009_link_speed_downgrade.md)
-- [ISSUE-0010 首次 soak 不可达](issues/ISSUE-0010_soak_first_attempt_unreachable.md)
+- [ISSUE-0009 链路降速（已关闭）](issues/ISSUE-0009_link_speed_downgrade.md)
+- [ISSUE-0010 首次 soak 不可达（已关闭）](issues/ISSUE-0010_soak_first_attempt_unreachable.md)
 - [2026-11-28 M3-T6：NET 健康行 + 主机解析](sessions/2026-11-28_06_m3_t6.md)
 - [T6 测量/证据（HEALTH/NET、CSV/JSON）](measurements/2026-11-28_M3_T6/README.md)
 - [2026-11-28 M3-T2：TCP 帧传输 10/10 PASS](sessions/2026-11-28_02_m3_t2.md)

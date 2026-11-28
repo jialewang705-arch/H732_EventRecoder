@@ -1,6 +1,8 @@
-# ISSUE-0009：物理 link 从 100M 全双工降为 10M 半双工
+# ISSUE-0009：物理 link 从 100M 全双工降为 10M 半双工（已关闭）
 
-状态：**开放（环境/物理层）**，2026-11-28 T7 发现。
+状态：**已关闭（2026-11-28 T7 复验）**：重新插紧网线 + reset 后恢复
+**100 Mbps / FullDuplex True**、板子 `NET spd=100 fd=1`；ping 20/20、TCP 通过、
+10 min soak 20/20；原 10M/半双工记录保留。
 
 ## 现象
 
@@ -31,3 +33,11 @@
 
 `records/measurements/2026-11-28_M3_T7/A1_health.txt`、`A1_adapter.txt`、
 `A4_after_5s_health.txt`、`A4_baseline_health.txt`。
+
+## 关闭记录（2026-11-28）
+
+用户重新插紧网线并 reset 后：
+- 主机 `100 Mbps / FullDuplex True`；板子 `NET L=1 spd=100 fd=1 C=1`；
+- ping 20/20、TCP 23,088 B 通过、10 min soak 20/20；
+- 证据 `records/measurements/2026-11-28_M3_T7_reseat/`。
+
