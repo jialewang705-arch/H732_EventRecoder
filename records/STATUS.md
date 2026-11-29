@@ -1,6 +1,6 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-28（M3 完成 tag `m3`；M4 规划稿 v1/ADR-0012 提议；等 IKS4A1 硬件确认）
-当前里程碑：**M1 完成**（tag `m1`）；**M2 完成**（tag `m2`）；**M3 完成**（tag `m3`，T0–T8）；**M4 规划完成（未实施）**。
+更新：2026-11-29（M4 硬件已购：IMU660RC/LSM6DSV16XTR + IMU660RB/LSM6DSRTR；等货，T0A 可离线）
+当前里程碑：**M1 完成**（tag `m1`）；**M2 完成**（tag `m2`）；**M3 完成**（tag `m3`，T0–T8）；**M4 硬件采购完成，未实施**。
 
 ## 一句话状态
 M0/M1/M2 已验收归档；**M3 完成（2026-11-28）**：FreeRTOS + lwIP 2.1.2 + LAN8742A，
@@ -9,12 +9,12 @@ TCP server 5000 传 23,088 B 事件帧；A1–A8 全通过（100M/FD、ping 100/
 T6 HEALTH+NET；验收报告 `records/acceptance/2026-11-28_M3_acceptance.md`；
 release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 **项目学习暂停**在 S2b（S1/S2 已通过，S2b 8 题待答）。
-**M4 规划完成（2026-11-28，规划稿 v1）**：单 LSM6DSV16X（IKS4A1）、I2C1 PB8/PB9、INT1 PE11、
-240 Hz/±4 g/±500 dps 候选、DRDY 必做/FIFO stretch、synthetic 默认 + `'I'/'S'`、协议 v2；
-`docs/M4_PLAN.md`、`records/decisions/ADR-0012_m4_sensor_scope.md`（Proposed）。
-**硬件未确认**：IKS4A1 未确认购买/到货/针脚已焊；T0A 可离线，T0B 起等板。
-下一步：用户确认采购/默认选择 → M4-T0A；或继续 S2b 学习。
-**遗留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧可选。
+**M4 硬件已购（2026-11-29）**：主 **IMU660RC / LSM6DSV16XTR**、第二 **IMU660RB / LSM6DSRTR**
+（M6 用）；Taobao 链接见 `records/purchases/2026-11-29_m4_imu_modules.md`。
+**未到货/未上板**：模块接口（I2C/SPI）、针脚、地址、INT/DRDY、排针需 T0B 实测；
+M4 计划 v2/ADR-0012 已按实际模块修订。
+下一步：到货后 M4-T0B；到货前可做 M4-T0A（source 抽象/协议草案）或补 S2b 学习。
+**遗留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧可选；第二 IMU 型号变更影响 M6。
 
 ## 已完成（有证据）
 - 环境：CubeMX 6.16.1-RC2、Keil MDK 5.42、AC6.23；H7 固件包 V1.12.1；Keil H7 DFP 4.1.3（ADR-0001）。
@@ -226,10 +226,13 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 - **M3-T8（2026-11-28）**：归档 `records/releases/M3_2026-11-28/`（hex/map/验收/build/flash/
   SHA256SUMS/README）；annotated tag **`m3`**（不移动 `m1`/`m2`）。hex SHA256 `3C77AD76…AD99`。
   证据：`records/sessions/2026-11-28_09_m3_t8.md`。
-- **M4 规划（2026-11-28，规划稿 v1，未实施）**：`docs/M4_PLAN.md`（单 IMU、I2C1/INT1、
-  240 Hz/±4 g/±500 dps、DRDY 必做/FIFO stretch、source 抽象、协议 v2、A1–A8）；
-  `records/decisions/ADR-0012_m4_sensor_scope.md`（Proposed）。
-  **硬件未确认**：IKS4A1 采购/到货/针脚未验证；T0A 可离线，T0B 起等板。
+- **M4 硬件采购（2026-11-29）**：主 **IMU660RC / LSM6DSV16XTR**、第二 **IMU660RB / LSM6DSRTR**
+  （M6 用）；已购买，**未到货/未上板**。链接与限制见
+  `records/purchases/2026-11-29_m4_imu_modules.md`。
+- **M4 规划（2026-11-28，v2 按实际模块修订，未实施）**：`docs/M4_PLAN.md`（单主 IMU、
+  接口/INT 到货实测、240 Hz/±4 g/±500 dps 候选、DRDY 必做/FIFO stretch、source 抽象、
+  协议 v2、A1–A8）；`records/decisions/ADR-0012_m4_sensor_scope.md`（硬件已确认，接口待 T0B）。
+  IKS4A1 方案已被实际采购替代；第二 IMU 型号变更为 LSM6DSRTR，影响 M6。
 - **M2 遗留（2026-11-26）**：A5 UART 超时注入钩子（`'X'` 抑制 TC 完成）+ `rt i/t` 原始计数；
   A5 PASS：`inj=1/1`、`exp to=1`、`ok=0`、`hz=240`、恢复后 `ok=2`，3 帧 CRC/seq/ts 全通过；
   边界：注入为“完成信号丢失”，非物理中途断帧。ISSUE-0007：软件 `'B'` 与 pyocd 引脚级 B1 注入
@@ -317,15 +320,18 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M4 规划确认 → T0A 或学习）
+## 唯一下一步（M4 硬件到货 → T0B，或先 T0A）
 1. **M3 已完成并 tag `m3`**：release `records/releases/M3_2026-11-28/`，验收报告 A1–A8；
-2. **M4 规划稿 v1 已完成**：`docs/M4_PLAN.md`、`ADR-0012`（Proposed）；等用户确认采购/默认选择；
-3. 确认后先做 **M4-T0A** 离线部分（source 抽象/协议草案），**IKS4A1 到货前不标 M4 进行中**；
-4. 若等板：补 S2b 学习；保留观察 DWT/MPU/A5。
+2. **M4 硬件已购**：主 IMU660RC/LSM6DSV16XTR、第二 IMU660RB/LSM6DSRTR；等货；
+   `docs/M4_PLAN.md`/`ADR-0012` 已按实际模块修订；
+3. 到货前可先做 **M4-T0A**（source 抽象/协议 v2 草案，不改 M3 行为）；
+4. 到货后先 **T0B**（模块丝印/接口/针脚/地址/INT 实测），再 T1+；未到货不写实测结论。
 
 ## 最近记录
+- [2026-11-29 M4 硬件采购：IMU660RC/LSM6DSV16XTR + IMU660RB/LSM6DSRTR](sessions/2026-11-29_01_m4_hardware_purchase.md)
+- [M4 采购记录](purchases/2026-11-29_m4_imu_modules.md)
+- [M4 计划 v2（按实际模块修订）](../docs/M4_PLAN.md)｜[ADR-0012](decisions/ADR-0012_m4_sensor_scope.md)
 - [2026-11-28 M4 规划：单 IMU 方案/ADR-0012 提议](sessions/2026-11-28_10_m4_planning.md)
-- [M4 计划稿 v1](../docs/M4_PLAN.md)｜[ADR-0012（Proposed）](decisions/ADR-0012_m4_sensor_scope.md)
 - [2026-11-28 M3-T8：归档 + tag `m3`](sessions/2026-11-28_09_m3_t8.md)
 - [M3 release（hex/map/验收/SHA256SUMS）](releases/M3_2026-11-28/README.md)
 - [2026-11-28 T7 复验：插紧后 100M/FD + soak 20/20 PASS](sessions/2026-11-28_08_t7_reaccept.md)

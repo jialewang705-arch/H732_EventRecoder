@@ -23,5 +23,5 @@ RTOS、Ethernet调试若同时失败很难定位，所以分阶段引入。
   归档 `records/releases/M2_2026-11-25/`；A5 超时未验证、ISSUE-0007 待查）
 - M3：**完成**（tag `m3`，2026-11-28；验收 `records/acceptance/2026-11-28_M3_acceptance.md`，
   归档 `records/releases/M3_2026-11-28/`；A1–A8 PASS，DWT 指标保留观察）
-- M4：**规划完成（规划稿 v1）**（`docs/M4_PLAN.md`、`ADR-0012` 提议；
-  等 IKS4A1 采购/到货；T0A 可离线开始；未到货不标进行中）
+- M4：**硬件已购，等货/未实施**（主 IMU660RC/LSM6DSV16XTR、第二 IMU660RB/LSM6DSRTR；
+  `docs/M4_PLAN.md` v2、`ADR-0012`；到货前可 T0A，到货后 T0B 起；第二 IMU 变更影响 M6）

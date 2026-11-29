@@ -13,14 +13,15 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-11-28：M3 完成 tag `m3`；M4 规划稿 v1，未实施）
-**M0/M1/M2/M3 均已验收归档**；tag：`m0-build-only` → `m0` → **`m1`** → **`m2`** → **`m3`**。
-master 固件 **0.8.6-rtos-m3t6**（FreeRTOS + lwIP TCP + D2 scatter/MPU/Cache；M3 验收 A1–A8）。
-**M4 规划完成（规划稿 v1）**：`docs/M4_PLAN.md`、`records/decisions/ADR-0012_m4_sensor_scope.md`
-（Proposed）：单 LSM6DSV16X（X-NUCLEO-IKS4A1）、I2C1 PB8/PB9、INT1 PE11、
-240 Hz/±4 g/±500 dps 候选、DRDY 必做/FIFO stretch、synthetic 默认 + `'I'/'S'`、协议 v2。
-**硬件未确认**：IKS4A1 未确认购买/到货/针脚已焊；T0A 可离线，T0B 起等板；未到货不标 M4 进行中。
-**下一步**：用户确认采购/默认选择 → M4-T0A；或补 S2b 学习。
+## 当前状态（2026-11-29：M3 完成 tag `m3`；M4 硬件已购，等货）
+**M0/M1/M2/M3 均已验收归档**；tag：`m0-build-only` → `m0` → `m1` → `m2` → **`m3`**。
+master 固件 0.8.6-rtos-m3t6（M3 验收 A1–A8 已完成）。
+**M4 硬件已购（2026-11-29）**：主 **IMU660RC / LSM6DSV16XTR**、第二 **IMU660RB / LSM6DSRTR**
+（M6 用）；未到货/未上板。M4 计划 v2/ADR-0012 已按实际模块修订：
+`docs/M4_PLAN.md`、`records/purchases/2026-11-29_m4_imu_modules.md`。
+**接口/针脚/地址/INT 未验证**：到货后先 T0B；到货前可 T0A（source 抽象/协议草案）。
+第二 IMU 型号由 LSM6DSO16IS 变为 LSM6DSRTR，M6 需重新评估。
+**下一步**：到货 T0B/T1；或先 T0A；或补 S2b 学习。
 **保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。

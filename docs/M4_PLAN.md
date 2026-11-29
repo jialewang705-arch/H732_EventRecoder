@@ -1,53 +1,57 @@
-# M4 计划：单传感器真实数据源（LSM6DSV16X / X-NUCLEO-IKS4A1）
+# M4 计划：单传感器真实数据源（LSM6DSV16XTR / IMU660RC）
 
-状态：**规划稿 v1（2026-11-28）**。硬件**尚未确认购入/未上板验证**；M4-T0A 可离线开始，
-T0B 起必须等 IKS4A1 到货。M3 已 tag `m3`，本计划不修改 M3 已验收路径。
+状态：**规划稿 v2（2026-11-29 硬件更新）**。用户已购买主 IMU **IMU660RC（LSM6DSV16XTR）**
+和第二 IMU **IMU660RB（LSM6DSRTR）**；**尚未到货/上板验证**，模块针脚/接口以实物和资料为准。
+M4-T0A 可离线开始；T0B 起等模块到货。M3 已 tag `m3`，本计划不修改 M3 已验收路径。
 
-上游依据：`docs/MILESTONES.md` M4（单传感器：IKS4A1 上的 IMU、WHO_AM_I、自检、
-DRDY/FIFO、单位/量程）；`references/planning/project_specs.md` L1；
-`references/planning/hardware_bom_review.md`（IKS4A1 引脚/BOM 研究）；
+上游依据：`docs/MILESTONES.md` M4（单传感器：WHO_AM_I、自检、DRDY/FIFO、单位/量程）；
+`references/planning/project_specs.md` L1；`records/purchases/2026-11-29_m4_imu_modules.md`；
 `docs/PROTOCOL_M1.md`（v1 合成帧语义：M4 接真实 IMU 必须清除 SYNTHETIC 并另立版本）。
+
+## 0. 硬件变更（2026-11-29）
+
+| 角色 | 用户购买 | 传感器 | 用途 |
+|---|---|---|---|
+| 主 IMU | **IMU660RC** | **LSM6DSV16XTR** | M4 唯一真实数据源 |
+| 第二 IMU | **IMU660RB** | **LSM6DSRTR** | M6 可选双 IMU（M4 不用） |
+
+- 原 IKS4A1 方案被实际采购替代；不再依赖 Arduino 扩展板/IOREF；
+- 模块接口（I2C/SPI）、引脚丝印、供电/上拉/地址、INT 是否引出：**T0B 逐一实测确认**；
+- 第二 IMU 不再是 LSM6DSO16IS，M6 的第二路型号/ODR/驱动要按 LSM6DSRTR 重新评估。
 
 ## 1. 目标与完成定义（M4 DoD）
 
-1. 在 **X-NUCLEO-IKS4A1 的 LSM6DSV16X** 上完成：I2C 访问、WHO_AM_I、复位、量程/ODR 配置、
+1. 在 **IMU660RC / LSM6DSV16XTR** 上完成：总线访问、WHO_AM_I、复位、量程/ODR 配置、
    自检、DRDY 采样；真实数据与 synthetic 严格区分；
 2. 240 Hz 单传感器数据进入现有 **M1 环形缓存 → M2 窗口 → M3 UART/TCP 帧**路径；
    不破坏 M1/M2/M3 已验收功能；
 3. 真实数据帧使用**协议 v2**（自描述量程/ODR/传感器），主机可解析并显示单位；
 4. 基本完整性：序号连续、时间戳单调、DRDY/丢样/溢出可观测；能说明“检测不到哪些丢样”；
-5. 证据：接线/板照、WHO_AM_I/寄存器原始值、自检结果、静态/已知转动数据、主机日志、
+5. 证据：接线/模块照、WHO_AM_I/寄存器原始值、自检结果、静态/已知转动数据、主机日志、
    map/资源；**没有实测就不写通过**。
 
 ## 2. 范围 / 非范围
 
-**做**：单 IMU（LSM6DSV16X）、I2C1、INT1/DRDY、自检、量程/ODR、序列/时间戳、
-真实数据接入/协议 v2、主机解析、M3 回归。
+**做**：主 IMU（LSM6DSV16XTR）、I2C（若模块支持；否则 T0B 另定 SPI）、INT/DRDY、
+自检、量程/ODR、序列/时间戳、真实数据接入/协议 v2、主机解析、M3 回归。
 
-**不做（留给 M6/后续）**：第二 IMU LSM6DSO16IS、双 IMU 时间映射、传感器融合、
+**不做（留给 M6/后续）**：第二 IMU LSM6DSRTR、双 IMU 时间映射、传感器融合、
 ROS/ROS2 接口、环境传感器（磁/压/温）、低功耗、OTA、Linux 主机端、8 设备压力测试。
 
-## 3. 硬件前提与接线（待核，不是已确认事实）
+## 3. 硬件前提与接线（到货后逐项核）
 
-- 目标板：**X-NUCLEO-IKS4A1 原厂成品**（含 LSM6DSV16X 主 IMU；LSM6DSO16IS 暂不使用）。
-  当前**未确认已购买/库存/针脚已焊**；BOM 报告是选型研究，不是收货验证。
-- NUCLEO-H723ZG 与 IKS4A1 均用已焊的 Arduino/Zio 接口，不依赖未焊的 Morpho 孔。
-- 候选接线（**上板前按 IKS4A1 原理图/万用表逐根核**）：
-
-| 功能 | H723 | IKS4A1 | 备注 |
-|---|---|---|---|
-| 3.3V | CN8-7 / 3V3 | CN6-4 | **不接 5V/VIN** |
-| GND | GND | GND | 共地 |
-| IOREF | IOREF | IOREF | 电平参考，不能省 |
-| I2C SCL | PB8 / D15 | SCL | 400 kHz 初始；以原理图为准 |
-| I2C SDA | PB9 / D14 | SDA | 地址 0x6A/0x6B 待扫描确认 |
-| INT1/DRDY | PE11 / D5 | INT1 | 只先启用这一条；EXTI11 |
-| INT2（可选） | PE14 / D4 | INT2 | M4 不启用 |
-| 第二 IMU INT2 | PG12 / D7 | — | 留 M6，不用 |
-
-- 不执行 SB55/SB62/ADC 等改焊；保留 IKS4A1 默认地址焊桥；不插 DIL24 额外 IMU。
-- 检查点：3.3V 对 GND 电阻/上电电压、I2C 上拉、地址扫描、INT1 空闲电平；
-  拍板照/线序照；记录板 revision/跳帽位置。
+- 主模块：**IMU660RC（LSM6DSV16XTR）**；第二模块：**IMU660RB（LSM6DSRTR）** 留 M6；
+- 采购链接（用户提供，本环境未打开核验）：
+  - 主：<https://item.taobao.com/item.htm?id=1050166738257&skuId=6134036457943>
+  - 第二：<https://item.taobao.com/item.htm?id=898827999398&skuId=6134031433034>
+- 模块到货先看 **丝印/引脚定义/接口选择**；不要假设它和 IKS4A1 针脚相同：
+  - 若模块支持 I2C：候选 SCL=PB8、SDA=PB9（I2C1，400 kHz），地址 0x6A/0x6B 待扫描；
+  - 若只有 SPI：另选 H723 空闲 SPI 引脚并写 ADR，不能套用 ETH/其它板卡引脚；
+  - INT/DRDY：候选 PE11/EXTI11；若模块未引出 INT，则 DRDY 方案需改（轮询/定时器），A4 边界要写清；
+  - 3.3 V 供电、共地，不接 5 V；检查模块板上 LDO/电平转换/上拉/地址跳线；
+- 线材：短 2.54 mm 公对母杜邦线（3V3/GND/SCL/SDA/INT 至少 5–6 根）；排针是否已焊以实物为准；
+- 检查点：3.3 V 对 GND 电阻/上电电压、总线空闲电平、地址扫描、INT 空闲电平；
+  拍模块正反面/丝印/线序照；记录模块 revision；
 - 未到货前只做 T0A 离线部分；不得用“计划值”冒充实测。
 
 ## 4. 架构
@@ -55,7 +59,7 @@ ROS/ROS2 接口、环境传感器（磁/压/温）、低功耗、OTA、Linux 主
 ```text
 TIM6 240Hz (synthetic fallback) ─┐
                                  ├─> sensor_source_read() ─> task_acq ─> ring buffer
-LSM6DSV16X DRDY EXTI11 ─> queue ─┘        (M1/M2 既有窗口/帧路径)
+LSM6DSV16XTR DRDY/INT ─> queue ──┘        (M1/M2 既有窗口/帧路径)
                                                  │
                                                  v
                                     M2 window / M3 UART/TCP export
@@ -63,10 +67,10 @@ LSM6DSV16X DRDY EXTI11 ─> queue ─┘        (M1/M2 既有窗口/帧路径)
 
 - **source 抽象**：`sensor_source` 统一提供 `{ts_us, sample_seq, ax..gz, quality}`；
   synthetic 源保留（M1/M2 回归），IMU 源是新增实现；默认 **synthetic**，不因传感器缺席而启动失败。
-- **驱动**：`firmware/sensors/lsm6dsv16x.c/.h`，最小寄存器级 I2C（400 kHz，阻塞读，
-  M4 不做 I2C DMA）；WHO_AM_I/复位/ODR/FS/BDU/自检/DRDY 配置。
-- **中断**：DRDY → EXTI11 → 只取 TIM2 64-bit 时间戳并投递队列（不在 ISR 里 I2C）；
-  EXTI 优先级需 ≤ `configMAX_SYSCALL_INTERRUPT_PRIORITY` 的约束（数值 ≥5，建议 6）。
+- **驱动**：`firmware/sensors/lsm6dsv16x.c/.h`，最小寄存器级总线访问；WHO_AM_I/复位/
+  ODR/FS/BDU/自检/DRDY 配置；接口（I2C/SPI）在 T0B 按模块确定后固定。
+- **中断**：DRDY → EXTI（候选 EXTI11/PE11）→ 只取 TIM2 64-bit 时间戳并投递队列
+  （不在 ISR 里读总线）；EXTI 优先级数值 ≥5，建议 6。
 - **任务**：采集任务从 source 取样本/时间戳；队列深度/溢出计数进 health；不阻塞窗口/导出。
 - **FIFO（stretch）**：DRDY 单样本路径先通过；FIFO watermark/burst 作为增强，
   需记录溢出/丢样，不能把 FIFO 溢出静默当 0。
@@ -93,7 +97,7 @@ M4 候选 v2：
 | ID | 任务 | 产出 | 验证 | 预估 |
 |---|---|---|---|---|
 | M4-T0A | 离线：计划/ADR/协议 v2 草案、硬件采购清单、source 抽象设计；可选：source 抽象空实现保持 synthetic 不变 | 文档、构建仍 0/0、M3 回归 | 无硬件可做 | 2 h |
-| M4-T0B | 到货/上板：板 revision、针脚、3.3V/GND/IOREF、I2C 扫描、INT1 | 照片、电压/扫描日志 | 人工检查 + 串口 | 1–2 h |
+| M4-T0B | 到货/上板：模块型号/丝印、接口（I2C/SPI）、供电、GND、INT/DRDY、地址扫描 | 照片、电压/扫描日志 | 人工检查 + 串口 | 1–2 h |
 | M4-T1 | I2C/WHO_AM_I/复位/超时定位 | 驱动最小可读、错误码 | 读回 WHO_AM_I 与手册一致 | 3 h |
 | M4-T2 | 量程/ODR 配置（240 Hz、±4 g、±500 dps 候选）、单位换算 | 寄存器配置/回读、静态 raw 数据 | 万用表/静置/手册换算 | 3 h |
 | M4-T3 | 自检 + 失败注入（错 WHO/错配置/断线） | 自检报告/失败日志 | 按数据手册流程，失败可解释 | 3 h |
@@ -131,7 +135,7 @@ M4 候选 v2：
 
 | 风险 | 影响 | 对策 |
 |---|---|---|
-| IKS4A1 未购买/缺货/针脚未焊 | M4 无法开始硬件 | T0A 先做；采购前确认原厂成品/针脚；不拿裸板/旧型号凑 |
+| 模块到货/针脚未焊/接口不符 | M4 无法开始硬件 | T0A 先做；到货先读丝印/资料；必要时补排针/换接线，不裸焊芯片 |
 | 接线错/5V/短路 | 损坏板/传感器 | 断电接线、万用表核 3.3V/GND/IOREF、限流电源、逐根核 |
 | I2C 地址/WHO_AM_I 记错 | 读不到 | 手册 + 扫描 + 原始读回；8 位/7 位地址分开记录 |
 | EXTI 优先级/冲突 | 丢 DRDY/系统卡 | 优先级 ≥5 约束、单中断源先通、计数验证 |
@@ -142,10 +146,10 @@ M4 候选 v2：
 
 ## 9. 需要你确认的默认选择
 
-1. **采购**：是否购买 **X-NUCLEO-IKS4A1 原厂成品**（不是裸板/其他型号）？目前是否已下单/已有？
-2. **范围**：M4 只做**单 IMU LSM6DSV16X**，第二 IMU 留 M6（推荐）；
-3. **总线**：I2C1（PB8/PB9，400 kHz）+ INT1（PE11）先做，不做 SPI；
-4. **量程/ODR**：240 Hz、±4 g、±500 dps（项目规格未指定时推荐；可按你的机械臂场景调整）；
+1. **硬件已购**：主 **IMU660RC / LSM6DSV16XTR**、第二 **IMU660RB / LSM6DSRTR**；到货前不做 T0B；
+2. **范围**：M4 只做主 IMU，第二 IMU 留 M6（其型号已变为 **LSM6DSRTR**，M6 需重新评估）；
+3. **总线**：模块若支持 I2C，用 I2C1（PB8/PB9，400 kHz）+ INT（候选 PE11）；若只有 SPI，T0B 另定并写 ADR；
+4. **量程/ODR**：240 Hz、±4 g、±500 dps（项目规格未指定时推荐；可按机械臂场景改）；
 5. **DRDY vs FIFO**：DRDY 为必做门槛，FIFO 作为 stretch；
 6. **源选择**：默认 synthetic；UART `'I'` 切 IMU，`'S'` 切回（只有 WHO/自检通过才允许切）；
 7. **协议**：真实数据用 v2（带 sensor_meta），v1 synthetic 保留回归。
