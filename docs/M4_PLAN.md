@@ -4,6 +4,15 @@
 和第二 IMU **IMU660RB（LSM6DSRTR）**；**尚未到货/上板验证**，模块针脚/接口以实物和资料为准。
 M4-T0A 可离线开始；T0B 起等模块到货。M3 已 tag `m3`，本计划不修改 M3 已验收路径。
 
+## 实施进度
+
+- [x] **M4-T0A（2026-11-30）**：`sensor_source` 抽象（synthetic 默认、IMU 占位未实现）、
+  `test_sensor_source`、`docs/PROTOCOL_V2_DRAFT.md`；构建 0/0、主机 14/14 PASS；
+  **未上板**（当前 ST-LINK 未连接），无 240 Hz 板上回归证据。
+  证据：`records/measurements/2026-11-30_M4_T0A/`。
+- [ ] **M4-T0B**：等 IMU660RC/RB 到货，先核丝印/接口/供电/INT/地址；
+- [ ] T1 起见下表。
+
 上游依据：`docs/MILESTONES.md` M4（单传感器：WHO_AM_I、自检、DRDY/FIFO、单位/量程）；
 `references/planning/project_specs.md` L1；`records/purchases/2026-11-29_m4_imu_modules.md`；
 `docs/PROTOCOL_M1.md`（v1 合成帧语义：M4 接真实 IMU 必须清除 SYNTHETIC 并另立版本）。

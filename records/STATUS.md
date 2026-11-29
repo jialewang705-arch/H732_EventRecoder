@@ -1,6 +1,6 @@
 # 当前状态（每次会话结束更新）
-更新：2026-11-29（M4 硬件已购：IMU660RC/LSM6DSV16XTR + IMU660RB/LSM6DSRTR；等货，T0A 可离线）
-当前里程碑：**M1 完成**（tag `m1`）；**M2 完成**（tag `m2`）；**M3 完成**（tag `m3`，T0–T8）；**M4 硬件采购完成，未实施**。
+更新：2026-11-30（M4-T0A 离线完成：source 抽象/协议草案；构建 0/0、主机 14/14；未上板）
+当前里程碑：**M1 完成**（tag `m1`）；**M2 完成**（tag `m2`）；**M3 完成**（tag `m3`，T0–T8）；**M4-T0A 完成（离线）**。
 
 ## 一句话状态
 M0/M1/M2 已验收归档；**M3 完成（2026-11-28）**：FreeRTOS + lwIP 2.1.2 + LAN8742A，
@@ -11,9 +11,10 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 **项目学习暂停**在 S2b（S1/S2 已通过，S2b 8 题待答）。
 **M4 硬件已购（2026-11-29）**：主 **IMU660RC / LSM6DSV16XTR**、第二 **IMU660RB / LSM6DSRTR**
 （M6 用）；Taobao 链接见 `records/purchases/2026-11-29_m4_imu_modules.md`。
-**未到货/未上板**：模块接口（I2C/SPI）、针脚、地址、INT/DRDY、排针需 T0B 实测；
-M4 计划 v2/ADR-0012 已按实际模块修订。
-下一步：到货后 M4-T0B；到货前可做 M4-T0A（source 抽象/协议草案）或补 S2b 学习。
+**M4-T0A 完成（2026-11-30，离线）**：`sensor_source` 抽象、`test_sensor_source`、
+协议 v2 草案；构建 0/0、主机 **14/14 PASS**；固件 `0.8.7-rtos-m4t0a`。
+**未上板**：ST-LINK/COM5 当前未连接，烧录失败；没有 240 Hz 板上回归证据。
+下一步：连接 ST-LINK/板子补 T0A 回归；IMU660RC/RB 到货后 T0B；协议 v2 待 ADR-0013。
 **遗留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧可选；第二 IMU 型号变更影响 M6。
 
 ## 已完成（有证据）
@@ -229,7 +230,11 @@ M4 计划 v2/ADR-0012 已按实际模块修订。
 - **M4 硬件采购（2026-11-29）**：主 **IMU660RC / LSM6DSV16XTR**、第二 **IMU660RB / LSM6DSRTR**
   （M6 用）；已购买，**未到货/未上板**。链接与限制见
   `records/purchases/2026-11-29_m4_imu_modules.md`。
-- **M4 规划（2026-11-28，v2 按实际模块修订，未实施）**：`docs/M4_PLAN.md`（单主 IMU、
+- **M4-T0A（2026-11-30，离线完成）**：新增 `sensor_source` 抽象（默认 synthetic；IMU 源占位
+  返回“未实现”）、`test_sensor_source`、`docs/PROTOCOL_V2_DRAFT.md`；固件 `0.8.7-rtos-m4t0a`；
+  Keil **0/0**、主机 **14/14 PASS**；ST-LINK 未连接，**未上板/未烧录**，无 240 Hz 板上回归。
+  证据：`records/measurements/2026-11-30_M4_T0A/`、`records/sessions/2026-11-30_01_m4_t0a.md`。
+- **M4 规划（2026-11-28，v2 按实际模块修订）**：`docs/M4_PLAN.md`（单主 IMU、
   接口/INT 到货实测、240 Hz/±4 g/±500 dps 候选、DRDY 必做/FIFO stretch、source 抽象、
   协议 v2、A1–A8）；`records/decisions/ADR-0012_m4_sensor_scope.md`（硬件已确认，接口待 T0B）。
   IKS4A1 方案已被实际采购替代；第二 IMU 型号变更为 LSM6DSRTR，影响 M6。
@@ -320,18 +325,18 @@ M4 计划 v2/ADR-0012 已按实际模块修订。
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M4 硬件到货 → T0B，或先 T0A）
+## 唯一下一步（M4-T0A 收尾 → T0B）
 1. **M3 已完成并 tag `m3`**：release `records/releases/M3_2026-11-28/`，验收报告 A1–A8；
-2. **M4 硬件已购**：主 IMU660RC/LSM6DSV16XTR、第二 IMU660RB/LSM6DSRTR；等货；
-   `docs/M4_PLAN.md`/`ADR-0012` 已按实际模块修订；
-3. 到货前可先做 **M4-T0A**（source 抽象/协议 v2 草案，不改 M3 行为）；
-4. 到货后先 **T0B**（模块丝印/接口/针脚/地址/INT 实测），再 T1+；未到货不写实测结论。
+2. **M4-T0A 已完成（离线）**：source 抽象/协议草案、构建 0/0、主机 14/14；**未上板**；
+3. 连接/上电 H723 + ST-LINK 后，补 T0A 板上回归（240 Hz/帧），再等 IMU660RC/RB 到货；
+4. 到货后 **T0B**（模块丝印/接口/针脚/地址/INT 实测）；未到货不写实测结论；协议 v2 待 ADR-0013。
 
 ## 最近记录
+- [2026-11-30 M4-T0A：source 抽象 + 协议草案（离线）](sessions/2026-11-30_01_m4_t0a.md)
+- [T0A 测量/证据（主机 14/14、构建 0/0、未上板）](measurements/2026-11-30_M4_T0A/README.md)
+- [M4 计划 v2](../docs/M4_PLAN.md)｜[协议 v2 草案](../docs/PROTOCOL_V2_DRAFT.md)
 - [2026-11-29 M4 硬件采购：IMU660RC/LSM6DSV16XTR + IMU660RB/LSM6DSRTR](sessions/2026-11-29_01_m4_hardware_purchase.md)
 - [M4 采购记录](purchases/2026-11-29_m4_imu_modules.md)
-- [M4 计划 v2（按实际模块修订）](../docs/M4_PLAN.md)｜[ADR-0012](decisions/ADR-0012_m4_sensor_scope.md)
-- [2026-11-28 M4 规划：单 IMU 方案/ADR-0012 提议](sessions/2026-11-28_10_m4_planning.md)
 - [2026-11-28 M3-T8：归档 + tag `m3`](sessions/2026-11-28_09_m3_t8.md)
 - [M3 release（hex/map/验收/SHA256SUMS）](releases/M3_2026-11-28/README.md)
 - [2026-11-28 T7 复验：插紧后 100M/FD + soak 20/20 PASS](sessions/2026-11-28_08_t7_reaccept.md)

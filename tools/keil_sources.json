@@ -21,6 +21,7 @@
         "../../app/app_m1.c",
         "../../app/ring_buffer.c",
         "../../app/synth_source.c",
+        "../../app/sensor_source.c",
         "../../app/event_window.c"
       ]
     },

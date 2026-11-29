@@ -1,0 +1,4 @@
+Load "h723_event_recorder\\h723_event_recorder.axf" 
+No ST-LINK detected
+Error: Flash Download failed  -  Target DLL has been cancelled
+Flash Load finished at 00:01:39

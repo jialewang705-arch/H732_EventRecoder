@@ -3,8 +3,9 @@ STM32H723 多传感器事件记录与故障诊断终端。
 项目根目录：`<repo>`（本机路径不写入仓库）
 建立日期：2026-11-23。当前状态：**M1/M2/M3 完成**（tag `m1`/`m2`/`m3`，均已验收归档）；
 M3：FreeRTOS + lwIP TCP 事件帧，100M/FD、ping 100/100、TCP 10/10、断连/慢消费者/10 min soak 通过；
-release `records/releases/M3_2026-11-28/`；**M4 硬件已购**（主 IMU660RC/LSM6DSV16XTR、
-第二 IMU660RB/LSM6DSRTR，等货），计划 `docs/M4_PLAN.md`；到货后 T0B。
+release `records/releases/M3_2026-11-28/`；**M4-T0A 离线完成**（source 抽象/协议 v2 草案，
+构建 0/0、主机 14/14；未上板）；主 IMU660RC/LSM6DSV16XTR、第二 IMU660RB/LSM6DSRTR 等货；
+下一步 T0B（模块接口/针脚实测）。
 
 ## 仓库/许可
 - GitHub（**Private**）：<https://github.com/jialewang705-arch/H732_EventRecoder>

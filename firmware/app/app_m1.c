@@ -10,7 +10,7 @@
 #include "event_record.h"
 #include "event_window.h"
 #include "ring_buffer.h"
-#include "synth_source.h"
+#include "sensor_source.h"
 #include "tim6_sample.h"
 
 /* 96 KiB 环形缓存存储：目标上位于 .bss（AXI SRAM）。 */
@@ -40,7 +40,9 @@ void app_m1_produce_sample(uint64_t ts_us)
     uint32_t next_seq;
 
     next_seq = ring_buffer_produced(&s_ring) + 1U;
-    synth_source_fill(next_seq, ts_us, &rec);
+    if (sensor_source_fill(next_seq, ts_us, &rec) != 0U) {
+        return;
+    }
     (void)ring_buffer_push(&s_ring, &rec);
 }
 
@@ -58,6 +60,7 @@ static void fill_test_record(event_record_t *rec, uint32_t seq)
 
 void app_m1_init(void)
 {
+    (void)sensor_source_init();
     s_ring_ready = (ring_buffer_init(&s_ring, s_ring_storage, APP_M1_RING_CAPACITY) == 0U) ? 1U : 0U;
     (void)event_window_init(&s_window, s_window_storage,
                             EVENT_WINDOW_PRE_SAMPLES, EVENT_WINDOW_POST_SAMPLES);
@@ -68,6 +71,7 @@ void app_m1_init(void)
 
 void app_m1_init_streaming(void)
 {
+    (void)sensor_source_init();
     s_ring_ready = (ring_buffer_init(&s_ring, s_ring_storage, APP_M1_RING_CAPACITY) == 0U) ? 1U : 0U;
     s_trigger_pending = 0U;
     s_trigger_reason = APP_M1_TRIG_NONE;

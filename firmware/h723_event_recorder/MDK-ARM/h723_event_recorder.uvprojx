@@ -649,6 +649,11 @@
               <FilePath>../../app/synth_source.c</FilePath>
             </File>
             <File>
+              <FileName>sensor_source.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../app/sensor_source.c</FilePath>
+            </File>
+            <File>
               <FileName>event_window.c</FileName>
               <FileType>1</FileType>
               <FilePath>../../app/event_window.c</FilePath>
