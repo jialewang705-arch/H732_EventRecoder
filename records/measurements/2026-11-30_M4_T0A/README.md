@@ -25,11 +25,12 @@ M4-T0A 离线部分：把采样源从 `app_m1` 解耦，默认/唯一实现仍�
 | hex SHA256 | `F7266F9F6FAED15C0BA14AA1794670413678E691740E71ABDB2B4EA57E834FB0` |
 | 主机测试 | **14/14 PASS**（含新增 `test_sensor_source`） |
 | 板上回归（2026-12-01 补） | 烧录 **Erase/Programming/Verify OK**；health **240 Hz**；UART 帧 **1/1 PASS**（960 条，CRC/seq/ts/pattern 通过） |
-| 网络回归 | **未做**：主机 USB Ethernet 适配器当前未连接（`L=0`），TCP/ping 未测 |
+| 网络回归（适配器接回后） | **ping 20/20**；TCP 帧 **1/1 PASS**（23,088 B，CRC/seq/ts）；health `L=1 spd=100`；`fd=0`（当前半双工） |
 
 ## 未完成/限制
 
-- **网络回归未做**：主机 USB Ethernet 适配器未连接，`net L=0`；TCP/ping 需接回适配器后再补；
+- 当前 link 为 **100 Mbps 半双工（`fd=0`）**；T0A 功能通过，但 M3 的 100M/FD 条件
+  需在换线/重新插紧后复测（M3 已单独验收过 100M/FD）；
 - 协议 v2 只是草案，未写 encoder/decoder；字段/兼容性待 ADR-0013；
 - IMU 驱动/接口未实现（T1 起，需模块到货 + T0B 实测）。
 
@@ -42,6 +43,8 @@ M4-T0A 离线部分：把采样源从 `app_m1` 解耦，默认/唯一实现仍�
 | `build_size.txt` | Program Size |
 | `hex_sha.txt` | hex SHA256 |
 | `flash_after_reconnect.log` | 2026-12-01 烧录成功（Verify OK） |
-| `health_after_reconnect.txt` | 板上 health（240 Hz，L=0 因适配器未接） |
+| `health_after_reconnect.txt` | 板上 health（240 Hz） |
 | `uart_frame/` | 板上 UART 帧回归（1/1 PASS） |
+| `tcp_after_adapter/` | 适配器接回后的 TCP 帧（1/1 PASS） |
+| `health_after_adapter.txt` | 网络回归后的 NET 行（L=1/spd=100/fd=0） |
 | `flash_attempt_no_stlink.log` | 首次烧录失败（无 ST-LINK），不是烧录通过 |

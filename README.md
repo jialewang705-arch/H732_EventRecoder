@@ -3,8 +3,8 @@ STM32H723 多传感器事件记录与故障诊断终端。
 项目根目录：`<repo>`（本机路径不写入仓库）
 建立日期：2026-11-23。当前状态：**M1/M2/M3 完成**（tag `m1`/`m2`/`m3`，均已验收归档）；
 M3：FreeRTOS + lwIP TCP 事件帧，100M/FD、ping 100/100、TCP 10/10、断连/慢消费者/10 min soak 通过；
-release `records/releases/M3_2026-11-28/`；**M4-T0A 完成（板上回归部分）**：source 抽象/协议 v2 草案，
-构建 0/0、主机 14/14、烧录 OK、240 Hz、UART 1/1；网络回归待 USB Ethernet 适配器接回；
+release `records/releases/M3_2026-11-28/`；**M4-T0A 完成**：source 抽象/协议 v2 草案，
+构建 0/0、主机 14/14、烧录 OK、240 Hz、UART/TCP 回归通过（link 当前 100M 半双工）；
 主 IMU660RC/LSM6DSV16XTR、第二 IMU660RB/LSM6DSRTR 等货；下一步 T0B。
 
 ## 仓库/许可

@@ -1,6 +1,6 @@
 # 当前状态（每次会话结束更新）
-更新：2026-12-01（M4-T0A 板上回归：烧录 OK、240 Hz、UART 1/1；网络因适配器未接未测）
-当前里程碑：**M1 完成**（tag `m1`）；**M2 完成**（tag `m2`）；**M3 完成**（tag `m3`，T0–T8）；**M4-T0A 完成（板上回归部分）**。
+更新：2026-12-01（M4-T0A 板上回归完成：烧录/240Hz/UART/TCP；link 当前 100M 半双工）
+当前里程碑：**M1 完成**（tag `m1`）；**M2 完成**（tag `m2`）；**M3 完成**（tag `m3`，T0–T8）；**M4-T0A 完成**。
 
 ## 一句话状态
 M0/M1/M2 已验收归档；**M3 完成（2026-11-28）**：FreeRTOS + lwIP 2.1.2 + LAN8742A，
@@ -13,7 +13,8 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 （M6 用）；Taobao 链接见 `records/purchases/2026-11-29_m4_imu_modules.md`。
 **M4-T0A 完成（2026-11-30，板上回归部分）**：`sensor_source` 抽象、`test_sensor_source`、
 协议 v2 草案；构建 0/0、主机 **14/14 PASS**；2026-12-01 补板上：
-烧录 Verify OK、health **240 Hz**、UART 帧 **1/1 PASS**；**网络未测**（主机 USB Ethernet 适配器未接，`L=0`）。
+烧录 Verify OK、health **240 Hz**、UART 帧 **1/1 PASS**；适配器接回后 ping **20/20**、TCP 帧 **1/1 PASS**；
+当前 link `L=1 spd=100 fd=0`（100M 半双工）。
 固件 `0.8.7-rtos-m4t0a`。
 下一步：接回 USB Ethernet 适配器补 TCP/ping 回归；IMU660RC/RB 到货后 T0B；协议 v2 待 ADR-0013。
 **遗留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧可选；第二 IMU 型号变更影响 M6。
@@ -231,10 +232,10 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 - **M4 硬件采购（2026-11-29）**：主 **IMU660RC / LSM6DSV16XTR**、第二 **IMU660RB / LSM6DSRTR**
   （M6 用）；已购买，**未到货/未上板**。链接与限制见
   `records/purchases/2026-11-29_m4_imu_modules.md`。
-- **M4-T0A（2026-11-30，板上回归部分）**：新增 `sensor_source` 抽象（默认 synthetic；IMU 源占位
+- **M4-T0A（2026-11-30，板上回归完成）**：新增 `sensor_source` 抽象（默认 synthetic；IMU 源占位
   返回“未实现”）、`test_sensor_source`、`docs/PROTOCOL_V2_DRAFT.md`；固件 `0.8.7-rtos-m4t0a`；
   Keil **0/0**、主机 **14/14 PASS**；2026-12-01 板上：烧录 **Verify OK**、health **240 Hz**、
-  UART 帧 **1/1 PASS**；**网络未测**（USB Ethernet 适配器未接，`L=0`）。
+  UART 帧 **1/1 PASS**；适配器接回后 ping **20/20**、TCP **1/1 PASS**；当前 link 100M 半双工。
   证据：`records/measurements/2026-11-30_M4_T0A/`、`records/sessions/2026-11-30_01_m4_t0a.md`。
 - **M4 规划（2026-11-28，v2 按实际模块修订）**：`docs/M4_PLAN.md`（单主 IMU、
   接口/INT 到货实测、240 Hz/±4 g/±500 dps 候选、DRDY 必做/FIFO stretch、source 抽象、
@@ -327,14 +328,14 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（补 T0A 网络回归 → T0B）
+## 唯一下一步（T0A 已完成 → T0B）
 1. **M3 已完成并 tag `m3`**：release `records/releases/M3_2026-11-28/`，验收报告 A1–A8；
-2. **M4-T0A 已部分板上验证**：烧录 OK、240 Hz、UART 1/1；**网络未测**；
-3. 接回 USB Ethernet 适配器后补 T0A 的 ping/TCP 回归；
-4. IMU660RC/RB 到货后 **T0B**（模块丝印/接口/针脚/地址/INT 实测）；协议 v2 待 ADR-0013。
+2. **M4-T0A 已完成**：source 抽象/协议草案；构建 0/0、主机 14/14；板上烧录/240 Hz/UART/TCP 回归通过；
+   当前 link 100M 半双工（T0A 功能通过；100M/FD 已在 M3 验收单独通过，必要时重插/换线复测）；
+3. IMU660RC/RB 到货后 **T0B**（模块丝印/接口/针脚/地址/INT 实测）；协议 v2 待 ADR-0013。
 
 ## 最近记录
-- [2026-12-01 T0A 板上回归（烧录/240 Hz/UART；网络待适配器）](measurements/2026-11-30_M4_T0A/README.md)
+- [2026-12-01 T0A 板上回归完成（烧录/240 Hz/UART/TCP）](measurements/2026-11-30_M4_T0A/README.md)
 - [2026-11-30 M4-T0A：source 抽象 + 协议草案](sessions/2026-11-30_01_m4_t0a.md)
 - [M4 计划 v2](../docs/M4_PLAN.md)｜[协议 v2 草案](../docs/PROTOCOL_V2_DRAFT.md)
 - [2026-11-29 M4 硬件采购：IMU660RC/LSM6DSV16XTR + IMU660RB/LSM6DSRTR](sessions/2026-11-29_01_m4_hardware_purchase.md)

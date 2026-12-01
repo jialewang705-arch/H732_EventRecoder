@@ -9,7 +9,7 @@ M4-T0A 可离线开始；T0B 起等模块到货。M3 已 tag `m3`，本计划不
 - [x] **M4-T0A（2026-11-30）**：`sensor_source` 抽象（synthetic 默认、IMU 占位未实现）、
   `test_sensor_source`、`docs/PROTOCOL_V2_DRAFT.md`；构建 0/0、主机 14/14 PASS；
   2026-12-01 补板上回归：烧录 Verify OK、health 240 Hz、UART 帧 1/1；
-  **网络未测**（主机 USB Ethernet 适配器未接，`L=0`）。
+  适配器接回后 ping 20/20、TCP 1/1；当前 link 100M 半双工（`fd=0`）。
   证据：`records/measurements/2026-11-30_M4_T0A/`。
 - [ ] **M4-T0B**：等 IMU660RC/RB 到货，先核丝印/接口/供电/INT/地址；
 - [ ] T1 起见下表。
