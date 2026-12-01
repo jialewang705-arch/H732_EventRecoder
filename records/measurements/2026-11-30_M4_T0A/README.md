@@ -24,13 +24,12 @@ M4-T0A 离线部分：把采样源从 `app_m1` 解耦，默认/唯一实现仍�
 | Keil 构建 | **0 error 0 warning**；Code 84,462 / RO 1,418 / RW 56 / ZI 255,220 B |
 | hex SHA256 | `F7266F9F6FAED15C0BA14AA1794670413678E691740E71ABDB2B4EA57E834FB0` |
 | 主机测试 | **14/14 PASS**（含新增 `test_sensor_source`） |
-| 硬件回归 | **未做**：当前 ST-LINK 未连接（`No available debug probes`），未烧录/未上板 |
-| M3 影响 | 合成路径行为不变；无网络/窗口/协议代码改动 |
+| 板上回归（2026-12-01 补） | 烧录 **Erase/Programming/Verify OK**；health **240 Hz**；UART 帧 **1/1 PASS**（960 条，CRC/seq/ts/pattern 通过） |
+| 网络回归 | **未做**：主机 USB Ethernet 适配器当前未连接（`L=0`），TCP/ping 未测 |
 
 ## 未完成/限制
 
-- 当前电脑未检测到 ST-LINK/COM5（板子可能未连接/未上电），因此 T0A 只做到
-  “构建 + 主机测试通过”；**没有**烧录/板上 240 Hz 回归证据；
+- **网络回归未做**：主机 USB Ethernet 适配器未连接，`net L=0`；TCP/ping 需接回适配器后再补；
 - 协议 v2 只是草案，未写 encoder/decoder；字段/兼容性待 ADR-0013；
 - IMU 驱动/接口未实现（T1 起，需模块到货 + T0B 实测）。
 
@@ -42,4 +41,7 @@ M4-T0A 离线部分：把采样源从 `app_m1` 解耦，默认/唯一实现仍�
 | `firmware_build.log` | Keil 构建日志 |
 | `build_size.txt` | Program Size |
 | `hex_sha.txt` | hex SHA256 |
-| `flash_attempt_no_stlink.log` | 烧录尝试失败（无 ST-LINK），不是烧录通过 |
+| `flash_after_reconnect.log` | 2026-12-01 烧录成功（Verify OK） |
+| `health_after_reconnect.txt` | 板上 health（240 Hz，L=0 因适配器未接） |
+| `uart_frame/` | 板上 UART 帧回归（1/1 PASS） |
+| `flash_attempt_no_stlink.log` | 首次烧录失败（无 ST-LINK），不是烧录通过 |

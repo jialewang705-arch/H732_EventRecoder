@@ -1,0 +1,28 @@
+{
+  "port": "COM5",
+  "frames_requested": 1,
+  "interval_s": 0.0,
+  "initial_delay_s": 0.0,
+  "frames": [
+    {
+      "index": 0,
+      "file": "D:\\Embedded\\Projects\\H723_EventRecorder\\records\\measurements\\2026-11-30_M4_T0A\\uart_frame\\frame_00.bin",
+      "boot_id": 1694629891,
+      "event_id": 1,
+      "sample_count": 960,
+      "seq_first": 1410,
+      "seq_last": 2369,
+      "ts_first_us": 5887318,
+      "ts_last_us": 9883471,
+      "rate_hz": 239.98080153587713,
+      "flags": 18,
+      "pre_truncated": false,
+      "post_lost": false,
+      "crc": 2743467663,
+      "pattern_ok": true,
+      "host_dt_s": 3.985000000000582,
+      "problems": []
+    }
+  ],
+  "failures": []
+}
