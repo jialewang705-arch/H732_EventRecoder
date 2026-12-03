@@ -18,7 +18,12 @@ M4-T0A 可离线开始；T0B 起等模块到货。M3 已 tag `m3`，本计划不
   软件 I2C 扫描 **ACK 0x6A**、`WHO_AM_I(0x0F)=0x70`；SA0=GND、CS=3V3；
   仅基本总线/WHO，未做 CTRL/ODR/数据/DRDY/自检。
   证据：`records/measurements/2026-12-03_M4_T0B_RC/`、`records/sessions/2026-12-03_03_m4_t0b_rc_pass.md`。
-- [ ] **M4-T1**：正式 HAL I2C 驱动（WHO/复位/ODR/FS/自检/DRDY）；probe 退役为诊断。
+- [x] **M4-T1（2026-12-03，PASS）**：正式 HAL I2C1 驱动（PB8/PB9，100 kHz timing）；
+  `IMU rc=0x00 who=0x70 ctrl3=0x44 ok=0x01`；烧录 Verify OK、health 240 Hz、UART 帧 1/1；
+  只做 WHO/复位/BDU+IF_INC/基础读写；ODR/量程/自检/DRDY 留 T2–T4。
+  证据：`records/measurements/2026-12-03_M4_T1/`、`records/sessions/2026-12-03_04_m4_t1.md`。
+- [ ] **M4-T2**：按数据手册冻结 240 Hz/±4 g/±500 dps 位定义，写读回 CTRL1_XL/CTRL2_G，
+  读 OUTX 原始值；再评估 400 kHz。
 - [ ] T1 起见下表。
 
 上游依据：`docs/MILESTONES.md` M4（单传感器：WHO_AM_I、自检、DRDY/FIFO、单位/量程）；

@@ -93,11 +93,11 @@ for ($i = $ipMatches.Count - 1; $i -ge 0; $i--) {
 }
 
 # ---------------------------------------------------------------- groups
-# remove all managed groups (name prefix "M1/", "M2/" or "M3/") together with the line break and
+# remove all managed groups (name prefix "M1/"..."M4/") together with the line break and
 # indentation in front of them, so repeated runs are byte-identical (idempotent)
 $text = [regex]::Replace(
     $text,
-    '(?s)(?:\r?\n[ \t]*)?<Group>\s*<GroupName>M[123]/[^<]*</GroupName>.*?</Group\s*>',
+    '(?s)(?:\r?\n[ \t]*)?<Group>\s*<GroupName>M[1-4]/[^<]*</GroupName>.*?</Group\s*>',
     ''
 )
 

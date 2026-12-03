@@ -4,6 +4,7 @@
     "../../app",
     "../../protocol",
     "../../bsp",
+    "../../sensors",
     "../Middlewares/Third_Party/FreeRTOS/Source/include",
     "../Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F",
     "../../net",
@@ -133,6 +134,13 @@
         "../../net/ethernetif.c",
         "../../net/net_task.c",
         "../../net/eth_irq.c"
+      ]
+    },
+    {
+      "name": "M4/Sensors",
+      "files": [
+        "../../bsp/i2c1.c",
+        "../../sensors/lsm6dsv16x.c"
       ]
     }
   ]

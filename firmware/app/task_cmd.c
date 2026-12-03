@@ -10,6 +10,7 @@
 
 #include "app_uart.h"
 #include "button.h"
+#include "lsm6dsv16x.h"
 #include "sensor_probe.h"
 #include "timebase.h"
 
@@ -26,6 +27,44 @@ static void send_trigger(uint8_t reason)
     } else {
         g_trigger_queued++;
     }
+}
+
+static void cmd_log_str(const char *s)
+{
+    uint16_t n = 0U;
+    while ((s[n] != '\0') && (n < 120U)) {
+        n++;
+    }
+    app_uart_log((const uint8_t *)s, n);
+}
+
+static void cmd_log_hex8(uint8_t v)
+{
+    static const char hex[] = "0123456789ABCDEF";
+    char b[5];
+    b[0] = '0';
+    b[1] = 'x';
+    b[2] = hex[(v >> 4) & 0x0FU];
+    b[3] = hex[v & 0x0FU];
+    b[4] = '\0';
+    cmd_log_str(b);
+}
+
+static void cmd_log_imu(const lsm6dsv16x_info_t *info)
+{
+    cmd_log_str("\r\nIMU rc=");
+    cmd_log_hex8((uint8_t)info->i2c_rc);
+    cmd_log_str(" who=");
+    cmd_log_hex8(info->who);
+    cmd_log_str(" ctrl1=");
+    cmd_log_hex8(info->ctrl1);
+    cmd_log_str(" ctrl2=");
+    cmd_log_hex8(info->ctrl2);
+    cmd_log_str(" ctrl3=");
+    cmd_log_hex8(info->ctrl3);
+    cmd_log_str(" ok=");
+    cmd_log_hex8(info->ok);
+    cmd_log_str("\r\n");
 }
 
 void task_cmd(void *arg)
@@ -56,6 +95,12 @@ void task_cmd(void *arg)
             } else if (byte == (uint8_t)'P') {
                 /* M4-T0B：临时 RB I2C/WHO_AM_I 探测 */
                 sensor_probe_run();
+            } else if (byte == (uint8_t)'I') {
+                /* M4-T1：正式 HAL I2C 驱动 WHO/复位/寄存器探测 */
+                lsm6dsv16x_info_t info;
+                uint32_t rc = lsm6dsv16x_probe(&info);
+                cmd_log_imu(&info);
+                (void)rc;
             }
             /* 其他字节暂忽略 */
         }
