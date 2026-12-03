@@ -14,9 +14,11 @@ M4-T0A 可离线开始；T0B 起等模块到货。M3 已 tag `m3`，本计划不
 - [x] **M4-T0B-RB（2026-12-03，仅 RB 基本探测）**：PB8/PB9 软件 I2C 扫描 + WHO_AM_I；
   RB 仅 0x6A 应答、WHO=0x6B（SA0 接 GND）；未做 CTRL/ODR/数据/DRDY；RC 未接。
   证据：`records/measurements/2026-12-03_M4_T0B_RB/`、`records/sessions/2026-12-03_01_m4_t0b_rb.md`。
-- [ ] **M4-T0B-RC（2026-12-03 尝试）**：RC 接线后软件 I2C 扫描 **no ACK**、0x6A/0x6B 读失败；
-  同一套路径 RB 已通过，故优先查 RC 侧 CS/供电/SCL-SDA/上拉；待硬件复核后重试。
-  证据：`records/measurements/2026-12-03_M4_T0B_RC/`、`records/sessions/2026-12-03_02_m4_t0b_rc_fail.md`。
+- [x] **M4-T0B-RC（2026-12-03，PASS）**：RC 正面丝印确认并重新接线后，
+  软件 I2C 扫描 **ACK 0x6A**、`WHO_AM_I(0x0F)=0x70`；SA0=GND、CS=3V3；
+  仅基本总线/WHO，未做 CTRL/ODR/数据/DRDY/自检。
+  证据：`records/measurements/2026-12-03_M4_T0B_RC/`、`records/sessions/2026-12-03_03_m4_t0b_rc_pass.md`。
+- [ ] **M4-T1**：正式 HAL I2C 驱动（WHO/复位/ODR/FS/自检/DRDY）；probe 退役为诊断。
 - [ ] T1 起见下表。
 
 上游依据：`docs/MILESTONES.md` M4（单传感器：WHO_AM_I、自检、DRDY/FIFO、单位/量程）；

@@ -19,9 +19,9 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 **M4-T0A 完成**：`sensor_source` 抽象/协议 v2 草案；构建 0/0、主机 14/14、板上烧录/240 Hz/UART/TCP 通过。
 **M4-T0B-RB（2026-12-03，基本探测通过）**：RB 仅 0x6A ACK，WHO=0x6B；SA0=GND；
 未做 CTRL/ODR/数据/DRDY。
-**M4-T0B-RC（2026-12-03 尝试，未通过）**：RC 接同一路径后 **no ACK**；CS 接 3.3V 后仍 no ACK；
-probe 空闲电平 SCL/SDA=1（MCU 弱上拉也可能为高）；需量模块端 VCC/CS/SCL/SDA，并核对 SCL/SDA 是否接反。
-未通过前不写 RC 的 WHO/数据结论。
+**M4-T0B-RC（2026-12-03，基本探测通过）**：正面丝印核对/重新接线后，RC 仅 0x6A ACK，
+WHO=0x70；CS=3V3、SA0=GND；未做 CTRL/ODR/数据/DRDY/自检。
+**下一步**：M4-T1 正式 HAL I2C 驱动；probe 退役为诊断；协议 v2 待 ADR-0013。
 **下一步**：按上面排查 RC 硬件后重试 `'P'`；协议 v2 待 ADR-0013。
 **保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧；第二 IMU 型号变更影响 M6。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
