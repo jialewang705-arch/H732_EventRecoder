@@ -35,9 +35,9 @@ M4-T0A 可离线开始；T0B 起等模块到货。M3 已 tag `m3`，本计划不
   未在 ISR 读样本；真实样本→M1 ring 留 T6。
   证据：`records/measurements/2026-12-03_M4_T4/`、`records/sessions/2026-12-03_07_m4_t4.md`。
 - [ ] **M4-T5（stretch，未做）**：FIFO watermark/burst/overflow 可解释；或明确 DRDY-only 限制。
-- [~] **M4-T6（2026-12-03，UART PASS；TCP 待网卡）**：真实样本→M1 ring；`'R'/'S'` 切换；
-  协议 v2（44 B 头 + 16 B meta + 960×24 B + CRC = 23,104 B）；UART v2 帧 960 条、
-  CRC/seq/ts/real_imu/meta 通过；v1 合成回归 PASS；TCP v2 待 USB Ethernet 适配器。
+- [x] **M4-T6（2026-12-03，PASS）**：真实样本→M1 ring；`'R'/'S'` 切换；
+  协议 v2（44 B 头 + 16 B meta + 960×24 B + CRC = 23,104 B）；UART v2 与 **TCP v2**
+  均 960 条、CRC/seq/ts/real_imu/meta 通过；v1 合成 UART/TCP 回归 PASS。
   证据：`records/measurements/2026-12-03_M4_T6/`、`records/sessions/2026-12-03_08_m4_t6_uart.md`、
   `records/decisions/ADR-0013_m4_protocol_v2.md`。
 - [ ] T1 起见下表。

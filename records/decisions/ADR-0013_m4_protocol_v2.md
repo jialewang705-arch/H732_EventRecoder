@@ -1,6 +1,6 @@
 # ADR-0013：M4 真实 IMU 协议 v2（已实现）
 
-- 状态：**Accepted**（2026-12-03；T6 UART 实测通过；TCP 待主机网卡）
+- 状态：**Accepted**（2026-12-03；T6 UART/TCP 实测通过）
 - 依据：`docs/PROTOCOL_V2_DRAFT.md`、`docs/PROTOCOL_M1.md`、
   `records/measurements/2026-12-03_M4_T6/`、`docs/M4_PLAN.md`
 - 决策者：用户 + 项目记录

@@ -77,18 +77,43 @@ RESULT: PASS
 | 固件 | `0.9.3-rtos-m4t6` |
 | 主机测试 | **18/18 PASS** |
 | UART v2 | **PASS** |
+| TCP v2 | **PASS**（23,104 B，real_imu/meta/CRC/seq/ts） |
+| v1 TCP 回归 | **PASS**（23,088 B，synthetic） |
 | v1 合成回归 | **PASS** |
+| ping | 20/20（100M/FD） |
 | health | 240 Hz |
 | hex SHA256 | `3074A4550B31D59C9C69A2E50DE017024C057BF1ED7F568A0CF0BD051B95E59C` |
 
-## TCP 状态
+## TCP v2（适配器接回后）
 
-当前主机 **USB Ethernet 适配器未连接**（只有 WLAN/VMware），`net L=0`；
-**TCP v2 帧尚未实测**。`m3_tcp_frame.py` 已支持 `--real`/v2 长度，接回适配器后执行：
-
-```bash
-python host_tools/m3_tcp_frame.py --real --pre-delay 5 --port COM5 --out out/m4_t6_tcp
+```text
+TCP connected to 192.168.1.50:5000
+uart 'I' + 'R' → wait 5 s → 'T'
+tcp_bytes=23104 frames=1 errors=0
+frame[0] off=0 ver=2 boot=0x65020001 event=1 count=960 seq=[18448..19407]
+         rate=240.10Hz crc_ok=True seq_ok=True ts_mono=True len_ok=True
+         flags=trigger_uart,real_imu
+         meta={sensor_id:1, accel_fs_g_x100:400, gyro_fs_dps:500, odr_hz:240,...}
+RESULT: PASS
 ```
+
+### TCP v1 合成回归
+
+```text
+tcp_bytes=23088 frames=1 errors=0
+frame[0] ver=1 event=2 count=960 seq=[21483..22442] rate=239.98Hz
+         crc_ok=True seq_ok=True ts_mono=True len_ok=True
+         flags=synthetic,trigger_uart
+RESULT: PASS
+```
+
+- ping 20/20，health `L=1 spd=100 fd=1`、240 Hz；
+- 说明 v2 改动未破坏 M1/M3 v1 TCP 路径。
+
+## TCP 状态（已通过）
+
+USB Ethernet 适配器接回后，`m3_tcp_frame.py --real` 实际收到并校验 23,104 B v2 帧；
+TCP 真实源路径 **PASS**。
 
 ## 边界
 

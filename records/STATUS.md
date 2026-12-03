@@ -1,7 +1,7 @@
 # 当前状态（每次会话结束更新）
-更新：2026-12-03（M4-T6 UART 真实源/协议 v2 通过；TCP 待 USB 网卡；下一步补 TCP→T7）
+更新：2026-12-03（M4-T6 UART/TCP 真实源+协议 v2 全通过；下一步 T7 验收/tag `m4`）
 当前里程碑：**M1 完成**（tag `m1`）；**M2 完成**（tag `m2`）；**M3 完成**（tag `m3`，T0–T8）；
-**M4-T0A/T0B/T1/T2/T3/T4 完成；T6-UART 通过，TCP 待网卡**。
+**M4-T0A/T0B/T1/T2/T3/T4/T6 完成；待 T7/T8**。
 
 ## 一句话状态
 M0/M1/M2 已验收归档；**M3 完成（2026-11-28）**：FreeRTOS + lwIP 2.1.2 + LAN8742A，
@@ -19,10 +19,9 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 `WHO_AM_I(0x0F)=0x6B`；SA0 接 GND；未做 CTRL/ODR/数据/DRDY。
 **M4-T4 DRDY/EXTI 通过（2026-12-03）**：长测 94.535 s，22,711 边沿，240.22 Hz，
 队列丢弃 0、drain=22,711，时间戳 min/max 4160/4165 µs；主机 18/18、health 240 Hz。
-**M4-T6 UART 通过（2026-12-03）**：真实样本→M1 ring；v2 帧 23,104 B、960 条，
-CRC/seq/ts/real_imu/meta 通过、率 240.27 Hz；v1 合成回归 PASS。
-**TCP v2 未测**：主机 USB Ethernet 适配器未连接（`net L=0`）。
-**下一步**：接回 USB 网卡补 TCP v2 → T7 验收；协议 v2 已由 ADR-0013 冻结。
+**M4-T6 真实源/协议 v2 通过（2026-12-03，UART+TCP）**：真实样本→M1 ring；v2 帧 23,104 B、960 条，
+UART 率 240.27 Hz、TCP 率 240.10 Hz；CRC/seq/ts/real_imu/meta 通过；v1 合成 UART/TCP 回归 PASS。
+**下一步**：T7 验收（静置/已知转动/30 min/资源）→ T8 tag `m4`；协议 v2 已由 ADR-0013 冻结。
 **遗留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧可选；第二 IMU 型号变更影响 M6。
 
 ## 已完成（有证据）
@@ -267,10 +266,10 @@ CRC/seq/ts/real_imu/meta 通过、率 240.27 Hz；v1 合成回归 PASS。
   qdrop=0、drain=22,711、min/max=4160/4165 µs；主机 18/18、health 240、UART 1/1；
   build 0/0；hex `5AC89673…48A0`。
   证据：`records/measurements/2026-12-03_M4_T4/`、`records/sessions/2026-12-03_07_m4_t4.md`。
-- **M4-T6 UART（2026-12-03，PASS）**：真实样本→M1 ring（`'R'/'S'`）；协议 v2
-  44 B 头 + 16 B meta + 960×24 B + CRC = 23,104 B；UART 帧 ver=2、960 条、
-  CRC/seq/ts/real_imu/meta 通过、率 240.27 Hz、静置幅值约 1.00 g；v1 合成回归 PASS。
-  TCP v2 待 USB 网卡；build 0/0；hex `3074A455…E59C`。
+- **M4-T6（2026-12-03，PASS）**：真实样本→M1 ring（`'R'/'S'`）；协议 v2
+  44 B 头 + 16 B meta + 960×24 B + CRC = 23,104 B；UART 帧 960 条/240.27 Hz，
+  **TCP 帧 23,104 B/960 条/240.10 Hz**，CRC/seq/ts/real_imu/meta 均通过；
+  v1 合成 UART/TCP 回归 PASS；ping 20/20（100M/FD）；build 0/0；hex `3074A455…E59C`。
   证据：`records/measurements/2026-12-03_M4_T6/`、`records/sessions/2026-12-03_08_m4_t6_uart.md`、
   `records/decisions/ADR-0013_m4_protocol_v2.md`。
 - **M4 规划（2026-11-28，v2 按实际模块修订）**：`docs/M4_PLAN.md`（单主 IMU、
@@ -364,16 +363,16 @@ CRC/seq/ts/real_imu/meta 通过、率 240.27 Hz；v1 合成回归 PASS。
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（补 TCP v2 → T7）
+## 唯一下一步（T6 完成 → T7 验收）
 1. **M3 已完成并 tag `m3`**：release `records/releases/M3_2026-11-28/`，验收报告 A1–A8；
-2. **M4-T0A/T0B/T1/T2/T3/T4 完成**；**T6-UART 通过**：真实样本→ring→v2 帧；
-3. **待办**：主机 USB Ethernet 适配器接回 → `m3_tcp_frame.py --real` 补 TCP v2；
-4. TCP 通过后 T7 验收（静置/已知转动/30 min/资源），T8 tag `m4`；
-5. T5 FIFO 为 stretch，可跳过或后续补；协议 v2 已由 **ADR-0013** 冻结。
+2. **M4-T0A/T0B/T1/T2/T3/T4/T6 完成**：真实源→ring→v2 UART/TCP 均通过；
+3. 下一步 **T7 验收**：静置/已知转动/数据质量、30 min 连续、资源/map、A1–A8；
+4. T8 tag `m4`；T5 FIFO 为 stretch，可跳过或后续补；
+5. 协议 v2 已由 **ADR-0013** 冻结。
 
 ## 最近记录
-- [2026-12-03 M4-T6：真实源 + 协议 v2 UART PASS](sessions/2026-12-03_08_m4_t6_uart.md)
-- [T6 测量/证据（真实源/ v2 帧 / v1 回归 / build）](measurements/2026-12-03_M4_T6/README.md)
+- [2026-12-03 M4-T6：真实源 + 协议 v2 UART/TCP PASS](sessions/2026-12-03_08_m4_t6_uart.md)
+- [T6 测量/证据（真实源/ v2 UART+TCP / v1 回归 / build）](measurements/2026-12-03_M4_T6/README.md)
 - [ADR-0013：M4 协议 v2](decisions/ADR-0013_m4_protocol_v2.md)
 - [2026-12-03 M4-T4：DRDY/EXTI 长测 PASS](sessions/2026-12-03_07_m4_t4.md)
 - [T4 测量/证据（短测/94.5s、队列/时间戳、build/flash）](measurements/2026-12-03_M4_T4/README.md)
