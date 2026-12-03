@@ -16,9 +16,9 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 当前固件 `0.8.8-rtos-m4t0b`（含 RB 探测命令）。
 **M4-T0B-RB 基本探测通过（2026-12-03）**：RB（IMU660RB/LSM6DSRTR）仅 **0x6A** 应答，
 `WHO_AM_I(0x0F)=0x6B`；SA0 接 GND；未做 CTRL/ODR/数据/DRDY。
-**M4-T0B-RC 尝试失败（2026-12-03）**：RC 接同一路径后 **no ACK**，0x6A/0x6B 均读失败；
-RB 同路径已通过 → 优先查 RC 的 CS/供电/SCL-SDA/上拉，待硬件复核。
-下一步：查 RC 硬件/CS 后重试 `'P'`；协议 v2 待 ADR-0013。
+**M4-T0B-RC 尝试失败（2026-12-03，第二次）**：CS 接 3.3V 后仍 **no ACK**；
+probe 空闲电平 `SCL=1 SDA=1`（MCU 弱上拉也可能为高），需量模块端 VCC/CS/SCL/SDA 并核对是否接反。
+**下一步**：按模块端电压/接线复核后重试 `'P'`；协议 v2 待 ADR-0013。
 **遗留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧可选；第二 IMU 型号变更影响 M6。
 
 ## 已完成（有证据）

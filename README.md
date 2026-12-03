@@ -4,7 +4,7 @@ STM32H723 多传感器事件记录与故障诊断终端。
 建立日期：2026-11-23。当前状态：**M1/M2/M3 完成**（tag `m1`/`m2`/`m3`，均已验收归档）；
 M3：FreeRTOS + lwIP TCP 事件帧，100M/FD、ping 100/100、TCP 10/10、断连/慢消费者/10 min soak 通过；
 release `records/releases/M3_2026-11-28/`；**M4-T0A 完成**；**T0B-RB 基本探测通过**
-（RB 0x6A ACK、WHO=0x6B）；**T0B-RC no ACK，待查 CS/供电/接线**；下一步排查 RC。
+（RB 0x6A ACK、WHO=0x6B）；**T0B-RC no ACK（CS=3.3V 后仍失败），待量模块端电压/接线**。
 
 ## 仓库/许可
 - GitHub（**Private**）：<https://github.com/jialewang705-arch/H732_EventRecoder>

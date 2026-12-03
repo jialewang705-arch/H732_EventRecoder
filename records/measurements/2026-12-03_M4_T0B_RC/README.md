@@ -34,6 +34,46 @@ WHO[0F] @0x6B = read FAIL
 5. **SA0**：先 GND（0x6A）；无 ACK 时也可试 3V3（0x6B），但全地址无 ACK 通常不是地址问题。
 6. **模块是否 I2C 版本/针脚定义与 RB 相同**：需照片/引脚图核对，不能假设。
 
+## 2026-12-03 二次尝试：CS 接 3.3V 后仍 no ACK
+
+用户把 RC 的 CS 接到 3.3V 后再次探测：
+
+```text
+=== M4-T0B RB probe (PB8=SCL, PB9=SDA) ===
+scan: no ACK (check 3V3/GND/SCL/SDA/SA0/pull-ups)
+WHO[0F] @0x6A = read FAIL
+WHO[0F] @0x6B = read FAIL
+=== end probe ===
+```
+
+- CS 高只是 I2C 模式必要条件之一，**仍无 ACK 说明还有别的问题**；
+- RB 同路径通过过，优先查：
+  1. RC 模块 VCC 是否真的 3.3V（不是只接了线）；
+  2. SCL/SDA 空闲电平是否约 3.3V（无上拉/短路会为 0）；
+  3. SCL/SDA 是否接反（PB8→SCL，PB9→SDA）；
+  4. CS 引脚在模块端是否真的到 3.3V（线/焊点）；
+  5. RC 模块是否还有 I2C/SPI 选择跳线/焊桥；
+  6. 模块排针是否焊好/插紧。
+- 未做任何 RC 的 WHO/数据结论。
+
+## 2026-12-03 三次尝试：CS=3.3V + 增加总线空闲电平
+
+给 probe 增加空闲电平打印后重新烧录（Verify OK）并执行：
+
+```text
+=== M4-T0B RB probe (PB8=SCL, PB9=SDA) ===
+bus idle: SCL=0x01 SDA=0x01
+scan: no ACK
+WHO[0F] @0x6A = read FAIL
+WHO[0F] @0x6B = read FAIL
+=== end probe ===
+```
+
+- 空闲 SCL/SDA 都是高（0x01）；但这只能说明 MCU 侧/线没有被拉死，
+  **不能证明 RC 模块已供电/上拉正常**（MCU 内部弱上拉也会使线为高）；
+- CS 已接 3.3V，仍然全地址 no ACK；
+- 下一步必须量模块端：VCC-GND、CS 对 GND、SCL/SDA 对 GND；并核对 SCL/SDA 是否接反。
+
 ## 当前结论
 
 - **T0B-RC：未通过（NO ACK）**；

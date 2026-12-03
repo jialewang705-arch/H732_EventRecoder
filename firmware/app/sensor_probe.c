@@ -36,6 +36,11 @@ static uint8_t sda_read(void)
     return (HAL_GPIO_ReadPin(PROBE_PORT, PROBE_SDA_PIN) == GPIO_PIN_SET) ? 1U : 0U;
 }
 
+static uint8_t scl_read(void)
+{
+    return (HAL_GPIO_ReadPin(PROBE_PORT, PROBE_SCL_PIN) == GPIO_PIN_SET) ? 1U : 0U;
+}
+
 static void i2c_start(void)
 {
     sda_hi();
@@ -206,6 +211,11 @@ void sensor_probe_run(void)
     sda_hi();
     scl_hi();
     bus_recover();
+    log_str("bus idle: SCL=");
+    log_hex8(scl_read());
+    log_str(" SDA=");
+    log_hex8(sda_read());
+    log_str("\\r\\n");
 
     for (i = 0x08U; i <= 0x77U; i++) {
         if (i2c_probe_addr(i) != 0U) {
