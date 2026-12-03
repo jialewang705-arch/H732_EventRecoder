@@ -24,6 +24,8 @@ typedef struct
     uint32_t ring_written; /**< 写入时间戳环次数 */
     uint32_t ring_capacity;
     uint32_t q_max;
+    uint32_t published;    /**< T6：真实样本写入 M1 ring 次数 */
+    uint32_t read_errors;  /**< T6：DRDY 后读 I2C 失败次数 */
     uint64_t first_ts_us;
     uint64_t last_ts_us;
     uint32_t min_dt_us;
@@ -38,6 +40,12 @@ uint32_t m4_drdy_start(void);
 
 /** @brief 停止接收（关闭传感器 INT1 路由），保留统计。 */
 void m4_drdy_stop(void);
+
+/** @brief T6：DRDY 后读取真实样本并写入 M1 ring（0=仅时间戳诊断）。 */
+uint32_t m4_drdy_set_publish(uint8_t enable);
+
+/** @brief T6：当前是否在向 M1 ring 发布真实样本。 */
+uint8_t m4_drdy_publishing(void);
 
 /** @brief 取统计快照。 */
 void m4_drdy_get_stats(m4_drdy_stats_t *out);

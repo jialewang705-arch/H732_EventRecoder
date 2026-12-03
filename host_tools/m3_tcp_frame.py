@@ -48,6 +48,9 @@ def main():
     ap.add_argument("--out", default="out/m3_t2", help="output directory")
     ap.add_argument("--timeout", type=float, default=15.0)
     ap.add_argument("--no-trigger", action="store_true", help="do not send serial 'T'")
+    ap.add_argument("--real", action="store_true", help="switch board to real IMU source (v2)")
+    ap.add_argument("--pre-delay", type=float, default=5.0,
+                    help="seconds after 'R' before 'T' when --real")
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
@@ -75,6 +78,11 @@ def main():
 
     if ser:
         time.sleep(0.3)
+        if args.real:
+            ser.write(b"I"); ser.flush(); time.sleep(0.3)
+            ser.write(b"R"); ser.flush(); time.sleep(0.3)
+            print("sent UART 'I' + 'R' (real IMU), waiting %.1f s" % args.pre_delay)
+            time.sleep(args.pre_delay)
         ser.write(b"T")
         ser.flush()
         print("sent UART trigger 'T'")
@@ -83,6 +91,8 @@ def main():
     frames, raw, errors = recv_until_frame(s, args.timeout)
     s.close()
     if ser:
+        if args.real:
+            ser.write(b"S"); ser.flush(); time.sleep(0.1)
         ser.close()
 
     open(os.path.join(args.out, "tcp_raw.bin"), "wb").write(raw)
@@ -97,20 +107,24 @@ def main():
         last = h["samples"][-1]
         dt = last["ts_us"] - first["ts_us"]
         rate = (len(h["samples"]) - 1) * 1e6 / dt if dt > 0 else 0.0
-        frame_ok = bool(h["crc_ok"] and h["seq_ok"] and h["ts_monotonic"] and h["payload_len"] == h["sample_count"] * parser.SAMPLE_SIZE)
+        meta_size = parser.META_SIZE if h["version"] == parser.VERSION_V2 else 0
+        len_ok = h["payload_len"] == (meta_size + h["sample_count"] * parser.SAMPLE_SIZE)
+        frame_ok = bool(h["crc_ok"] and h["seq_ok"] and h["ts_monotonic"] and len_ok)
         ok = ok or frame_ok
-        print("frame[%d] off=%d boot=0x%08X event=%d count=%d seq=[%d..%d] "
-              "rate=%.2fHz crc_ok=%s seq_ok=%s ts_mono=%s len_ok=%s flags=%s"
-              % (i, h["offset"], h["boot_id"], h["event_id"], h["sample_count"],
+        flags = [name for bit, name in parser.FLAG_NAMES.items() if h["flags"] & (1 << bit)]
+        print("frame[%d] off=%d ver=%d boot=0x%08X event=%d count=%d seq=[%d..%d] "
+              "rate=%.2fHz crc_ok=%s seq_ok=%s ts_mono=%s len_ok=%s flags=%s meta=%s"
+              % (i, h["offset"], h["version"], h["boot_id"], h["event_id"], h["sample_count"],
                  h["seq_first"], last["sample_seq"], rate, h["crc_ok"], h["seq_ok"],
-                 h["ts_monotonic"], h["payload_len"] == h["sample_count"] * parser.SAMPLE_SIZE,
-                 ",".join(name for bit, name in parser.FLAG_NAMES.items() if h["flags"] & (1 << bit))))
+                 h["ts_monotonic"], len_ok, ",".join(flags),
+                 json.dumps(h.get("meta"), ensure_ascii=False)))
         summaries.append({
-            "offset": h["offset"], "boot_id": h["boot_id"], "event_id": h["event_id"],
-            "count": h["sample_count"], "seq_first": h["seq_first"], "seq_last": last["sample_seq"],
+            "offset": h["offset"], "version": h["version"], "boot_id": h["boot_id"],
+            "event_id": h["event_id"], "count": h["sample_count"],
+            "seq_first": h["seq_first"], "seq_last": last["sample_seq"],
             "rate_hz": rate, "crc_ok": h["crc_ok"], "seq_ok": h["seq_ok"],
             "ts_monotonic": h["ts_monotonic"], "frame_ok": frame_ok,
-            "flags": [name for bit, name in parser.FLAG_NAMES.items() if h["flags"] & (1 << bit)],
+            "flags": flags, "meta": h.get("meta"),
         })
         if i == 0:
             open(os.path.join(args.out, "tcp_frame.bin"), "wb").write(h["frame"])

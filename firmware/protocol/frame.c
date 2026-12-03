@@ -65,6 +65,21 @@ uint32_t frame_header_encode(const frame_header_t *hdr, uint8_t *out, uint32_t o
     return FRAME_HEADER_SIZE;
 }
 
+uint32_t frame_meta_encode(const frame_sensor_meta_t *meta, uint8_t *out, uint32_t out_len)
+{
+    if ((meta == 0) || (out == 0) || (out_len < FRAME_META_SIZE)) {
+        return 0U;
+    }
+    put_u16(out + 0, meta->sensor_id);
+    put_u16(out + 2, meta->accel_fs_g_x100);
+    put_u16(out + 4, meta->gyro_fs_dps);
+    put_u16(out + 6, meta->odr_hz);
+    put_u16(out + 8, meta->flags2);
+    put_u16(out + 10, meta->fifo_watermark);
+    put_u32(out + 12, meta->reserved);
+    return FRAME_META_SIZE;
+}
+
 uint32_t frame_header_decode(const uint8_t *in, uint32_t in_len, frame_header_t *hdr)
 {
     if ((in == 0) || (hdr == 0)) {

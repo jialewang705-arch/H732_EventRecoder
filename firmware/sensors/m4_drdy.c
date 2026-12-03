@@ -14,7 +14,10 @@
 #include "queue.h"
 
 #include "main.h"
+#include "app_m1.h"
+#include "event_record.h"
 #include "lsm6dsv16x.h"
+#include "ring_buffer.h"
 #include "timebase.h"
 
 #define M4_DRDY_Q_DEPTH   64U
@@ -28,10 +31,13 @@ static uint64_t s_ring[M4_DRDY_RING_SIZE];
 static volatile uint32_t s_ring_wr = 0U;
 
 static volatile uint8_t s_running = 0U;
+static volatile uint8_t s_publish = 0U;
 static volatile uint32_t s_seq = 0U;
 static volatile uint32_t s_queued = 0U;
 static volatile uint32_t s_q_drops = 0U;
 static volatile uint32_t s_drained = 0U;
+static volatile uint32_t s_published = 0U;
+static volatile uint32_t s_read_errors = 0U;
 static volatile uint32_t s_q_max = 0U;
 static volatile uint64_t s_first_ts = 0U;
 static volatile uint64_t s_last_ts = 0U;
@@ -48,6 +54,25 @@ static void m4_drdy_task(void *arg)
             s_ring[s_ring_wr % M4_DRDY_RING_SIZE] = ts;
             s_ring_wr++;
             s_drained++;
+
+            if (s_publish != 0U) {
+                lsm6dsv16x_raw_t raw;
+                if (lsm6dsv16x_read_raw(&raw, 50U) == 0U) {
+                    event_record_t rec;
+                    rec.ts_us = ts;
+                    rec.sample_seq = ring_buffer_produced(app_m1_ring()) + 1U;
+                    rec.ax = raw.ax;
+                    rec.ay = raw.ay;
+                    rec.az = raw.az;
+                    rec.gx = raw.gx;
+                    rec.gy = raw.gy;
+                    rec.gz = raw.gz;
+                    (void)ring_buffer_push(app_m1_ring(), &rec);
+                    s_published++;
+                } else {
+                    s_read_errors++;
+                }
+            }
         }
     }
 }
@@ -154,6 +179,8 @@ uint32_t m4_drdy_start(void)
     s_queued = 0U;
     s_q_drops = 0U;
     s_drained = 0U;
+    s_published = 0U;
+    s_read_errors = 0U;
     s_q_max = 0U;
     s_first_ts = 0U;
     s_last_ts = 0U;
@@ -173,6 +200,22 @@ void m4_drdy_stop(void)
     __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_11);
 }
 
+uint32_t m4_drdy_set_publish(uint8_t enable)
+{
+    if ((s_q == NULL) || (s_task == NULL)) {
+        return 1U;
+    }
+    taskENTER_CRITICAL();
+    s_publish = (enable != 0U) ? 1U : 0U;
+    taskEXIT_CRITICAL();
+    return 0U;
+}
+
+uint8_t m4_drdy_publishing(void)
+{
+    return s_publish;
+}
+
 void m4_drdy_get_stats(m4_drdy_stats_t *out)
 {
     if (out == NULL) {
@@ -187,6 +230,8 @@ void m4_drdy_get_stats(m4_drdy_stats_t *out)
     out->ring_written = s_ring_wr;
     out->ring_capacity = M4_DRDY_RING_SIZE;
     out->q_max = s_q_max;
+    out->published = s_published;
+    out->read_errors = s_read_errors;
     out->first_ts_us = s_first_ts;
     out->last_ts_us = s_last_ts;
     out->min_dt_us = s_min_dt;

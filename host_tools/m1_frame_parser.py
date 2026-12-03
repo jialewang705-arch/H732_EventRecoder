@@ -18,8 +18,11 @@ import sys
 
 MAGIC = b"ER"
 VERSION = 0x01
+VERSION_V1 = 0x01
+VERSION_V2 = 0x02
 TYPE_EVENT_WINDOW = 0x01
 HEADER_SIZE = 44
+META_SIZE = 16
 SAMPLE_SIZE = 24
 CRC_SIZE = 4
 
@@ -29,6 +32,7 @@ FLAG_NAMES = {
     2: "post_lost",
     3: "trigger_button",
     4: "trigger_uart",
+    5: "real_imu",
 }
 TRIGGER_NAMES = {0: "none", 1: "button", 2: "uart"}
 
@@ -92,6 +96,18 @@ def decode_sample(buf, off):
     }
 
 
+def decode_meta(buf, off):
+    return {
+        "sensor_id": u16(buf, off),
+        "accel_fs_g_x100": u16(buf, off + 2),
+        "gyro_fs_dps": u16(buf, off + 4),
+        "odr_hz": u16(buf, off + 6),
+        "flags2": u16(buf, off + 8),
+        "fifo_watermark": u16(buf, off + 10),
+        "reserved": u32(buf, off + 12),
+    }
+
+
 def parse_frames(raw: bytes):
     frames = []
     errors = []
@@ -104,11 +120,15 @@ def parse_frames(raw: bytes):
             errors.append(f"offset {idx}: truncated header")
             break
         h = decode_header(raw, idx)
-        if h["version"] != VERSION or h["msg_type"] != TYPE_EVENT_WINDOW:
+        if h["version"] not in (VERSION_V1, VERSION_V2) or h["msg_type"] != TYPE_EVENT_WINDOW:
             off = idx + 1
             continue
+        version = h["version"]
+        meta_size = META_SIZE if version == VERSION_V2 else 0
+        sample_offset = HEADER_SIZE + meta_size
         count = h["sample_count"]
-        expected_payload = count * SAMPLE_SIZE
+        payload = count * SAMPLE_SIZE
+        expected_payload = meta_size + payload
         expected_frame = HEADER_SIZE + expected_payload + CRC_SIZE
         if h["payload_len"] != expected_payload or h["frame_len"] != expected_frame:
             errors.append(f"offset {idx}: length mismatch "
@@ -122,7 +142,8 @@ def parse_frames(raw: bytes):
         frame = raw[idx:idx + expected_frame]
         crc_calc = crc32_mpeg2(frame[:expected_frame - CRC_SIZE])
         crc_wire = u32(frame, expected_frame - CRC_SIZE)
-        samples = [decode_sample(frame, HEADER_SIZE + i * SAMPLE_SIZE) for i in range(count)]
+        meta = decode_meta(frame, HEADER_SIZE) if meta_size else None
+        samples = [decode_sample(frame, sample_offset + i * SAMPLE_SIZE) for i in range(count)]
         seq_ok = all(s["sample_seq"] == h["seq_first"] + i for i, s in enumerate(samples))
         ts_ok = all(samples[i]["ts_us"] <= samples[i + 1]["ts_us"] for i in range(len(samples) - 1))
         h["crc_calc"] = crc_calc
@@ -130,6 +151,8 @@ def parse_frames(raw: bytes):
         h["crc_ok"] = crc_calc == crc_wire
         h["seq_ok"] = seq_ok
         h["ts_monotonic"] = ts_ok
+        h["meta"] = meta
+        h["sample_offset"] = sample_offset
         h["samples"] = samples
         h["offset"] = idx
         h["frame"] = frame
@@ -159,17 +182,20 @@ def main():
         last = h["samples"][-1]
         dt = last["ts_us"] - first["ts_us"]
         rate = (len(h["samples"]) - 1) * 1e6 / dt if dt > 0 else 0.0
-        line = (f"frame[{i}] off={h['offset']} boot=0x{h['boot_id']:08X} "
+        line = (f"frame[{i}] off={h['offset']} ver={h['version']} boot=0x{h['boot_id']:08X} "
                 f"event={h['event_id']} trig={TRIGGER_NAMES.get(h['trigger_reason'], '?')} "
                 f"count={h['sample_count']} seq=[{h['seq_first']}..{last['sample_seq']}] "
                 f"ts=[{first['ts_us']}..{last['ts_us']}] rate={rate:.2f}Hz "
                 f"flags={','.join(flags)} crc=0x{h['crc_calc']:08X} "
                 f"crc_ok={h['crc_ok']} seq_ok={h['seq_ok']} ts_mono={h['ts_monotonic']}")
         print(line)
+        if h.get("meta"):
+            print("  meta=" + json.dumps(h["meta"], ensure_ascii=False))
         if not (h["crc_ok"] and h["seq_ok"] and h["ts_monotonic"]):
             ok_all = False
         summaries.append({
             "offset": h["offset"],
+            "version": h["version"],
             "boot_id": h["boot_id"],
             "event_id": h["event_id"],
             "trigger_reason": h["trigger_reason"],
@@ -180,6 +206,7 @@ def main():
             "ts_last_us": last["ts_us"],
             "rate_hz": rate,
             "flags": flags,
+            "meta": h.get("meta"),
             "crc": h["crc_calc"],
             "crc_ok": h["crc_ok"],
             "seq_ok": h["seq_ok"],

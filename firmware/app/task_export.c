@@ -16,10 +16,12 @@
 #include "crc32.h"
 #include "event_window.h"
 #include "frame.h"
+#include "m4_drdy.h"
 #include "net_task.h"
 
 #define APP_FRAME_MAX_LEN \
-    (FRAME_HEADER_SIZE + ((uint32_t)EVENT_WINDOW_TOTAL_SAMPLES * FRAME_SAMPLE_SIZE) + FRAME_CRC_SIZE)
+    (FRAME_HEADER_SIZE + FRAME_META_SIZE + \
+     ((uint32_t)EVENT_WINDOW_TOTAL_SAMPLES * FRAME_SAMPLE_SIZE) + FRAME_CRC_SIZE)
 
 #define APP_EXPORT_MUTEX_WAIT_MS 1000U
 #define APP_EXPORT_DONE_WAIT_MS  4000U /* 23,088 B @115200 ≈ 2.0 s，留 2 倍余量 */
@@ -28,7 +30,7 @@
 static uint8_t s_frame[APP_FRAME_MAX_LEN];
 static uint32_t s_event_id = 0U;
 
-static uint32_t build_frame(const app_export_msg_t *msg)
+static uint32_t build_frame_v1(const app_export_msg_t *msg)
 {
     frame_header_t hdr;
     uint32_t off;
@@ -82,6 +84,81 @@ static uint32_t build_frame(const app_export_msg_t *msg)
         return 0U;
     }
     return off;
+}
+
+static uint32_t build_frame_v2(const app_export_msg_t *msg)
+{
+    frame_header_t hdr;
+    frame_sensor_meta_t meta;
+    uint32_t off;
+    uint32_t crc;
+    uint32_t i;
+
+    if ((msg == 0) || (msg->records == 0) || (msg->count == 0U) ||
+        (msg->count > EVENT_WINDOW_TOTAL_SAMPLES)) {
+        return 0U;
+    }
+
+    hdr.version = FRAME_VERSION_V2;
+    hdr.msg_type = FRAME_TYPE_EVENT_WINDOW;
+    hdr.trigger_reason = (msg->reason == 2U) ? 1U : 2U;
+    hdr.reserved0 = 0U;
+    hdr.boot_id = boot_id_get();
+    hdr.event_id = ++s_event_id;
+    hdr.sample_rate_hz = 240U;
+    hdr.pre_ms = 2000U;
+    hdr.post_ms = 2000U;
+    hdr.sample_count = (uint16_t)msg->count;
+    hdr.seq_first = msg->seq_first;
+    hdr.ts_first_us = msg->records[0].ts_us;
+    hdr.flags = FRAME_FLAG_REAL_IMU;
+    if (msg->pre_truncated != 0U) { hdr.flags |= FRAME_FLAG_PRE_TRUNCATED; }
+    if (msg->post_lost != 0U) { hdr.flags |= FRAME_FLAG_POST_LOST; }
+    if (msg->reason == 2U) { hdr.flags |= FRAME_FLAG_TRIG_BUTTON; }
+    else { hdr.flags |= FRAME_FLAG_TRIG_UART; }
+    hdr.payload_len = FRAME_META_SIZE + ((uint32_t)msg->count * FRAME_SAMPLE_SIZE);
+    hdr.frame_len = frame_v2_total_len(hdr.sample_count);
+
+    meta.sensor_id = 1U;          /* LSM6DSV16X */
+    meta.accel_fs_g_x100 = 400U;  /* ±4 g */
+    meta.gyro_fs_dps = 500U;      /* ±500 dps */
+    meta.odr_hz = 240U;
+    meta.flags2 = 0U;
+    meta.fifo_watermark = 0U;
+    meta.reserved = 0U;
+
+    if (frame_header_encode(&hdr, s_frame, FRAME_HEADER_SIZE) != FRAME_HEADER_SIZE) {
+        return 0U;
+    }
+    if (frame_meta_encode(&meta, &s_frame[FRAME_HEADER_SIZE], FRAME_META_SIZE) != FRAME_META_SIZE) {
+        return 0U;
+    }
+
+    off = FRAME_HEADER_SIZE + FRAME_META_SIZE;
+    crc = crc32_mpeg2_update(0xFFFFFFFFUL, s_frame, off);
+    for (i = 0U; i < (uint32_t)msg->count; i++) {
+        if (frame_sample_encode(&msg->records[i], &s_frame[off], FRAME_SAMPLE_SIZE) != FRAME_SAMPLE_SIZE) {
+            return 0U;
+        }
+        crc = crc32_mpeg2_update(crc, &s_frame[off], FRAME_SAMPLE_SIZE);
+        off += FRAME_SAMPLE_SIZE;
+    }
+    s_frame[off++] = (uint8_t)(crc & 0xFFU);
+    s_frame[off++] = (uint8_t)((crc >> 8) & 0xFFU);
+    s_frame[off++] = (uint8_t)((crc >> 16) & 0xFFU);
+    s_frame[off++] = (uint8_t)((crc >> 24) & 0xFFU);
+    if (off != hdr.frame_len) {
+        return 0U;
+    }
+    return off;
+}
+
+static uint32_t build_frame(const app_export_msg_t *msg)
+{
+    if (m4_drdy_publishing() != 0U) {
+        return build_frame_v2(msg);
+    }
+    return build_frame_v1(msg);
 }
 
 void task_export(void *arg)

@@ -21,9 +21,12 @@ extern "C" {
 #define FRAME_MAGIC0 0x45u /* 'E' */
 #define FRAME_MAGIC1 0x52u /* 'R' */
 #define FRAME_VERSION 0x01u
+#define FRAME_VERSION_V1 0x01u
+#define FRAME_VERSION_V2 0x02u
 #define FRAME_TYPE_EVENT_WINDOW 0x01u
 
 #define FRAME_HEADER_SIZE 44u
+#define FRAME_META_SIZE 16u
 #define FRAME_SAMPLE_SIZE 24u
 #define FRAME_CRC_SIZE 4u
 
@@ -33,6 +36,19 @@ extern "C" {
 #define FRAME_FLAG_POST_LOST (1u << 2)
 #define FRAME_FLAG_TRIG_BUTTON (1u << 3)
 #define FRAME_FLAG_TRIG_UART (1u << 4)
+#define FRAME_FLAG_REAL_IMU (1u << 5)
+
+/* v2 sensor meta（44 B 头之后、样本之前，16 B，全小端） */
+typedef struct
+{
+    uint16_t sensor_id;       /* 1 = LSM6DSV16X */
+    uint16_t accel_fs_g_x100; /* 400 = ±4 g */
+    uint16_t gyro_fs_dps;     /* 500 = ±500 dps */
+    uint16_t odr_hz;          /* 240 */
+    uint16_t flags2;          /* bit0 FIFO_READ，预留 */
+    uint16_t fifo_watermark;  /* 0 = DRDY 模式 */
+    uint32_t reserved;
+} frame_sensor_meta_t;
 
 /** 帧头（主机侧解析用；编码/解码函数负责小端字节序）。 */
 typedef struct
@@ -59,6 +75,16 @@ static inline uint32_t frame_total_len(uint16_t sample_count)
 {
     return FRAME_HEADER_SIZE + ((uint32_t)sample_count * FRAME_SAMPLE_SIZE) + FRAME_CRC_SIZE;
 }
+
+/** @brief v2 整帧长度（44 B 头 + 16 B meta + 样本 + CRC）。 */
+static inline uint32_t frame_v2_total_len(uint16_t sample_count)
+{
+    return FRAME_HEADER_SIZE + FRAME_META_SIZE +
+           ((uint32_t)sample_count * FRAME_SAMPLE_SIZE) + FRAME_CRC_SIZE;
+}
+
+/** @brief 编码 16 B sensor meta。 */
+uint32_t frame_meta_encode(const frame_sensor_meta_t *meta, uint8_t *out, uint32_t out_len);
 
 /** @brief 编码帧头，返回写入字节数（应为 FRAME_HEADER_SIZE）。 */
 uint32_t frame_header_encode(const frame_header_t *hdr, uint8_t *out, uint32_t out_len);

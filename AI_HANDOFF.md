@@ -13,18 +13,17 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-12-03：M4-T4 DRDY 长测通过；下一步 T5/T6）
+## 当前状态（2026-12-03：M4-T6 真实源/协议 v2 UART 通过；TCP 待网卡）
 **M0/M1/M2/M3 均已验收归档**；tag：`m0-build-only` → `m0` → `m1` → `m2` → **`m3`**。
-当前板上固件 **0.9.2-rtos-m4t4**；M3 固件 0.8.6-rtos-m3t6 归档不变。
-**M4-T0A/T0B/T1/T2/T3/T4 完成**：
-- T0A：source 抽象/协议 v2 草案；T0B：RB/RC 基本探测；
-- T1/T2：HAL I2C、WHO、240 Hz/±4 g/±500 dps、单位/静态数据；
-- T3：自测 + 三类失败注入；
-- T4：PE11/EXTI11，`INT1_CTRL=0x03`、`CTRL4.drdy_pulsed=1`；ISR 只取 TIM2 时间戳→
-  64 深队列→任务→256 项诊断环；长测 94.535 s，22,711 边沿，240.22 Hz，qdrop=0，
-  drain=22,711，min/max=4160/4165 µs。
-**未做**：T5 FIFO、T6 真实样本→M1 ring/协议 v2、T7 验收；当前 100 kHz；未标定。
-**下一步**：T5（FIFO stretch）或 T6（真实源/协议 v2）；协议 v2 待 ADR-0013。
+当前板上固件 **0.9.3-rtos-m4t6**；M3 固件 0.8.6-rtos-m3t6 归档不变。
+**M4-T0A/T0B/T1/T2/T3/T4/T6-UART 完成**：
+- T1/T2/T3：HAL I2C、240 Hz/±4 g/±500 dps、自测/失败注入；
+- T4：PE11/EXTI11、DRDY pulsed、长测 94.5 s/22,711 边沿/240.22 Hz/0 队列丢；
+- T6-UART：真实样本→M1 ring；`'R'/'S'` 切换；协议 v2（23,104 B，meta；
+  flags real_imu）；UART 960 条 CRC/seq/ts 通过，率 240.27 Hz；v1 合成回归 PASS。
+**未完成**：**TCP v2**（主机 USB Ethernet 适配器未接，`net L=0`）；T5 FIFO（stretch）；
+T7 验收/T8 tag；未标定。
+**下一步**：接回 USB 网卡 → `m3_tcp_frame.py --real` 补 TCP；然后 T7。
 **保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧；第二 IMU 型号变更影响 M6。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
@@ -98,12 +97,13 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（16 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：M4-T5/T6
-1. **M4-T0A/T0B/T1/T2/T3/T4 已完成**：T4 DRDY 长测；证据
-   `records/measurements/2026-12-03_M4_T4/`、`records/sessions/2026-12-03_07_m4_t4.md`。
-2. **选择**：T5 FIFO（stretch，watermark/burst/overflow 可解释）；或 T6 真实样本→M1 ring
-   →协议 v2→UART/TCP。
-3. 之后 T7 验收/T8 tag `m4`。
+## 下一步（唯一）：补 TCP v2 → T7
+1. **M4-T6-UART 已完成**：真实源/协议 v2；证据
+   `records/measurements/2026-12-03_M4_T6/`、`records/sessions/2026-12-03_08_m4_t6_uart.md`。
+2. **TCP**：主机接回 USB Ethernet 适配器后运行
+   `python host_tools/m3_tcp_frame.py --real --pre-delay 5 --port COM5 --out out/m4_t6_tcp`。
+3. TCP 通过 → T7 验收（静置/已知转动/30 min/资源）；T8 tag `m4`。
+4. T5 FIFO 为 stretch，可跳过/后补。
 
 ## 快速命令
 ```bat

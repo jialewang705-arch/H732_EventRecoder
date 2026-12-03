@@ -205,6 +205,11 @@ static void app_rtos_sample_isr(uint64_t ts_us)
     BaseType_t woken = pdFALSE;
     UBaseType_t n;
 
+    /* M4-T6：真实源发布时，停止合成样本进入 ring（真实样本由 drdy 任务写入） */
+    if (m4_drdy_publishing() != 0U) {
+        return;
+    }
+
     if (xQueueSendFromISR(g_q_sample_ts, &ts_us, &woken) != pdPASS) {
         g_acq_ts_drops++;
     } else {

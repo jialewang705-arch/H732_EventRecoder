@@ -238,6 +238,10 @@ static void cmd_log_drdy(const m4_drdy_stats_t *st)
     p = drdy_append_u32(p, st->ring_capacity);
     p = drdy_append_str(p, " qmax=");
     p = drdy_append_u32(p, st->q_max);
+    p = drdy_append_str(p, " pub=");
+    p = drdy_append_u32(p, st->published);
+    p = drdy_append_str(p, " rerr=");
+    p = drdy_append_u32(p, st->read_errors);
     p = drdy_append_str(p, " dur_ms=");
     p = drdy_append_u32(p, dur_ms);
     p = drdy_append_str(p, " rate_x100=");
@@ -337,6 +341,22 @@ void task_cmd(void *arg)
                 cmd_log_str(" exti_pend=");
                 cmd_log_hex8(pend);
                 cmd_log_str("\r\n");
+            } else if (byte == (uint8_t)'R') {
+                /* M4-T6：切真实源（DRDY 样本→M1 ring） */
+                uint32_t rc;
+                (void)m4_drdy_set_publish(0U);
+                rc = m4_drdy_start();
+                vTaskDelay(pdMS_TO_TICKS(30));
+                (void)xQueueReset(g_q_sample_ts);
+                (void)m4_drdy_set_publish(1U);
+                cmd_log_str("\r\nREAL start rc=");
+                cmd_log_hex8((uint8_t)rc);
+                cmd_log_str(" src=lsm6dsv16x\r\n");
+            } else if (byte == (uint8_t)'S') {
+                /* M4-T6：回合成源 */
+                (void)m4_drdy_set_publish(0U);
+                m4_drdy_stop();
+                cmd_log_str("\r\nREAL stop src=synthetic\r\n");
             }
             /* 其他字节暂忽略 */
         }
