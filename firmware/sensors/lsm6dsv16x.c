@@ -20,6 +20,10 @@
 #define CTRL3_BDU        0x40U
 #define CTRL3_IF_INC     0x04U
 
+#define CTRL10_ST_XL_POS 0x01U
+#define CTRL10_ST_G_POS  0x04U
+#define CTRL10_ST_BOTH   (CTRL10_ST_XL_POS | CTRL10_ST_G_POS)
+
 static uint32_t lsm_write_raw(uint8_t reg, uint8_t val, uint32_t timeout_ms)
 {
     HAL_StatusTypeDef st = HAL_I2C_Mem_Write(i2c1_handle(), LSM6DSV16X_ADDR8, reg,
@@ -277,4 +281,184 @@ uint32_t lsm6dsv16x_read_units(lsm6dsv16x_raw_t *raw, lsm6dsv16x_units_t *units,
     units->ay_mg = lsm6dsv16x_raw_to_mg(raw->ay);
     units->az_mg = lsm6dsv16x_raw_to_mg(raw->az);
     return 0U;
+}
+
+static int32_t iabs32(int32_t v)
+{
+    return (v < 0) ? -v : v;
+}
+
+static uint32_t read_average(lsm6dsv16x_raw_t *avg, uint8_t n)
+{
+    int32_t sgx = 0;
+    int32_t sgy = 0;
+    int32_t sgz = 0;
+    int32_t sax = 0;
+    int32_t say = 0;
+    int32_t saz = 0;
+    uint8_t i;
+    uint32_t rc;
+
+    if ((avg == 0) || (n == 0U)) {
+        return 1U;
+    }
+    for (i = 0U; i < n; i++) {
+        lsm6dsv16x_raw_t one;
+        rc = lsm6dsv16x_read_raw(&one, 50U);
+        if (rc != 0U) {
+            return rc;
+        }
+        sgx += one.gx;
+        sgy += one.gy;
+        sgz += one.gz;
+        sax += one.ax;
+        say += one.ay;
+        saz += one.az;
+        HAL_Delay(5U);
+    }
+    avg->gx = (int16_t)(sgx / (int32_t)n);
+    avg->gy = (int16_t)(sgy / (int32_t)n);
+    avg->gz = (int16_t)(sgz / (int32_t)n);
+    avg->ax = (int16_t)(sax / (int32_t)n);
+    avg->ay = (int16_t)(say / (int32_t)n);
+    avg->az = (int16_t)(saz / (int32_t)n);
+    return 0U;
+}
+
+uint32_t lsm6dsv16x_selftest(lsm6dsv16x_selftest_t *out)
+{
+    uint32_t rc;
+    uint8_t ctrl6;
+    lsm6dsv16x_raw_t no_st;
+    lsm6dsv16x_raw_t st;
+    int32_t d_gx;
+    int32_t d_gy;
+    int32_t d_gz;
+    int32_t d_ax;
+    int32_t d_ay;
+    int32_t d_az;
+
+    if (out == 0) {
+        return 1U;
+    }
+    out->ax_mg = 0;
+    out->ay_mg = 0;
+    out->az_mg = 0;
+    out->gx_mdps = 0;
+    out->gy_mdps = 0;
+    out->gz_mdps = 0;
+    out->xl_pass = 0U;
+    out->g_pass = 0U;
+    out->pass = 0U;
+
+    /* 自测在静止、指定配置下进行：240 Hz，±4 g，陀螺临时 ±2000 dps */
+    rc = lsm6dsv16x_configure_default(0);
+    if (rc != 0U) {
+        return 2U;
+    }
+    rc = lsm_read_raw(LSM6DSV16X_REG_CTRL6_C, &ctrl6, 1U, 50U);
+    if (rc != 0U) {
+        return 3U;
+    }
+    rc = lsm_write_raw(LSM6DSV16X_REG_CTRL6_C,
+                       (uint8_t)((ctrl6 & 0xF0U) | LSM6DSV16X_FS_G_2000DPS), 50U);
+    if (rc != 0U) {
+        return 4U;
+    }
+    HAL_Delay(100U);
+
+    rc = read_average(&no_st, LSM6DSV16X_ST_SAMPLES);
+    if (rc != 0U) {
+        (void)lsm6dsv16x_configure_default(0);
+        return 5U;
+    }
+
+    /* 正号自测：ST_XL=01, ST_G=01 */
+    rc = lsm_write_raw(LSM6DSV16X_REG_CTRL10, (uint8_t)CTRL10_ST_BOTH, 50U);
+    if (rc != 0U) {
+        (void)lsm_write_raw(LSM6DSV16X_REG_CTRL10, 0U, 50U);
+        (void)lsm6dsv16x_configure_default(0);
+        return 6U;
+    }
+    HAL_Delay(100U);
+    rc = read_average(&st, LSM6DSV16X_ST_SAMPLES);
+    (void)lsm_write_raw(LSM6DSV16X_REG_CTRL10, 0U, 50U);
+    if (rc != 0U) {
+        (void)lsm6dsv16x_configure_default(0);
+        return 7U;
+    }
+
+    d_gx = iabs32((int32_t)st.gx - (int32_t)no_st.gx);
+    d_gy = iabs32((int32_t)st.gy - (int32_t)no_st.gy);
+    d_gz = iabs32((int32_t)st.gz - (int32_t)no_st.gz);
+    d_ax = iabs32((int32_t)st.ax - (int32_t)no_st.ax);
+    d_ay = iabs32((int32_t)st.ay - (int32_t)no_st.ay);
+    d_az = iabs32((int32_t)st.az - (int32_t)no_st.az);
+
+    /* ±4 g：0.122 mg/LSB；±2000 dps：70 mdps/LSB */
+    out->ax_mg = (d_ax * 122) / 1000;
+    out->ay_mg = (d_ay * 122) / 1000;
+    out->az_mg = (d_az * 122) / 1000;
+    out->gx_mdps = d_gx * 70;
+    out->gy_mdps = d_gy * 70;
+    out->gz_mdps = d_gz * 70;
+
+    out->xl_pass = (uint8_t)(lsm6dsv16x_st_xl_in_range(out->ax_mg) &&
+                             lsm6dsv16x_st_xl_in_range(out->ay_mg) &&
+                             lsm6dsv16x_st_xl_in_range(out->az_mg));
+    out->g_pass = (uint8_t)(lsm6dsv16x_st_g_in_range(out->gx_mdps) &&
+                            lsm6dsv16x_st_g_in_range(out->gy_mdps) &&
+                            lsm6dsv16x_st_g_in_range(out->gz_mdps));
+    out->pass = (uint8_t)(out->xl_pass && out->g_pass);
+
+    /* 恢复产品配置 240 Hz/±4 g/±500 dps */
+    (void)lsm6dsv16x_configure_default(0);
+    return 0U;
+}
+
+uint32_t lsm6dsv16x_failure_injection(uint32_t *wrong_who_rc,
+                                      uint32_t *nack_rc,
+                                      uint32_t *bad_cfg_rc)
+{
+    uint8_t who = 0U;
+    uint8_t ctrl1 = 0U;
+    uint32_t rc;
+    uint32_t w = 1U;
+    uint32_t n = 1U;
+    uint32_t c = 1U;
+
+    /* 1) 错 WHO：把期望值故意改成 0x00，必须检测到不一致 */
+    rc = lsm_read_raw(LSM6DSV16X_REG_WHO_AM_I, &who, 1U, 50U);
+    if ((rc == 0U) && (who != 0x00U)) {
+        w = 0U; /* 检测到了错误 */
+    }
+
+    /* 2) 无设备 NACK：访问不存在的 0x6B，必须返回错误 */
+    {
+        uint8_t dummy = 0U;
+        HAL_StatusTypeDef st = HAL_I2C_Mem_Read(i2c1_handle(),
+                                                (uint16_t)(0x6B << 1),
+                                                LSM6DSV16X_REG_WHO_AM_I,
+                                                I2C_MEMADD_SIZE_8BIT,
+                                                &dummy, 1U, 20U);
+        if (st != HAL_OK) {
+            n = 0U; /* 检测到 NACK/错误 */
+        }
+    }
+
+    /* 3) 错配置：故意写 CTRL1=0，再按期望 0x07 回读，必须检测到不一致 */
+    rc = lsm_write_raw(LSM6DSV16X_REG_CTRL1_XL, 0x00U, 50U);
+    if (rc == 0U) {
+        rc = lsm_read_raw(LSM6DSV16X_REG_CTRL1_XL, &ctrl1, 1U, 50U);
+        if ((rc == 0U) && (ctrl1 != LSM6DSV16X_ODR_240HZ)) {
+            c = 0U; /* 检测到配置不一致 */
+        }
+    }
+
+    (void)lsm6dsv16x_configure_default(0);
+
+    if (wrong_who_rc != 0) { *wrong_who_rc = w; }
+    if (nack_rc != 0) { *nack_rc = n; }
+    if (bad_cfg_rc != 0) { *bad_cfg_rc = c; }
+    return (uint32_t)(w | n | c);
 }

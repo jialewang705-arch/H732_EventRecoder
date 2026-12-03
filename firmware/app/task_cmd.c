@@ -147,6 +147,44 @@ static void cmd_log_data(uint32_t rc, const lsm6dsv16x_raw_t *raw,
     cmd_log_str("\r\n");
 }
 
+static void cmd_log_selftest(uint32_t rc, const lsm6dsv16x_selftest_t *st)
+{
+    cmd_log_str("\r\nST rc=");
+    cmd_log_hex8((uint8_t)rc);
+    cmd_log_str(" pass=");
+    cmd_log_hex8(st->pass);
+    cmd_log_str(" xl=");
+    cmd_log_hex8(st->xl_pass);
+    cmd_log_str(" g=");
+    cmd_log_hex8(st->g_pass);
+    cmd_log_str("\r\n  dmg=");
+    cmd_log_i32(st->ax_mg);
+    cmd_log_str(",");
+    cmd_log_i32(st->ay_mg);
+    cmd_log_str(",");
+    cmd_log_i32(st->az_mg);
+    cmd_log_str(" dmdps=");
+    cmd_log_i32(st->gx_mdps);
+    cmd_log_str(",");
+    cmd_log_i32(st->gy_mdps);
+    cmd_log_str(",");
+    cmd_log_i32(st->gz_mdps);
+    cmd_log_str("\r\n");
+}
+
+static void cmd_log_inj(uint32_t rc, uint32_t who_det, uint32_t nack_det, uint32_t cfg_det)
+{
+    cmd_log_str("\r\nINJ rc=");
+    cmd_log_hex8((uint8_t)rc);
+    cmd_log_str(" who_det=");
+    cmd_log_hex8((uint8_t)who_det);
+    cmd_log_str(" nack_det=");
+    cmd_log_hex8((uint8_t)nack_det);
+    cmd_log_str(" cfg_det=");
+    cmd_log_hex8((uint8_t)cfg_det);
+    cmd_log_str(" (0=detected)\r\n");
+}
+
 void task_cmd(void *arg)
 {
     uint8_t byte;
@@ -192,6 +230,18 @@ void task_cmd(void *arg)
                 lsm6dsv16x_units_t units = {0};
                 uint32_t rc = lsm6dsv16x_read_units(&raw, &units, 50U);
                 cmd_log_data(rc, &raw, &units);
+            } else if (byte == (uint8_t)'F') {
+                /* M4-T3：数据手册自测（正号 ST，静止） */
+                lsm6dsv16x_selftest_t st;
+                uint32_t rc = lsm6dsv16x_selftest(&st);
+                cmd_log_selftest(rc, &st);
+            } else if (byte == (uint8_t)'E') {
+                /* M4-T3：失败注入（错 WHO/无设备 NACK/错配置） */
+                uint32_t who_det = 1U;
+                uint32_t nack_det = 1U;
+                uint32_t cfg_det = 1U;
+                uint32_t rc = lsm6dsv16x_failure_injection(&who_det, &nack_det, &cfg_det);
+                cmd_log_inj(rc, who_det, nack_det, cfg_det);
             }
             /* 其他字节暂忽略 */
         }

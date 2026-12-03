@@ -26,7 +26,10 @@ M4-T0A 可离线开始；T0B 起等模块到货。M3 已 tag `m3`，本计划不
   CTRL8 FS_XL=0x01（±4 g）、CTRL3=0x44；回读一致；读取 0x22 起 12 B，静置加速度幅值约 1.0 g；
   `raw→mg/mdps` 主机测试通过；未做 DRDY/自检/FIFO；100 kHz 保持。
   证据：`records/measurements/2026-12-03_M4_T2/`、`records/sessions/2026-12-03_05_m4_t2.md`。
-- [ ] **M4-T3**：自检 + 失败注入（错 WHO/断线/错配置），失败可解释、不静默通过。
+- [x] **M4-T3（2026-12-03，PASS）**：正号自测通过（dmg=512/361/251，dmdps=378420/391020/397600，
+  阈值 50–1700 mg、150–700 dps）；失败注入三种均检测（错 WHO/NACK/错配置），结束后恢复配置。
+  证据：`records/measurements/2026-12-03_M4_T3/`、`records/sessions/2026-12-03_06_m4_t3.md`。
+- [ ] **M4-T4**：DRDY → EXTI11/PE11 → 时间戳/队列/seq/ring 接入；60 s 速率/连续性。
 - [ ] T1 起见下表。
 
 上游依据：`docs/MILESTONES.md` M4（单传感器：WHO_AM_I、自检、DRDY/FIFO、单位/量程）；

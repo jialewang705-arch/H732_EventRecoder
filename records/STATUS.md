@@ -1,6 +1,6 @@
 # 当前状态（每次会话结束更新）
-更新：2026-12-03（M4-T2 PASS：240 Hz/±4 g/±500 dps 回读一致，静置约 1 g；下一步 T3）
-当前里程碑：**M1 完成**（tag `m1`）；**M2 完成**（tag `m2`）；**M3 完成**（tag `m3`，T0–T8）；**M4-T0A/T0B/T1/T2 完成**。
+更新：2026-12-03（M4-T3 PASS：自测通过 + 三类失败注入均检测；下一步 T4 DRDY）
+当前里程碑：**M1 完成**（tag `m1`）；**M2 完成**（tag `m2`）；**M3 完成**（tag `m3`，T0–T8）；**M4-T0A/T0B/T1/T2/T3 完成**。
 
 ## 一句话状态
 M0/M1/M2 已验收归档；**M3 完成（2026-11-28）**：FreeRTOS + lwIP 2.1.2 + LAN8742A，
@@ -16,9 +16,9 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 当前固件 `0.8.8-rtos-m4t0b`（含 RB 探测命令）。
 **M4-T0B-RB 基本探测通过（2026-12-03）**：RB（IMU660RB/LSM6DSRTR）仅 **0x6A** 应答，
 `WHO_AM_I(0x0F)=0x6B`；SA0 接 GND；未做 CTRL/ODR/数据/DRDY。
-**M4-T2 配置/单位/静态数据通过（2026-12-03）**：`CFG c1=0x07 c2=0x07 c3=0x44 c6=0x02 c8=0x01 ok=0x01`；
-静置加速度幅值约 1.0 g；raw→mg/mdps 主机测试通过；health 240 Hz、UART 1/1、主机 16/16。
-**下一步**：T3 自检 + 故障注入；协议 v2 待 ADR-0013。
+**M4-T3 自测/失败注入通过（2026-12-03）**：`ST pass=1 xl=1 g=1`，dmg=512/361/251、
+dmdps=378420/391020/397600；三类失败注入均检测（0=detected）；主机 18/18。
+**下一步**：T4 DRDY/EXTI/时间戳/seq；协议 v2 待 ADR-0013。
 **遗留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧可选；第二 IMU 型号变更影响 M6。
 
 ## 已完成（有证据）
@@ -254,6 +254,10 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
   ±500 dps（CTRL6=0x02）、CTRL3=0x44；回读一致；读 0x22 起 12 B，静置幅值约 1.0 g；
   raw→mg/mdps 主机测试 16/16；health 240 Hz、UART 1/1；build 0/0；hex `7061A392…525B`。
   证据：`records/measurements/2026-12-03_M4_T2/`、`records/sessions/2026-12-03_05_m4_t2.md`。
+- **M4-T3（2026-12-03，PASS）**：正号自测通过（dmg=512/361/251 mg、dmdps=378420/391020/397600）；
+  失败注入错 WHO/NACK/错配置均检测（`who_det/nack_det/cfg_det=0`），结束后恢复配置；
+  主机 18/18；build 0/0；hex `410F169C…5F45`。
+  证据：`records/measurements/2026-12-03_M4_T3/`、`records/sessions/2026-12-03_06_m4_t3.md`。
 - **M4 规划（2026-11-28，v2 按实际模块修订）**：`docs/M4_PLAN.md`（单主 IMU、
   接口/INT 到货实测、240 Hz/±4 g/±500 dps 候选、DRDY 必做/FIFO stretch、source 抽象、
   协议 v2、A1–A8）；`records/decisions/ADR-0012_m4_sensor_scope.md`（硬件已确认，接口待 T0B）。
@@ -345,14 +349,17 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M4-T2 完成 → T3 自检/故障注入）
+## 唯一下一步（M4-T3 完成 → T4 DRDY）
 1. **M3 已完成并 tag `m3`**：release `records/releases/M3_2026-11-28/`，验收报告 A1–A8；
-2. **M4-T0A/T0B/T1/T2 完成**：source 抽象；RB/RC 基本探测；HAL I2C；240 Hz/±4 g/±500 dps 回读；
-3. 下一步 **M4-T3**：按手册做自检 + 失败注入（错 WHO/断线/错配置），失败可解释、不静默通过；
-4. T4 再做 DRDY/时间戳；T5 FIFO（stretch）；T6 真实源/协议 v2；T7 验收；
+2. **M4-T0A/T0B/T1/T2/T3 完成**：source 抽象；RB/RC 探测；HAL I2C；240 Hz/±4 g/±500 dps；
+   自测/失败注入；
+3. 下一步 **M4-T4**：DRDY → EXTI11/PE11 → 时间戳/队列/seq/ring；60 s 速率/连续性；
+4. T5 FIFO（stretch）；T6 真实源/协议 v2；T7 验收；T8 tag `m4`；
 5. 协议 v2 待 ADR-0013。
 
 ## 最近记录
+- [2026-12-03 M4-T3：自测/失败注入 PASS](sessions/2026-12-03_06_m4_t3.md)
+- [T3 测量/证据（ST/INJ、主机 18/18、build/flash）](measurements/2026-12-03_M4_T3/README.md)
 - [2026-12-03 M4-T2：配置/单位/静态数据 PASS](sessions/2026-12-03_05_m4_t2.md)
 - [T2 测量/证据（CFG/DATA、单位测试、build/flash）](measurements/2026-12-03_M4_T2/README.md)
 - [2026-12-03 M4-T1：正式 HAL I2C 驱动 PASS](sessions/2026-12-03_04_m4_t1.md)

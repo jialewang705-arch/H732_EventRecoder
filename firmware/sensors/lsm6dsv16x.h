@@ -24,6 +24,7 @@ extern "C" {
 #define LSM6DSV16X_REG_CTRL3_C  0x12U
 #define LSM6DSV16X_REG_CTRL6_C  0x15U
 #define LSM6DSV16X_REG_CTRL8_XL 0x17U
+#define LSM6DSV16X_REG_CTRL10   0x19U
 
 /* 输出寄存器起始：0x22 = OUTX_L_G；连续 12 B = gyro XYZ + accel XYZ */
 #define LSM6DSV16X_REG_OUT_GYRO_X_L 0x22U
@@ -32,7 +33,29 @@ extern "C" {
 #define LSM6DSV16X_ODR_240HZ    0x07U
 #define LSM6DSV16X_FS_XL_4G     0x01U
 #define LSM6DSV16X_FS_G_500DPS  0x02U
+#define LSM6DSV16X_FS_G_2000DPS 0x04U
 #define LSM6DSV16X_CTRL3_BDU_IF_INC 0x44U
+
+/* 自测（datasheet DS13510 Rev4 p13）：
+ *  - 加速度输出变化：50..1700 mg（与量程无关）；
+ *  - 陀螺：±2000 dps 时 150..700 dps；
+ *  - 自测用 CTRL10 的 ST_XL/ST_G 正号位，静止条件取 |ST - no_ST|。
+ */
+#define LSM6DSV16X_ST_XL_MIN_MG   50
+#define LSM6DSV16X_ST_XL_MAX_MG   1700
+#define LSM6DSV16X_ST_G_MIN_MDPS  150000
+#define LSM6DSV16X_ST_G_MAX_MDPS  700000
+#define LSM6DSV16X_ST_SAMPLES     10U
+
+static inline uint8_t lsm6dsv16x_st_xl_in_range(int32_t mg)
+{
+    return ((mg >= LSM6DSV16X_ST_XL_MIN_MG) && (mg <= LSM6DSV16X_ST_XL_MAX_MG)) ? 1U : 0U;
+}
+
+static inline uint8_t lsm6dsv16x_st_g_in_range(int32_t mdps)
+{
+    return ((mdps >= LSM6DSV16X_ST_G_MIN_MDPS) && (mdps <= LSM6DSV16X_ST_G_MAX_MDPS)) ? 1U : 0U;
+}
 
 /* 灵敏度：±4 g = 0.122 mg/LSB；±500 dps = 17.50 mdps/LSB。
  * 用整数换算避免浮点：mg = raw*122/1000；mdps = raw*175/10。
@@ -79,6 +102,19 @@ typedef struct
     int32_t az_mg;
 } lsm6dsv16x_units_t;
 
+typedef struct
+{
+    int32_t ax_mg;  /**< |ST - noST| */
+    int32_t ay_mg;
+    int32_t az_mg;
+    int32_t gx_mdps;
+    int32_t gy_mdps;
+    int32_t gz_mdps;
+    uint8_t xl_pass; /**< 三轴加速度均在 50..1700 mg */
+    uint8_t g_pass;  /**< 三轴陀螺均在 150..700 dps（±2000 dps 档） */
+    uint8_t pass;
+} lsm6dsv16x_selftest_t;
+
 /** @brief T1：初始化 I2C1，读 WHO，复位，配置 BDU/IF_INC，回读。 */
 uint32_t lsm6dsv16x_probe(lsm6dsv16x_info_t *out);
 
@@ -91,6 +127,14 @@ uint32_t lsm6dsv16x_read_raw(lsm6dsv16x_raw_t *raw, uint32_t timeout_ms);
 /** @brief T2：读样本并换算成 mdps/mg。 */
 uint32_t lsm6dsv16x_read_units(lsm6dsv16x_raw_t *raw, lsm6dsv16x_units_t *units,
                                uint32_t timeout_ms);
+
+/** @brief T3：数据手册自测（正号 ST，静止）；结束后恢复 240Hz/±4g/±500dps。 */
+uint32_t lsm6dsv16x_selftest(lsm6dsv16x_selftest_t *out);
+
+/** @brief T3：失败注入（错 WHO/无设备 NACK/错配置回读）；用于验证错误检测。 */
+uint32_t lsm6dsv16x_failure_injection(uint32_t *wrong_who_rc,
+                                      uint32_t *nack_rc,
+                                      uint32_t *bad_cfg_rc);
 
 /** @brief 读寄存器（HAL I2C 阻塞）。 */
 uint32_t lsm6dsv16x_read_reg(uint8_t reg, uint8_t *buf, uint16_t len, uint32_t timeout_ms);
