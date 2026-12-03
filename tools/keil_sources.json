@@ -51,7 +51,8 @@
         "../../app/task_cmd.c",
         "../../app/task_window.c",
         "../../app/task_export.c",
-        "../../app/task_health.c"
+        "../../app/task_health.c",
+        "../../app/sensor_probe.c"
       ]
     },
     {

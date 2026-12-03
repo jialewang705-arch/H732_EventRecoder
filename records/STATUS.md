@@ -1,6 +1,6 @@
 # 当前状态（每次会话结束更新）
-更新：2026-12-01（M4-T0A 板上回归完成：烧录/240Hz/UART/TCP；link 当前 100M 半双工）
-当前里程碑：**M1 完成**（tag `m1`）；**M2 完成**（tag `m2`）；**M3 完成**（tag `m3`，T0–T8）；**M4-T0A 完成**。
+更新：2026-12-03（M4-T0B-RB 基本探测通过：0x6A ACK、WHO=0x6B；RC 未接/未测）
+当前里程碑：**M1 完成**（tag `m1`）；**M2 完成**（tag `m2`）；**M3 完成**（tag `m3`，T0–T8）；**M4-T0A 完成；T0B-RB 基本探测通过**。
 
 ## 一句话状态
 M0/M1/M2 已验收归档；**M3 完成（2026-11-28）**：FreeRTOS + lwIP 2.1.2 + LAN8742A，
@@ -11,12 +11,12 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 **项目学习暂停**在 S2b（S1/S2 已通过，S2b 8 题待答）。
 **M4 硬件已购（2026-11-29）**：主 **IMU660RC / LSM6DSV16XTR**、第二 **IMU660RB / LSM6DSRTR**
 （M6 用）；Taobao 链接见 `records/purchases/2026-11-29_m4_imu_modules.md`。
-**M4-T0A 完成（2026-11-30，板上回归部分）**：`sensor_source` 抽象、`test_sensor_source`、
-协议 v2 草案；构建 0/0、主机 **14/14 PASS**；2026-12-01 补板上：
-烧录 Verify OK、health **240 Hz**、UART 帧 **1/1 PASS**；适配器接回后 ping **20/20**、TCP 帧 **1/1 PASS**；
-当前 link `L=1 spd=100 fd=0`（100M 半双工）。
-固件 `0.8.7-rtos-m4t0a`。
-下一步：接回 USB Ethernet 适配器补 TCP/ping 回归；IMU660RC/RB 到货后 T0B；协议 v2 待 ADR-0013。
+**M4-T0A 完成（2026-11-30）**：`sensor_source` 抽象、`test_sensor_source`、
+协议 v2 草案；构建 0/0、主机 **14/14 PASS**；板上烧录/240 Hz/UART/TCP 回归通过；
+当前固件 `0.8.8-rtos-m4t0b`（含 RB 探测命令）。
+**M4-T0B-RB 基本探测通过（2026-12-03）**：RB（IMU660RB/LSM6DSRTR）仅 **0x6A** 应答，
+`WHO_AM_I(0x0F)=0x6B`；SA0 接 GND；未做 CTRL/ODR/数据/DRDY；RC 未接。
+下一步：RC 主 IMU 接线/T0B，或继续 RB 数据测试；协议 v2 待 ADR-0013。
 **遗留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧可选；第二 IMU 型号变更影响 M6。
 
 ## 已完成（有证据）
@@ -237,6 +237,10 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
   Keil **0/0**、主机 **14/14 PASS**；2026-12-01 板上：烧录 **Verify OK**、health **240 Hz**、
   UART 帧 **1/1 PASS**；适配器接回后 ping **20/20**、TCP **1/1 PASS**；当前 link 100M 半双工。
   证据：`records/measurements/2026-11-30_M4_T0A/`、`records/sessions/2026-11-30_01_m4_t0a.md`。
+- **M4-T0B-RB（2026-12-03，基本探测）**：临时 `sensor_probe`（PB8/PB9 软件 I2C，命令 `'P'`）；
+  RB 仅 **0x6A** ACK，`WHO_AM_I(0x0F)=0x6B`（SA0→GND）；未做 CTRL/ODR/输出数据/INT/自检；
+  RC 未接。固件 `0.8.8-rtos-m4t0b`，烧录 Verify OK。
+  证据：`records/measurements/2026-12-03_M4_T0B_RB/`、`records/sessions/2026-12-03_01_m4_t0b_rb.md`。
 - **M4 规划（2026-11-28，v2 按实际模块修订）**：`docs/M4_PLAN.md`（单主 IMU、
   接口/INT 到货实测、240 Hz/±4 g/±500 dps 候选、DRDY 必做/FIFO stretch、source 抽象、
   协议 v2、A1–A8）；`records/decisions/ADR-0012_m4_sensor_scope.md`（硬件已确认，接口待 T0B）。
@@ -328,22 +332,23 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（T0A 已完成 → T0B）
+## 唯一下一步（RB 基本通过 → RC 主 IMU / RB 数据测试）
 1. **M3 已完成并 tag `m3`**：release `records/releases/M3_2026-11-28/`，验收报告 A1–A8；
-2. **M4-T0A 已完成**：source 抽象/协议草案；构建 0/0、主机 14/14；板上烧录/240 Hz/UART/TCP 回归通过；
-   当前 link 100M 半双工（T0A 功能通过；100M/FD 已在 M3 验收单独通过，必要时重插/换线复测）；
-3. IMU660RC/RB 到货后 **T0B**（模块丝印/接口/针脚/地址/INT 实测）；协议 v2 待 ADR-0013。
+2. **M4-T0A 已完成**：source 抽象/协议草案；构建 0/0、主机 14/14、板上烧录/240 Hz/UART/TCP 通过；
+3. **M4-T0B-RB 基本探测通过**：0x6A ACK、WHO=0x6B；未做 CTRL/ODR/数据/DRDY；
+4. 下一步二选一：
+   - 接 **RC 主 IMU**（M4 主线），做 T0B-RC → T1 驱动；
+   - 或继续 RB，配置 ODR/量程/读 OUTX 寄存器，做完整 RB 数据测试；
+5. 协议 v2 待 ADR-0013。
 
 ## 最近记录
+- [2026-12-03 M4-T0B-RB：I2C 0x6A + WHO=0x6B 基本探测](sessions/2026-12-03_01_m4_t0b_rb.md)
+- [T0B-RB 测量/证据（probe 输出、烧录）](measurements/2026-12-03_M4_T0B_RB/README.md)
 - [2026-12-01 T0A 板上回归完成（烧录/240 Hz/UART/TCP）](measurements/2026-11-30_M4_T0A/README.md)
 - [2026-11-30 M4-T0A：source 抽象 + 协议草案](sessions/2026-11-30_01_m4_t0a.md)
 - [M4 计划 v2](../docs/M4_PLAN.md)｜[协议 v2 草案](../docs/PROTOCOL_V2_DRAFT.md)
 - [2026-11-29 M4 硬件采购：IMU660RC/LSM6DSV16XTR + IMU660RB/LSM6DSRTR](sessions/2026-11-29_01_m4_hardware_purchase.md)
 - [M4 采购记录](purchases/2026-11-29_m4_imu_modules.md)
-- [2026-11-28 M3-T8：归档 + tag `m3`](sessions/2026-11-28_09_m3_t8.md)
-- [M3 release（hex/map/验收/SHA256SUMS）](releases/M3_2026-11-28/README.md)
-- [2026-11-28 T7 复验：插紧后 100M/FD + soak 20/20 PASS](sessions/2026-11-28_08_t7_reaccept.md)
-- [T7 复验证据](measurements/2026-11-28_M3_T7_reseat/README.md)
 - [M3 验收报告（A1–A8）](../acceptance/2026-11-28_M3_acceptance.md)
 - [2026-11-28 M3-T7：验收/回归（首轮记录）](sessions/2026-11-28_07_m3_t7.md)
 - [ISSUE-0009 链路降速（已关闭）](issues/ISSUE-0009_link_speed_downgrade.md)

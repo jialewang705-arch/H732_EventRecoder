@@ -10,6 +10,7 @@
 
 #include "app_uart.h"
 #include "button.h"
+#include "sensor_probe.h"
 #include "timebase.h"
 
 #define APP_TRIGGER_REASON_UART   1U
@@ -52,6 +53,9 @@ void task_cmd(void *arg)
             } else if (byte == (uint8_t)'B') {
                 /* M2 调试：软件模拟按键触发（用于 ISSUE-0007 对照，不改物理按键路径） */
                 send_trigger(APP_TRIGGER_REASON_BUTTON);
+            } else if (byte == (uint8_t)'P') {
+                /* M4-T0B：临时 RB I2C/WHO_AM_I 探测 */
+                sensor_probe_run();
             }
             /* 其他字节暂忽略 */
         }

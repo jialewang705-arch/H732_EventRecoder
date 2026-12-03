@@ -743,6 +743,11 @@
               <FileType>1</FileType>
               <FilePath>../../app/task_health.c</FilePath>
             </File>
+            <File>
+              <FileName>sensor_probe.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../app/sensor_probe.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

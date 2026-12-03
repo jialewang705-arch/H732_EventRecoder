@@ -39,7 +39,7 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 /* 应用层版本号：改代码后手动递增，用于串口自报与后续回归对比 */
-#define APP_FW_VERSION      "0.8.7-rtos-m4t0a"
+#define APP_FW_VERSION      "0.8.8-rtos-m4t0b"
 /* M2 起使用 FreeRTOS；M1 的裸机主循环代码保留在 #else 分支，便于对照/回退 */
 #define APP_USE_RTOS        1
 /* 串口发送超时：故意给小值，VCP 没接/没打开时也不会把 LED 心跳拖得太慢 */

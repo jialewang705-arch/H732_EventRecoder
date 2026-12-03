@@ -13,15 +13,16 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-12-01：M4-T0A 完成；等 IMU 模块）
+## 当前状态（2026-12-03：M4-T0B-RB 基本探测通过；RC 未接）
 **M0/M1/M2/M3 均已验收归档**；tag：`m0-build-only` → `m0` → `m1` → `m2` → **`m3`**。
-当前板上固件 **0.8.7-rtos-m4t0a**（M4-T0A）；M3 固件 0.8.6-rtos-m3t6 归档不变。
-**M4-T0A 完成（2026-11-30/12-01）**：
-- `sensor_source` 抽象（synthetic 默认；IMU 占位未实现）、`test_sensor_source`、协议 v2 草案；
-- Keil **0/0**、主机 **14/14 PASS**；板上 **烧录 Verify OK、health 240 Hz、UART 帧 1/1**；
-- 适配器接回后 **ping 20/20、TCP 帧 1/1**；当前 link 100M 半双工（T0A 功能通过）。
-**M4 硬件已购**：主 IMU660RC/LSM6DSV16XTR、第二 IMU660RB/LSM6DSRTR（M6 用），到货后 T0B。
-**下一步**：IMU660RC/RB 到货 → T0B（接口/针脚/地址/INT）→ T1；协议 v2 待 ADR-0013。
+当前板上固件 **0.8.8-rtos-m4t0b**（含临时 RB 探测命令 `'P'`）；M3 固件 0.8.6-rtos-m3t6 归档不变。
+**M4-T0A 完成**：`sensor_source` 抽象/协议 v2 草案；构建 0/0、主机 14/14、板上烧录/240 Hz/UART/TCP 通过。
+**M4-T0B-RB（2026-12-03，仅基本探测）**：
+- RB（IMU660RB/LSM6DSRTR）SCL=PB8/CN7-2，SDA=PB9/CN7-4，SA0=GND，3V3=CN8-7；
+- 软件 I2C 扫描：仅 **0x6A ACK**；`WHO_AM_I(0x0F)=0x6B`；
+- **未做**：CTRL/ODR/量程、输出数据、INT/DRDY、自检、FIFO；
+- RC（主 IMU）**未接**；正式驱动未写。
+**下一步**：接 RC 做 T0B-RC → T1；或继续 RB 数据测试；协议 v2 待 ADR-0013。
 **保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧；link 半双工。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
