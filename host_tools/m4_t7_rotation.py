@@ -124,6 +124,8 @@ def main():
         now = time.time() - start
         if now >= args.duration:
             break
+        if next_t >= args.duration:
+            break
         wait = next_t - now
         if wait > 0:
             time.sleep(wait)

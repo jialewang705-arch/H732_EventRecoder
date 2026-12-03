@@ -1,0 +1,138 @@
+{
+  "duration_s": 12.0,
+  "phases": [
+    [
+      0,
+      5,
+      "still baseline"
+    ],
+    [
+      5,
+      10,
+      "X +90"
+    ],
+    [
+      10,
+      15,
+      "hold"
+    ],
+    [
+      15,
+      20,
+      "X -90 (back)"
+    ],
+    [
+      20,
+      25,
+      "hold"
+    ],
+    [
+      25,
+      30,
+      "Y +90"
+    ],
+    [
+      30,
+      35,
+      "hold"
+    ],
+    [
+      35,
+      40,
+      "Y -90 (back)"
+    ],
+    [
+      40,
+      45,
+      "hold"
+    ],
+    [
+      45,
+      50,
+      "Z +90"
+    ],
+    [
+      50,
+      55,
+      "hold"
+    ],
+    [
+      55,
+      60,
+      "Z -90 (back)"
+    ],
+    [
+      60,
+      65,
+      "still"
+    ]
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "trigger_t": 3.0,
+      "phase": "still baseline",
+      "seq_first": 9210,
+      "seq_last": 10169,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        -340.6,
+        -144.9,
+        -199.2
+      ],
+      "gyro_max_abs_mdps": 1137.5,
+      "accel_mean_mg": [
+        -641.8,
+        187.4,
+        745.6
+      ]
+    },
+    {
+      "index": 1,
+      "trigger_t": 8.0,
+      "phase": "X +90",
+      "seq_first": 10415,
+      "seq_last": 11374,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        -344.4,
+        -144.5,
+        -200.1
+      ],
+      "gyro_max_abs_mdps": 525.0,
+      "accel_mean_mg": [
+        -641.7,
+        187.4,
+        745.8
+      ]
+    },
+    {
+      "index": 2,
+      "trigger_t": 13.0,
+      "phase": "hold",
+      "seq_first": 11619,
+      "seq_last": 12578,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        -341.5,
+        -144.4,
+        -199.7
+      ],
+      "gyro_max_abs_mdps": 612.5,
+      "accel_mean_mg": [
+        -641.6,
+        187.4,
+        745.7
+      ]
+    }
+  ]
+}

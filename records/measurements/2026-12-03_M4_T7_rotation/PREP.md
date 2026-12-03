@@ -55,5 +55,13 @@
 ## 当前状态
 
 - 脚本已写好并通过 `py_compile`；
-- **板子当前再次断连**（COM5/ST-LINK/Ethernet 均消失），无法做 dry-run/正式转动；
-- 等用户重新连接后，先跑 2 帧 dry-run（不动）确认采集，再按时间表正式操作。
+- **板子已重新连接**：COM5、ST-LINK、Ethernet（192.168.1.10）、ping 192.168.1.50 均正常；
+- **dry-run PASS**：2 帧真实 v2 帧捕获/解析正常（无转动，gyro 基本不变）；
+  证据 `records/measurements/2026-12-03_M4_T7_rotation_dryrun/`；
+- 等待用户回复“开始”后启动正式时间表；启动脚本前会先确认 COM5/ping。
+
+## dry-run 注意
+
+- 第一次 dry-run 发现脚本会在 duration 结束后多触发一帧（t=13 > 12）；
+  已修正为 `next_t >= duration` 即停止，正式 60 s 不会再越界。
+- dry-run 数据仅验证链路，不作为轴向/符号结论。
