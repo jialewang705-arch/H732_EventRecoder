@@ -22,8 +22,11 @@ M4-T0A 可离线开始；T0B 起等模块到货。M3 已 tag `m3`，本计划不
   `IMU rc=0x00 who=0x70 ctrl3=0x44 ok=0x01`；烧录 Verify OK、health 240 Hz、UART 帧 1/1；
   只做 WHO/复位/BDU+IF_INC/基础读写；ODR/量程/自检/DRDY 留 T2–T4。
   证据：`records/measurements/2026-12-03_M4_T1/`、`records/sessions/2026-12-03_04_m4_t1.md`。
-- [ ] **M4-T2**：按数据手册冻结 240 Hz/±4 g/±500 dps 位定义，写读回 CTRL1_XL/CTRL2_G，
-  读 OUTX 原始值；再评估 400 kHz。
+- [x] **M4-T2（2026-12-03，PASS）**：CTRL1/2 ODR=0x07（240 Hz）、CTRL6 FS_G=0x02（±500 dps）、
+  CTRL8 FS_XL=0x01（±4 g）、CTRL3=0x44；回读一致；读取 0x22 起 12 B，静置加速度幅值约 1.0 g；
+  `raw→mg/mdps` 主机测试通过；未做 DRDY/自检/FIFO；100 kHz 保持。
+  证据：`records/measurements/2026-12-03_M4_T2/`、`records/sessions/2026-12-03_05_m4_t2.md`。
+- [ ] **M4-T3**：自检 + 失败注入（错 WHO/断线/错配置），失败可解释、不静默通过。
 - [ ] T1 起见下表。
 
 上游依据：`docs/MILESTONES.md` M4（单传感器：WHO_AM_I、自检、DRDY/FIFO、单位/量程）；

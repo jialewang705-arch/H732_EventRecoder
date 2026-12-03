@@ -1,0 +1,34 @@
+
+BOOT H723_EventRecorder M2 fw=0.8.9-rtos-m4t1 boot=0x65020007 bk=1 tbclk=96000000 tb_rc=0
+NET init rc=0 ip=192.168.1.50 link=0
+HEALTH t=0 hal=12 dt=0ms cpu=0% rt i=0 t=0 heap=10064 min=10064 | hwm A479 C345 W473 E463 H328 I245 | ring p=0 ovw=0 isr=0 hz=0 | q smp=0/0 uart=0/0 trig=0/0 exp=0/0 free=2 | trig q=0 rx=0 drop=0 | uart b=0 drop=0 err=0 btn=0 inj=0/0 | win rd=0 ok=0 bad=0 drop=0 | exp done=0 ok=0 to=0 nok=0 nerr=0 err=0 logdrop=0 last=0-0 | net L=0 C=0 rc=0 ip=192.168.1.50 eth=16/0/0 srv=1 conn=0 ntx=0/0/0 irq=0 rx=0 tx=0 rf=0 tf=0 te=0 in=0 ee=0 | st=BBBBR acq=0 cmd=0 win=0 exp=0 led=1
+NET t=0 L=0 spd=0 fd=0 C=0 ip=192.168.1.50 srv=1 conn=0 acc=0 cls=0 aerr=0 ntx=0/0/0 nerr=0 tdrop=0 txb=0 rxb=0 eth=16/0/0 irq=0 rf=0 rdrop=0 tf=0 te=0 in=0 ee=0 hz=0 heap=10064
+HEALTH t=1000 hal=1012 dt=1000ms cpu=6% rt i=180532114 t=191990061 heap=10064 min=10064 | hwm A473 C345 W473 E463 H319 I238 | ring p=240 ovw=0 isr=240 hz=240 | q smp=0/1 uart=0/0 trig=0/0 exp=0/0 free=2 | trig q=0 rx=0 drop=0 | uart b=0 drop=0 err=0 btn=0 inj=0/0 | win rd=0 ok=0 bad=0 drop=0 | exp done=0 ok=0 to=0 nok=0 nerr=0 err=0 logdrop=0 last=0-0 | net L=0 C=0 rc=0 ip=192.168.1.50 eth=16/0/0 srv=1 conn=0 ntx=0/0/0 irq=0 rx=0 tx=0 rf=0 tf=0 te=0 in=0 ee=0 | st=BBBBR acq=240 cmd=50 win=1 exp=1 led=0
+NET t=1000 L=0 spd=0 fd=0 C=0 ip=192.168.1.50 srv=1 conn=0 acc=0 cls=0 aerr=0 ntx=0/0/0 nerr=0 tdrop=0 txb=0 rxb=0 eth=16/0/0 irq=0 rf=0 rdrop=0 tf=0 te=0 in=0 ee=0 hz=240 heap=10064
+
+IMU rc=0x00 who=0x70 ctrl1=0x00 ctrl2=0x00 ctrl3=0x44 ok=0x01
+
+CFG rc=0x00 who=0x70 c1=0x07 c2=0x07 c3=0x44 c6=0x02 c8=0x01 ok=0x01
+HEALTH t=2006 hal=2019 dt=1006ms cpu=21% rt i=154259620 t=193249725 heap=10064 min=10064 | hwm A473 C284 W473 E463 H319 I238 | ring p=481 ovw=0 isr=481 hz=239 | q smp=0/1 uart=0/1 trig=0/0 exp=0/0 free=2 | trig q=0 rx=0 drop=0 | uart b=2 drop=0 err=0 btn=0 inj=0/0 | win rd=0 ok=0 bad=0 drop=0 | exp done=0 ok=0 to=0 nok=0 nerr=0 err=0 logdrop=0 last=0-0 | net L=0 C=0 rc=0 ip=192.168.1.50 eth=16/0/0 srv=1 conn=0 ntx=0/0/0 irq=0 rx=0 tx=0 rf=0 tf=0 te=0 in=0 ee=0 | st=BBBBR acq=481 cmd=94 win=2 exp=2 led=1
+NET t=2006 L=0 spd=0 fd=0 C=0 ip=192.168.1.50 srv=1 conn=0 acc=0 cls=0 aerr=0 ntx=0/0/0 nerr=0 tdrop=0 txb=0 rxb=0 eth=16/0/0 irq=0 rf=0 rdrop=0 tf=0 te=0 in=0 ee=0 hz=239 heap=10064
+
+DATA rc=0x00 gx=-17 gy=-14 gz=-19 ax=-4950 ay=2624 az=6052
+  mdps=-297,-245,-332 mg=-603,320,738
+
+DATA rc=0x00 gx=-23 gy=-12 gz=-11 ax=-4945 ay=2622 az=6044
+  mdps=-402,-210,-192 mg=-603,319,737
+
+DATA rc=0x00 gx=-16 gy=-3 gz=-5 ax=-4959 ay=2609 az=6053
+  mdps=-280,-52,-87 mg=-604,318,738
+HEALTH t=3000 hal=3012 dt=994ms cpu=10% rt i=172796368 t=190744039 heap=10064 min=10064 | hwm A473 C284 W473 E463 H319 I238 | ring p=719 ovw=0 isr=719 hz=239 | q smp=0/1 uart=0/1 trig=0/0 exp=0/0 free=2 | trig q=0 rx=0 drop=0 | uart b=5 drop=0 err=0 btn=0 inj=0/0 | win rd=0 ok=0 bad=0 drop=0 | exp done=0 ok=0 to=0 nok=0 nerr=0 err=0 logdrop=0 last=0-0 | net L=0 C=0 rc=0 ip=192.168.1.50 eth=16/0/0 srv=1 conn=0 ntx=0/0/0 irq=0 rx=0 tx=0 rf=0 tf=0 te=0 in=0 ee=0 | st=BBBBR acq=720 cmd=144 win=2 exp=2 led=0
+NET t=3000 L=0 spd=0 fd=0 C=0 ip=192.168.1.50 srv=1 conn=0 acc=0 cls=0 aerr=0 ntx=0/0/0 nerr=0 tdrop=0 txb=0 rxb=0 eth=16/0/0 irq=0 rf=0 rdrop=0 tf=0 te=0 in=0 ee=0 hz=239 heap=10064
+
+DATA rc=0x00 gx=-19 gy=-13 gz=-12 ax=-4952 ay=2615 az=6055
+  mdps=-332,-227,-210 mg=-604,319,738
+
+DATA rc=0x00 gx=-28 gy=-6 gz=-11 ax=-4951 ay=2614 az=6048
+  mdps=-490,-105,-192 mg=-604,318,737
+HEALTH t=4000 hal=4012 dt=1000ms cpu=9% rt i=175976670 t=191999947 heap=10064 min=10064 | hwm A473 C284 W473 E463 H319 I238 | ring p=959 ovw=0 isr=959 hz=240 | q smp=0/1 uart=0/1 trig=0/0 exp=0/0 free=2 | trig q=0 rx=0 drop=0 | uart b=7 drop=0 err=0 btn=0 inj=0/0 | win rd=0 ok=0 bad=0 drop=0 | exp done=0 ok=0 to=0 nok=0 nerr=0 err=0 logdrop=0 last=0-0 | net L=0 C=0 rc=0 ip=192.168.1.50 eth=16/0/0 srv=1 conn=0 ntx=0/0/0 irq=0 rx=0 tx=0 rf=0 tf=0 te=0 in=0 ee=0 | st=BBBBR acq=959 cmd=194 win=3 exp=3 led=1
+NET t=4000 L=0 spd=0 fd=0 C=0 ip=192.168.1.50 srv=1 conn=0 acc=0 cls=0 aerr=0 ntx=0/0/0 nerr=0 tdrop=0 txb=0 rxb=0 eth=16/0/0 irq=0 rf=0 rdrop=0 tf=0 te=0 in=0 ee=0 hz=240 heap=10064
+HEALTH t=5000 hal=5012 dt=1000ms cpu=7% rt i=179902297 t=192000005 heap=10064 min=10064 | hwm A473 C284 W473 E463 H319 I238 | ring p=1199 ovw=0 isr=1199 hz=240 | q smp=0/1 uart=0/1 trig=0/0 exp=0/0 free=2 | trig q=0 rx=0 drop=0 | uart b=7 drop=0 err=0 btn=0 inj=0/0 | win rd=0 ok=0 bad=0 drop=0 | exp done=0 ok=0 to=0 nok=0 nerr=0 err=0 logdrop=0 last=0-0 | net L=0 C=0 rc=0 ip=192.168.1.50 eth=16/0/0 srv=1 conn=0 ntx=0/0/0 irq=0 rx=0 tx=0 rf=0 tf=0 te=0 in=0 ee=0 | st=BBBBR acq=1199 cmd=244 win=4 exp=4 led=0
+NET t=5000 L=0 spd=0 fd=0 C=0 ip=192.168.1.50 srv=1 conn=0 acc=0 cls=0 aerr=0 ntx=0/0/0 nerr=0 tdrop=0 txb=0 rxb=0 eth=16/0/0 irq=0

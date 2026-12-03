@@ -13,19 +13,18 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-12-03：M4-T1 正式 HAL I2C 通过；下一步 T2）
+## 当前状态（2026-12-03：M4-T2 配置/单位/静态数据通过；下一步 T3）
 **M0/M1/M2/M3 均已验收归档**；tag：`m0-build-only` → `m0` → `m1` → `m2` → **`m3`**。
-当前板上固件 **0.8.9-rtos-m4t1**；M3 固件 0.8.6-rtos-m3t6 归档不变。
-**M4-T0A/T0B/T1 完成**：
+当前板上固件 **0.9.0-rtos-m4t2**；M3 固件 0.8.6-rtos-m3t6 归档不变。
+**M4-T0A/T0B/T1/T2 完成**：
 - T0A：source 抽象/协议 v2 草案；构建 0/0、主机 14/14、板上烧录/240 Hz/UART/TCP 通过；
 - T0B-RB/RC：基本探测通过（RB 0x6A/WHO=0x6B；RC 0x6A/WHO=0x70，CS=3V3、SA0=GND）；
-- T1：正式 HAL I2C1 驱动（PB8/PB9，100 kHz）；命令 `'I'` 输出
-  `rc=0x00 who=0x70 ctrl3=0x44 ok=0x01`；烧录 Verify OK、health 240 Hz、UART 帧 1/1。
-**未做**：ODR/量程/输出数据（T2）、自检/DRDY/FIFO（T3/T4）；当前 100 kHz。
-**下一步**：M4-T2（240 Hz/±4 g/±500 dps，读 OUTX；再评估 400 kHz）；协议 v2 待 ADR-0013。
-**保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧；第二 IMU 型号变更影响 M6。
-FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
-port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
+- T1：正式 HAL I2C1 驱动（PB8/PB9，100 kHz）；WHO=0x70、CTRL3=0x44；
+- T2：240 Hz/±4 g/±500 dps 回读一致（c1/c2=0x07、c6=0x02、c8=0x01）；
+  静置加速度幅值约 1.0 g；raw→mg/mdps 主机测试通过；命令 `'C'`/`'D'`。
+**未做**：自检/故障注入（T3）、DRDY/时间戳（T4）、FIFO（T5）、真实源/协议 v2（T6）；
+当前 I2C 100 kHz；未标定、未宣称精度。
+**下一步**：M4-T3 自检 + 失败注入；协议 v2 待 ADR-0013。
 **保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧；第二 IMU 型号变更影响 M6。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
@@ -97,14 +96,13 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   CubeMX 生成工程 `firmware/h723_event_recorder` 只在 USER CODE 接线。
 - 构建：`tools/build_firmware.cmd` = `sync_keil_sources.ps1`（把 app/protocol/bsp 注入 uvprojx）
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
-- 主机测试：`tests/host/run_tests.cmd`（14 步，MinGW gcc，纯 C 模块）。
+- 主机测试：`tests/host/run_tests.cmd`（16 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：M4-T2 ODR/量程/输出数据
-1. **M4-T0A/T0B/T1 已完成**：T1 正式 HAL I2C；证据
-   `records/measurements/2026-12-03_M4_T1/`、`records/sessions/2026-12-03_04_m4_t1.md`。
-2. **T2**：按数据手册冻结 240 Hz/±4 g/±500 dps 位定义，写读回 CTRL1_XL/CTRL2_G，读 OUTX；
-   再评估 400 kHz。
-3. 之后 T3 自检/T4 DRDY/T5 FIFO（stretch）/T6 集成/T7 验收/T8 tag `m4`。
+## 下一步（唯一）：M4-T3 自检 + 故障注入
+1. **M4-T0A/T0B/T1/T2 已完成**：T2 配置/单位/静态数据；证据
+   `records/measurements/2026-12-03_M4_T2/`、`records/sessions/2026-12-03_05_m4_t2.md`。
+2. **T3**：按数据手册自检流程；错 WHO/断线/错配置注入，失败可解释、不静默通过。
+3. 之后 T4 DRDY/T5 FIFO（stretch）/T6 集成/T7 验收/T8 tag `m4`。
 
 ## 快速命令
 ```bat

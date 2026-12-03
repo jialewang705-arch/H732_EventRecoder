@@ -67,6 +67,86 @@ static void cmd_log_imu(const lsm6dsv16x_info_t *info)
     cmd_log_str("\r\n");
 }
 
+static void cmd_log_i32(int32_t v)
+{
+    char b[12];
+    uint32_t u;
+    uint8_t i = 0U;
+    uint8_t j;
+    char t;
+
+    if (v < 0) {
+        cmd_log_str("-");
+        u = (uint32_t)(-(v + 1)) + 1U;
+    } else {
+        u = (uint32_t)v;
+    }
+    do {
+        b[i++] = (char)('0' + (u % 10U));
+        u /= 10U;
+    } while ((u != 0U) && (i < 11U));
+    for (j = 0U; j < (i / 2U); j++) {
+        t = b[j];
+        b[j] = b[i - 1U - j];
+        b[i - 1U - j] = t;
+    }
+    b[i] = '\0';
+    cmd_log_str(b);
+}
+
+static void cmd_log_cfg(const lsm6dsv16x_info_t *info, uint32_t rc)
+{
+    cmd_log_str("\r\nCFG rc=");
+    cmd_log_hex8((uint8_t)rc);
+    cmd_log_str(" who=");
+    cmd_log_hex8(info->who);
+    cmd_log_str(" c1=");
+    cmd_log_hex8(info->ctrl1);
+    cmd_log_str(" c2=");
+    cmd_log_hex8(info->ctrl2);
+    cmd_log_str(" c3=");
+    cmd_log_hex8(info->ctrl3);
+    cmd_log_str(" c6=");
+    cmd_log_hex8(info->ctrl6);
+    cmd_log_str(" c8=");
+    cmd_log_hex8(info->ctrl8);
+    cmd_log_str(" ok=");
+    cmd_log_hex8(info->ok);
+    cmd_log_str("\r\n");
+}
+
+static void cmd_log_data(uint32_t rc, const lsm6dsv16x_raw_t *raw,
+                         const lsm6dsv16x_units_t *u)
+{
+    cmd_log_str("\r\nDATA rc=");
+    cmd_log_hex8((uint8_t)rc);
+    cmd_log_str(" gx=");
+    cmd_log_i32(raw->gx);
+    cmd_log_str(" gy=");
+    cmd_log_i32(raw->gy);
+    cmd_log_str(" gz=");
+    cmd_log_i32(raw->gz);
+    cmd_log_str(" ax=");
+    cmd_log_i32(raw->ax);
+    cmd_log_str(" ay=");
+    cmd_log_i32(raw->ay);
+    cmd_log_str(" az=");
+    cmd_log_i32(raw->az);
+    cmd_log_str("\r\n  mdps=");
+    cmd_log_i32(u->gx_mdps);
+    cmd_log_str(",");
+    cmd_log_i32(u->gy_mdps);
+    cmd_log_str(",");
+    cmd_log_i32(u->gz_mdps);
+    cmd_log_str(" mg=");
+    cmd_log_i32(u->ax_mg);
+    cmd_log_str(",");
+    cmd_log_i32(u->ay_mg);
+    cmd_log_str(",");
+    cmd_log_i32(u->az_mg);
+    cmd_log_str("\r\n");
+}
+
 void task_cmd(void *arg)
 {
     uint8_t byte;
@@ -101,6 +181,17 @@ void task_cmd(void *arg)
                 uint32_t rc = lsm6dsv16x_probe(&info);
                 cmd_log_imu(&info);
                 (void)rc;
+            } else if (byte == (uint8_t)'C') {
+                /* M4-T2：配置 240 Hz/±4 g/±500 dps 并回读 */
+                lsm6dsv16x_info_t info;
+                uint32_t rc = lsm6dsv16x_configure_default(&info);
+                cmd_log_cfg(&info, rc);
+            } else if (byte == (uint8_t)'D') {
+                /* M4-T2：读一组原始样本并换算 */
+                lsm6dsv16x_raw_t raw = {0};
+                lsm6dsv16x_units_t units = {0};
+                uint32_t rc = lsm6dsv16x_read_units(&raw, &units, 50U);
+                cmd_log_data(rc, &raw, &units);
             }
             /* 其他字节暂忽略 */
         }
