@@ -109,6 +109,8 @@ uint32_t button_pa0_level(void)
 void EXTI15_10_IRQHandler(void)
 {
     button_common_isr(BUTTON_LINE_PC13);
+    /* M4-T4：PE11/EXTI11 与 PC13 共用 EXTI15_10 向量，交给 HAL 回调分发 */
+    HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_11);
 }
 
 void EXTI0_IRQHandler(void)

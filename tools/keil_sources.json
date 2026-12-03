@@ -140,7 +140,8 @@
       "name": "M4/Sensors",
       "files": [
         "../../bsp/i2c1.c",
-        "../../sensors/lsm6dsv16x.c"
+        "../../sensors/lsm6dsv16x.c",
+        "../../sensors/m4_drdy.c"
       ]
     }
   ]

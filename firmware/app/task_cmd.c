@@ -11,6 +11,7 @@
 #include "app_uart.h"
 #include "button.h"
 #include "lsm6dsv16x.h"
+#include "m4_drdy.h"
 #include "sensor_probe.h"
 #include "timebase.h"
 
@@ -185,6 +186,70 @@ static void cmd_log_inj(uint32_t rc, uint32_t who_det, uint32_t nack_det, uint32
     cmd_log_str(" (0=detected)\r\n");
 }
 
+static char *drdy_append_str(char *p, const char *s)
+{
+    while (*s != '\0') {
+        *p++ = *s++;
+    }
+    return p;
+}
+
+static char *drdy_append_u32(char *p, uint32_t v)
+{
+    char t[10];
+    uint8_t n = 0U;
+
+    do {
+        t[n++] = (char)('0' + (v % 10U));
+        v /= 10U;
+    } while ((v != 0U) && (n < 10U));
+    while (n != 0U) {
+        *p++ = t[--n];
+    }
+    return p;
+}
+
+static void cmd_log_drdy(const m4_drdy_stats_t *st)
+{
+    char b[256];
+    char *p = b;
+    uint32_t dur_ms = 0U;
+    uint32_t rate_x100 = 0U;
+
+    if (st->last_ts_us > st->first_ts_us) {
+        uint64_t dur_us = st->last_ts_us - st->first_ts_us;
+        dur_ms = (uint32_t)(dur_us / 1000ULL);
+        if (dur_us != 0U) {
+            rate_x100 = (uint32_t)(((uint64_t)(st->seq - 1U) * 100000000ULL) / dur_us);
+        }
+    }
+
+    p = drdy_append_str(p, "\r\nDRDY seq=");
+    p = drdy_append_u32(p, st->seq);
+    p = drdy_append_str(p, " q=");
+    p = drdy_append_u32(p, st->queued);
+    p = drdy_append_str(p, " drop=");
+    p = drdy_append_u32(p, st->q_drops);
+    p = drdy_append_str(p, " drain=");
+    p = drdy_append_u32(p, st->drained);
+    p = drdy_append_str(p, " ring=");
+    p = drdy_append_u32(p, st->ring_written);
+    p = drdy_append_str(p, "/");
+    p = drdy_append_u32(p, st->ring_capacity);
+    p = drdy_append_str(p, " qmax=");
+    p = drdy_append_u32(p, st->q_max);
+    p = drdy_append_str(p, " dur_ms=");
+    p = drdy_append_u32(p, dur_ms);
+    p = drdy_append_str(p, " rate_x100=");
+    p = drdy_append_u32(p, rate_x100);
+    p = drdy_append_str(p, " min_us=");
+    p = drdy_append_u32(p, st->min_dt_us);
+    p = drdy_append_str(p, " max_us=");
+    p = drdy_append_u32(p, st->max_dt_us);
+    p = drdy_append_str(p, "\r\n");
+    app_uart_log((const uint8_t *)b, (uint16_t)(p - b));
+}
+
 void task_cmd(void *arg)
 {
     uint8_t byte;
@@ -242,6 +307,36 @@ void task_cmd(void *arg)
                 uint32_t cfg_det = 1U;
                 uint32_t rc = lsm6dsv16x_failure_injection(&who_det, &nack_det, &cfg_det);
                 cmd_log_inj(rc, who_det, nack_det, cfg_det);
+            } else if (byte == (uint8_t)'G') {
+                /* M4-T4：开始 DRDY 接收 */
+                uint32_t rc = m4_drdy_start();
+                cmd_log_str("\r\nDRDY start rc=");
+                cmd_log_hex8((uint8_t)rc);
+                cmd_log_str("\r\n");
+            } else if (byte == (uint8_t)'H') {
+                /* M4-T4：停止并打印 DRDY 统计 */
+                m4_drdy_stats_t st;
+                m4_drdy_stop();
+                m4_drdy_get_stats(&st);
+                cmd_log_drdy(&st);
+            } else if (byte == (uint8_t)'K') {
+                /* M4-T4：不停止，打印运行中 DRDY 统计（长时间测试用） */
+                m4_drdy_stats_t st;
+                m4_drdy_get_stats(&st);
+                cmd_log_drdy(&st);
+            } else if (byte == (uint8_t)'J') {
+                /* M4-T4 调试：INT1_CTRL / PE11 / EXTI pending */
+                uint8_t int1 = 0U;
+                uint8_t pe11 = 0U;
+                uint8_t pend = 0U;
+                m4_drdy_debug(&int1, &pe11, &pend);
+                cmd_log_str("\r\nDRDY dbg int1_ctrl=");
+                cmd_log_hex8(int1);
+                cmd_log_str(" pe11=");
+                cmd_log_hex8(pe11);
+                cmd_log_str(" exti_pend=");
+                cmd_log_hex8(pend);
+                cmd_log_str("\r\n");
             }
             /* 其他字节暂忽略 */
         }

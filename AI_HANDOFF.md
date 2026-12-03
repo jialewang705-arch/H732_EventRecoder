@@ -13,17 +13,18 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-12-03：M4-T3 自测/失败注入通过；下一步 T4）
+## 当前状态（2026-12-03：M4-T4 DRDY 长测通过；下一步 T5/T6）
 **M0/M1/M2/M3 均已验收归档**；tag：`m0-build-only` → `m0` → `m1` → `m2` → **`m3`**。
-当前板上固件 **0.9.1-rtos-m4t3**；M3 固件 0.8.6-rtos-m3t6 归档不变。
-**M4-T0A/T0B/T1/T2/T3 完成**：
-- T0A：source 抽象/协议 v2 草案；构建 0/0、主机 14/14、板上烧录/240 Hz/UART/TCP 通过；
-- T0B-RB/RC：基本探测通过（RB 0x6A/WHO=0x6B；RC 0x6A/WHO=0x70，CS=3V3、SA0=GND）；
-- T1：正式 HAL I2C1 驱动（PB8/PB9，100 kHz）；WHO=0x70、CTRL3=0x44；
-- T2：240 Hz/±4 g/±500 dps 回读一致；静置约 1.0 g；命令 `'C'`/`'D'`；
-- T3：正号自测 pass；错 WHO/NACK/错配置注入均检测；命令 `'F'`/`'E'`；主机 18/18。
-**未做**：DRDY/时间戳（T4）、FIFO（T5）、真实源/协议 v2（T6）；当前 100 kHz；未标定。
-**下一步**：M4-T4 DRDY → EXTI11/PE11 → 时间戳/队列/seq/ring；协议 v2 待 ADR-0013。
+当前板上固件 **0.9.2-rtos-m4t4**；M3 固件 0.8.6-rtos-m3t6 归档不变。
+**M4-T0A/T0B/T1/T2/T3/T4 完成**：
+- T0A：source 抽象/协议 v2 草案；T0B：RB/RC 基本探测；
+- T1/T2：HAL I2C、WHO、240 Hz/±4 g/±500 dps、单位/静态数据；
+- T3：自测 + 三类失败注入；
+- T4：PE11/EXTI11，`INT1_CTRL=0x03`、`CTRL4.drdy_pulsed=1`；ISR 只取 TIM2 时间戳→
+  64 深队列→任务→256 项诊断环；长测 94.535 s，22,711 边沿，240.22 Hz，qdrop=0，
+  drain=22,711，min/max=4160/4165 µs。
+**未做**：T5 FIFO、T6 真实样本→M1 ring/协议 v2、T7 验收；当前 100 kHz；未标定。
+**下一步**：T5（FIFO stretch）或 T6（真实源/协议 v2）；协议 v2 待 ADR-0013。
 **保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧；第二 IMU 型号变更影响 M6。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
@@ -97,11 +98,12 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（16 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：M4-T4 DRDY/EXTI/时间戳
-1. **M4-T0A/T0B/T1/T2/T3 已完成**：T3 自测/失败注入；证据
-   `records/measurements/2026-12-03_M4_T3/`、`records/sessions/2026-12-03_06_m4_t3.md`。
-2. **T4**：INT1/DRDY → PE11/EXTI11 → 时间戳/队列/seq/ring；60 s 速率/连续性。
-3. 之后 T5 FIFO（stretch）/T6 集成/T7 验收/T8 tag `m4`。
+## 下一步（唯一）：M4-T5/T6
+1. **M4-T0A/T0B/T1/T2/T3/T4 已完成**：T4 DRDY 长测；证据
+   `records/measurements/2026-12-03_M4_T4/`、`records/sessions/2026-12-03_07_m4_t4.md`。
+2. **选择**：T5 FIFO（stretch，watermark/burst/overflow 可解释）；或 T6 真实样本→M1 ring
+   →协议 v2→UART/TCP。
+3. 之后 T7 验收/T8 tag `m4`。
 
 ## 快速命令
 ```bat

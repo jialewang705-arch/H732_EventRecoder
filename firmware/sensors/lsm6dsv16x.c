@@ -462,3 +462,26 @@ uint32_t lsm6dsv16x_failure_injection(uint32_t *wrong_who_rc,
     if (bad_cfg_rc != 0) { *bad_cfg_rc = c; }
     return (uint32_t)(w | n | c);
 }
+
+uint32_t lsm6dsv16x_enable_drdy_int1(uint8_t enable)
+{
+    uint8_t v = (enable != 0U) ? 0x03U : 0x00U; /* drdy_xl | drdy_g */
+    return lsm_write_raw(LSM6DSV16X_REG_INT1_CTRL, v, 50U);
+}
+
+uint32_t lsm6dsv16x_set_drdy_pulsed(uint8_t enable)
+{
+    uint8_t ctrl4 = 0U;
+    uint32_t rc;
+
+    rc = lsm_read_raw(LSM6DSV16X_REG_CTRL4, &ctrl4, 1U, 50U);
+    if (rc != 0U) {
+        return rc;
+    }
+    if (enable != 0U) {
+        ctrl4 |= 0x02U; /* drdy_pulsed */
+    } else {
+        ctrl4 &= (uint8_t)~0x02U;
+    }
+    return lsm_write_raw(LSM6DSV16X_REG_CTRL4, ctrl4, 50U);
+}

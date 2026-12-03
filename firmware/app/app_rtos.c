@@ -4,6 +4,7 @@
  */
 #include "app_rtos.h"
 #include "app_rtos_internal.h"
+#include "m4_drdy.h"
 
 #include <string.h>
 
@@ -226,6 +227,14 @@ void app_rtos_start(void)
     }
 
     app_uart_rx_init();
+
+    rc = m4_drdy_init();
+    if (rc != 0U) {
+        app_rtos_log_str("RTOS INIT FAIL: m4_drdy_init rc=");
+        app_rtos_log_u32(rc);
+        app_rtos_log_str("\r\n");
+        for (;;) { }
+    }
 
     vTaskStartScheduler();
     for (;;) { }

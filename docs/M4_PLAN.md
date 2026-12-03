@@ -29,7 +29,12 @@ M4-T0A 可离线开始；T0B 起等模块到货。M3 已 tag `m3`，本计划不
 - [x] **M4-T3（2026-12-03，PASS）**：正号自测通过（dmg=512/361/251，dmdps=378420/391020/397600，
   阈值 50–1700 mg、150–700 dps）；失败注入三种均检测（错 WHO/NACK/错配置），结束后恢复配置。
   证据：`records/measurements/2026-12-03_M4_T3/`、`records/sessions/2026-12-03_06_m4_t3.md`。
-- [ ] **M4-T4**：DRDY → EXTI11/PE11 → 时间戳/队列/seq/ring 接入；60 s 速率/连续性。
+- [x] **M4-T4（2026-12-03，PASS）**：PE11/EXTI11；`INT1_CTRL=0x03`、`CTRL4.drdy_pulsed=1`；
+  ISR 只 TIM2 时间戳→队列→任务→256 项诊断环；长测 94.5 s：seq=22,711、rate 240.22 Hz、
+  qdrop=0、drain=22,711、min/max 4160/4165 µs。
+  未在 ISR 读样本；真实样本→M1 ring 留 T6。
+  证据：`records/measurements/2026-12-03_M4_T4/`、`records/sessions/2026-12-03_07_m4_t4.md`。
+- [ ] **M4-T5（stretch）**：FIFO watermark/burst/overflow 可解释；或明确 DRDY-only 限制。
 - [ ] T1 起见下表。
 
 上游依据：`docs/MILESTONES.md` M4（单传感器：WHO_AM_I、自检、DRDY/FIFO、单位/量程）；

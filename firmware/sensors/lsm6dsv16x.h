@@ -25,6 +25,8 @@ extern "C" {
 #define LSM6DSV16X_REG_CTRL6_C  0x15U
 #define LSM6DSV16X_REG_CTRL8_XL 0x17U
 #define LSM6DSV16X_REG_CTRL10   0x19U
+#define LSM6DSV16X_REG_CTRL4    0x13U
+#define LSM6DSV16X_REG_INT1_CTRL 0x0DU
 
 /* 输出寄存器起始：0x22 = OUTX_L_G；连续 12 B = gyro XYZ + accel XYZ */
 #define LSM6DSV16X_REG_OUT_GYRO_X_L 0x22U
@@ -135,6 +137,12 @@ uint32_t lsm6dsv16x_selftest(lsm6dsv16x_selftest_t *out);
 uint32_t lsm6dsv16x_failure_injection(uint32_t *wrong_who_rc,
                                       uint32_t *nack_rc,
                                       uint32_t *bad_cfg_rc);
+
+/** @brief T4：使能/关闭 INT1 上的 DRDY_XL + DRDY_G（INT1_CTRL=0x03/0x00）。 */
+uint32_t lsm6dsv16x_enable_drdy_int1(uint8_t enable);
+
+/** @brief T4：DRDY 脉冲模式（CTRL4.drdy_pulsed=1，脉宽约 75 us）。 */
+uint32_t lsm6dsv16x_set_drdy_pulsed(uint8_t enable);
 
 /** @brief 读寄存器（HAL I2C 阻塞）。 */
 uint32_t lsm6dsv16x_read_reg(uint8_t reg, uint8_t *buf, uint16_t len, uint32_t timeout_ms);

@@ -1043,6 +1043,11 @@
               <FileType>1</FileType>
               <FilePath>../../sensors/lsm6dsv16x.c</FilePath>
             </File>
+            <File>
+              <FileName>m4_drdy.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../sensors/m4_drdy.c</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>
