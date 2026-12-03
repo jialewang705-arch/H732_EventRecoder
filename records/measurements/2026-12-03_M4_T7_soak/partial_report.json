@@ -1,0 +1,391 @@
+{
+  "incomplete": true,
+  "reason": "host lost COM5/ST-LINK/Ethernet at ~23 min; board disconnected",
+  "frames_ok": 24,
+  "frames": [
+    {
+      "file": "frame_00.bin",
+      "seq_first": 108567,
+      "seq_last": 109526,
+      "rate_hz": 240.19,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.32,
+      "gyro_mean_mdps": [
+        -360.3,
+        -147.1,
+        -194.2
+      ]
+    },
+    {
+      "file": "frame_01.bin",
+      "seq_first": 123024,
+      "seq_last": 123983,
+      "rate_hz": 240.18,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.37,
+      "gyro_mean_mdps": [
+        -360.3,
+        -151.2,
+        -201.0
+      ]
+    },
+    {
+      "file": "frame_02.bin",
+      "seq_first": 137481,
+      "seq_last": 138440,
+      "rate_hz": 240.21,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.35,
+      "gyro_mean_mdps": [
+        -355.5,
+        -145.5,
+        -194.5
+      ]
+    },
+    {
+      "file": "frame_03.bin",
+      "seq_first": 151938,
+      "seq_last": 152897,
+      "rate_hz": 240.24,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.32,
+      "gyro_mean_mdps": [
+        -353.4,
+        -146.8,
+        -196.3
+      ]
+    },
+    {
+      "file": "frame_04.bin",
+      "seq_first": 166395,
+      "seq_last": 167354,
+      "rate_hz": 240.29,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.33,
+      "gyro_mean_mdps": [
+        -353.2,
+        -144.8,
+        -194.4
+      ]
+    },
+    {
+      "file": "frame_05.bin",
+      "seq_first": 180852,
+      "seq_last": 181811,
+      "rate_hz": 240.23,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.26,
+      "gyro_mean_mdps": [
+        -355.7,
+        -142.3,
+        -193.9
+      ]
+    },
+    {
+      "file": "frame_06.bin",
+      "seq_first": 195309,
+      "seq_last": 196268,
+      "rate_hz": 240.14,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.27,
+      "gyro_mean_mdps": [
+        -353.9,
+        -145.3,
+        -194.9
+      ]
+    },
+    {
+      "file": "frame_07.bin",
+      "seq_first": 209766,
+      "seq_last": 210725,
+      "rate_hz": 240.19,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.33,
+      "gyro_mean_mdps": [
+        -356.2,
+        -144.9,
+        -195.6
+      ]
+    },
+    {
+      "file": "frame_08.bin",
+      "seq_first": 224223,
+      "seq_last": 225182,
+      "rate_hz": 240.19,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.36,
+      "gyro_mean_mdps": [
+        -352.6,
+        -147.8,
+        -192.4
+      ]
+    },
+    {
+      "file": "frame_09.bin",
+      "seq_first": 238680,
+      "seq_last": 239639,
+      "rate_hz": 240.18,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.2,
+      "gyro_mean_mdps": [
+        -355.7,
+        -147.9,
+        -195.3
+      ]
+    },
+    {
+      "file": "frame_10.bin",
+      "seq_first": 253137,
+      "seq_last": 254096,
+      "rate_hz": 240.15,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.21,
+      "gyro_mean_mdps": [
+        -355.1,
+        -147.1,
+        -194.4
+      ]
+    },
+    {
+      "file": "frame_11.bin",
+      "seq_first": 267594,
+      "seq_last": 268553,
+      "rate_hz": 240.19,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.19,
+      "gyro_mean_mdps": [
+        -351.2,
+        -145.9,
+        -194.4
+      ]
+    },
+    {
+      "file": "frame_12.bin",
+      "seq_first": 282051,
+      "seq_last": 283010,
+      "rate_hz": 240.15,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.17,
+      "gyro_mean_mdps": [
+        -358.6,
+        -144.5,
+        -193.9
+      ]
+    },
+    {
+      "file": "frame_13.bin",
+      "seq_first": 296508,
+      "seq_last": 297467,
+      "rate_hz": 240.21,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.2,
+      "gyro_mean_mdps": [
+        -355.5,
+        -148.1,
+        -192.4
+      ]
+    },
+    {
+      "file": "frame_14.bin",
+      "seq_first": 310965,
+      "seq_last": 311924,
+      "rate_hz": 240.21,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.14,
+      "gyro_mean_mdps": [
+        -355.4,
+        -147.5,
+        -195.2
+      ]
+    },
+    {
+      "file": "frame_15.bin",
+      "seq_first": 325422,
+      "seq_last": 326381,
+      "rate_hz": 240.2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.14,
+      "gyro_mean_mdps": [
+        -354.4,
+        -147.5,
+        -195.2
+      ]
+    },
+    {
+      "file": "frame_16.bin",
+      "seq_first": 339878,
+      "seq_last": 340837,
+      "rate_hz": 240.24,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.14,
+      "gyro_mean_mdps": [
+        -356.0,
+        -147.7,
+        -193.8
+      ]
+    },
+    {
+      "file": "frame_17.bin",
+      "seq_first": 354335,
+      "seq_last": 355294,
+      "rate_hz": 240.28,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.15,
+      "gyro_mean_mdps": [
+        -354.9,
+        -148.2,
+        -199.7
+      ]
+    },
+    {
+      "file": "frame_18.bin",
+      "seq_first": 368792,
+      "seq_last": 369751,
+      "rate_hz": 240.16,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.18,
+      "gyro_mean_mdps": [
+        -352.7,
+        -142.9,
+        -195.4
+      ]
+    },
+    {
+      "file": "frame_19.bin",
+      "seq_first": 383249,
+      "seq_last": 384208,
+      "rate_hz": 240.26,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.12,
+      "gyro_mean_mdps": [
+        -354.5,
+        -143.3,
+        -192.2
+      ]
+    },
+    {
+      "file": "frame_20.bin",
+      "seq_first": 397706,
+      "seq_last": 398665,
+      "rate_hz": 240.22,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.14,
+      "gyro_mean_mdps": [
+        -355.1,
+        -151.0,
+        -197.0
+      ]
+    },
+    {
+      "file": "frame_21.bin",
+      "seq_first": 412163,
+      "seq_last": 413122,
+      "rate_hz": 240.29,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.1,
+      "gyro_mean_mdps": [
+        -354.5,
+        -145.6,
+        -194.1
+      ]
+    },
+    {
+      "file": "frame_22.bin",
+      "seq_first": 426620,
+      "seq_last": 427579,
+      "rate_hz": 240.29,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.07,
+      "gyro_mean_mdps": [
+        -356.6,
+        -147.7,
+        -197.0
+      ]
+    },
+    {
+      "file": "frame_23.bin",
+      "seq_first": 441077,
+      "seq_last": 442036,
+      "rate_hz": 240.27,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "accel_mag_avg_mg": 1001.11,
+      "gyro_mean_mdps": [
+        -356.9,
+        -147.7,
+        -197.6
+      ]
+    }
+  ]
+}

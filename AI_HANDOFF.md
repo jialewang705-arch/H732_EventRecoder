@@ -13,17 +13,14 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-12-03：M4-T6 真实源/协议 v2 UART+TCP 通过；下一步 T7）
+## 当前状态（2026-12-03：T7 静置 PASS；30 min 长稳断连待重跑）
 **M0/M1/M2/M3 均已验收归档**；tag：`m0-build-only` → `m0` → `m1` → `m2` → **`m3`**。
 当前板上固件 **0.9.3-rtos-m4t6**；M3 固件 0.8.6-rtos-m3t6 归档不变。
-**M4-T0A/T0B/T1/T2/T3/T4/T6 完成**：
-- T1/T2/T3：HAL I2C、240 Hz/±4 g/±500 dps、自测/失败注入；
-- T4：PE11/EXTI11、DRDY pulsed、长测 94.5 s/22,711 边沿/240.22 Hz/0 队列丢；
-- T6：真实样本→M1 ring；`'R'/'S'`；协议 v2（23,104 B，meta，real_imu）；
-  UART 960 条/240.27 Hz，TCP 960 条/240.10 Hz，CRC/seq/ts/meta 均 PASS；
-  v1 合成 UART/TCP 回归 PASS；ping 20/20（100M/FD）。
-**未完成**：T5 FIFO（stretch）；T7 验收/T8 tag；未标定。
-**下一步**：T7 验收（静置/已知转动/30 min/资源）；协议 v2 已由 ADR-0013 冻结。
+**M4-T0A/T0B/T1/T2/T3/T4/T6 完成**；T6 真实源/协议 v2 UART/TCP 均 PASS。
+**T7 静置 PASS**：5/5 v2 帧，|a|≈1001.3 mg，陀螺偏置 -0.14~-0.36 dps（未标定）。
+**T7 30 min 未完成**：24/30 帧后主机同时丢失 COM5/ST-LINK/Ethernet，板子断连；
+24 帧 CRC/seq/ts 均通过，但不能算 30 min 通过；待重连重跑。
+**下一步**：重新连接板子/网卡 → 重跑 30 min → T7 收口 → T8 tag `m4`。
 **保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧；第二 IMU 型号变更影响 M6。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
