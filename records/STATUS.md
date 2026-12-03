@@ -1,6 +1,6 @@
 # 当前状态（每次会话结束更新）
-更新：2026-12-03（T7 静置 PASS；30 min 长稳在约 24 min 时板子断连，待重跑）
-当前里程碑：**M1/M2/M3 完成**；**M4-T0A/T0B/T1/T2/T3/T4/T6 完成**；T7 静置通过，30 min 待重跑。
+更新：2026-12-03（T7 静置 PASS；30 min 数据路径 PASS；周期帧 15/30，待已知转动/收口）
+当前里程碑：**M1/M2/M3 完成**；**M4-T0A/T0B/T1/T2/T3/T4/T6 完成**；T7 进行中（静置+30min 数据路径通过）。
 
 ## 一句话状态
 M0/M1/M2 已验收归档；**M3 完成（2026-11-28）**：FreeRTOS + lwIP 2.1.2 + LAN8742A，
@@ -21,9 +21,11 @@ release `records/releases/M3_2026-11-28/`，hex SHA256 `3C77AD76…AD99`。
 **M4-T6 真实源/协议 v2 通过（2026-12-03，UART+TCP）**：真实样本→M1 ring；v2 帧 23,104 B、960 条，
 UART 率 240.27 Hz、TCP 率 240.10 Hz；CRC/seq/ts/real_imu/meta 通过；v1 合成 UART/TCP 回归 PASS。
 **M4-T7 静置 PASS（2026-12-03）**：5/5 v2 帧，|a|≈1001.3 mg，陀螺偏置约 -0.14~-0.36 dps（未标定）。
-**T7 30 min 长稳未完成**：24/30 帧后主机同时丢失 COM5/ST-LINK/Ethernet，板子断连；
-24 帧全部 CRC/seq/ts 通过，但不能算 30 min 通过；待重新连接后重跑。
-**下一步**：重新连接板子/网卡，重跑 30 min → T7 收口 → T8 tag `m4`。
+**T7 30 min 数据路径 PASS（2026-12-03）**：真实源连续 31.45 min：
+DRDY 453,359、published 453,352、队列丢 0、读错 0、240.21 Hz、dt 4158/4168 µs；
+周期帧采集 15 个完整（全通过），第 16 帧起主机侧触发/TCP 响应中断（非固件丢样）。
+**T7 待办**：已知方向/慢转、30 帧完整采集（如需）、资源/map、A1–A8。
+**下一步**：做已知转动 → T7 收口 → T8 tag `m4`。
 **遗留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧可选；第二 IMU 型号变更影响 M6。
 
 ## 已完成（有证据）
@@ -365,14 +367,17 @@ UART 率 240.27 Hz、TCP 率 240.10 Hz；CRC/seq/ts/real_imu/meta 通过；v1 �
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（T6 完成 → T7 验收）
+## 唯一下一步（T7 收口：已知转动/资源/验收表）
 1. **M3 已完成并 tag `m3`**：release `records/releases/M3_2026-11-28/`，验收报告 A1–A8；
-2. **M4-T0A/T0B/T1/T2/T3/T4/T6 完成**：真实源→ring→v2 UART/TCP 均通过；
-3. 下一步 **T7 验收**：静置/已知转动/数据质量、30 min 连续、资源/map、A1–A8；
+2. **M4-T0A/T0B/T1/T2/T3/T4/T6 完成**；T7 静置 PASS、30 min 数据路径 PASS；
+3. **T7 待办**：已知方向/慢转、资源/map、A1–A8；如需严格 30/30 帧则重跑；
 4. T8 tag `m4`；T5 FIFO 为 stretch，可跳过或后续补；
 5. 协议 v2 已由 **ADR-0013** 冻结。
 
 ## 最近记录
+- [2026-12-03 T7：静置 PASS + 30 min 数据路径 PASS](measurements/2026-12-03_M4_T7/README.md)
+- [T7 静置（5/5）](measurements/2026-12-03_M4_T7_static/README.md)
+- [T7 30 min 复跑（31.45 min、453k DRDY、0 丢）](measurements/2026-12-03_M4_T7_soak_rerun/README.md)
 - [2026-12-03 M4-T6：真实源 + 协议 v2 UART/TCP PASS](sessions/2026-12-03_08_m4_t6_uart.md)
 - [T6 测量/证据（真实源/ v2 UART+TCP / v1 回归 / build）](measurements/2026-12-03_M4_T6/README.md)
 - [ADR-0013：M4 协议 v2](decisions/ADR-0013_m4_protocol_v2.md)

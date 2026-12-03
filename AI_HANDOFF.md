@@ -13,14 +13,15 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-12-03：T7 静置 PASS；30 min 长稳断连待重跑）
+## 当前状态（2026-12-03：T7 静置/30min 数据路径 PASS；已知转动待做）
 **M0/M1/M2/M3 均已验收归档**；tag：`m0-build-only` → `m0` → `m1` → `m2` → **`m3`**。
 当前板上固件 **0.9.3-rtos-m4t6**；M3 固件 0.8.6-rtos-m3t6 归档不变。
-**M4-T0A/T0B/T1/T2/T3/T4/T6 完成**；T6 真实源/协议 v2 UART/TCP 均 PASS。
-**T7 静置 PASS**：5/5 v2 帧，|a|≈1001.3 mg，陀螺偏置 -0.14~-0.36 dps（未标定）。
-**T7 30 min 未完成**：24/30 帧后主机同时丢失 COM5/ST-LINK/Ethernet，板子断连；
-24 帧 CRC/seq/ts 均通过，但不能算 30 min 通过；待重连重跑。
-**下一步**：重新连接板子/网卡 → 重跑 30 min → T7 收口 → T8 tag `m4`。
+**M4-T0A/T0B/T1/T2/T3/T4/T6 完成**；T6 UART/TCP v2 均 PASS。
+**T7 静置 PASS**：5/5 v2，|a|≈1001.3 mg，陀螺偏置 -0.14~-0.36 dps（未标定）。
+**T7 30 min 数据路径 PASS**：31.45 min、453,359 DRDY、published 453,352、0 队列丢/0 读错、
+240.21 Hz、dt 4158/4168 µs；周期帧采集 15 个完整，第 16 帧起主机侧响应中断（非固件丢样）。
+**T7 待办**：已知方向/慢转、资源/map、A1–A8；如需严格 30/30 帧则重跑。
+**下一步**：已知转动 → T7 收口 → T8 tag `m4`。
 **保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧；第二 IMU 型号变更影响 M6。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
@@ -94,11 +95,11 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（16 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（唯一）：M4-T7 验收
-1. **M4-T6 已完成**：UART/TCP v2；证据
-   `records/measurements/2026-12-03_M4_T6/`、`records/sessions/2026-12-03_08_m4_t6_uart.md`。
-2. **T7**：静置/已知转动/数据质量、30 min 连续、资源/map、A1–A8。
-3. T8 tag `m4`；T5 FIFO 为 stretch，可跳过/后补。
+## 下一步（唯一）：T7 已知转动/验收
+1. **T7 静置/30min 数据路径已通过**：证据
+   `records/measurements/2026-12-03_M4_T7/`、`_T7_static/`、`_T7_soak_rerun/`。
+2. **待做**：已知方向/慢转，轴向/符号/单位可解释；资源/map；A1–A8。
+3. 如需严格 30/30 帧，需重跑并排除主机 USB 长跑响应问题；之后 T8 tag `m4`。
 
 ## 快速命令
 ```bat

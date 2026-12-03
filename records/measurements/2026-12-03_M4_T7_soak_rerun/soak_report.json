@@ -1,0 +1,330 @@
+{
+  "duration_requested_s": 1800.0,
+  "frames_requested": 16,
+  "frames_ok": 15,
+  "failures": [
+    {
+      "index": 15,
+      "error": "no frame",
+      "raw_bytes": 5840
+    }
+  ],
+  "drdy_stats": "DRDY seq=453359 q=453359 drop=0 drain=453359 ring=453359/256 qmax=1 pub=453352 rerr=0 dur_ms=1887339 rate_x100=24021 min_us=4158 max_us=4168",
+  "frames": [
+    {
+      "index": 0,
+      "ok": true,
+      "seq_first": 11354,
+      "seq_last": 12313,
+      "rate_hz": 240.0831754266984,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.64,
+      "accel_mag_min_mg": 990.61,
+      "accel_mag_max_mg": 1013.74,
+      "gyro_mean_mdps": [
+        -356.9,
+        -124.2,
+        -186.1
+      ]
+    },
+    {
+      "index": 1,
+      "ok": true,
+      "seq_first": 25812,
+      "seq_last": 26771,
+      "rate_hz": 240.14678252142102,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.62,
+      "accel_mag_min_mg": 999.49,
+      "accel_mag_max_mg": 1003.7,
+      "gyro_mean_mdps": [
+        -356.2,
+        -126.5,
+        -189.2
+      ]
+    },
+    {
+      "index": 2,
+      "ok": true,
+      "seq_first": 40269,
+      "seq_last": 41228,
+      "rate_hz": 240.11256998067083,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.61,
+      "accel_mag_min_mg": 999.69,
+      "accel_mag_max_mg": 1003.89,
+      "gyro_mean_mdps": [
+        -352.3,
+        -133.0,
+        -189.2
+      ]
+    },
+    {
+      "index": 3,
+      "ok": true,
+      "seq_first": 54727,
+      "seq_last": 55686,
+      "rate_hz": 240.08395678388638,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.59,
+      "accel_mag_min_mg": 999.01,
+      "accel_mag_max_mg": 1003.55,
+      "gyro_mean_mdps": [
+        -349.5,
+        -137.3,
+        -193.2
+      ]
+    },
+    {
+      "index": 4,
+      "ok": true,
+      "seq_first": 69184,
+      "seq_last": 70143,
+      "rate_hz": 240.14756429268655,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.58,
+      "accel_mag_min_mg": 999.73,
+      "accel_mag_max_mg": 1003.55,
+      "gyro_mean_mdps": [
+        -353.4,
+        -135.3,
+        -195.0
+      ]
+    },
+    {
+      "index": 5,
+      "ok": true,
+      "seq_first": 83641,
+      "seq_last": 84600,
+      "rate_hz": 240.17083935325675,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.6,
+      "accel_mag_min_mg": 999.56,
+      "accel_mag_max_mg": 1003.63,
+      "gyro_mean_mdps": [
+        -352.1,
+        -136.6,
+        -194.4
+      ]
+    },
+    {
+      "index": 6,
+      "ok": true,
+      "seq_first": 98098,
+      "seq_last": 99057,
+      "rate_hz": 240.2567013832172,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.54,
+      "accel_mag_min_mg": 999.36,
+      "accel_mag_max_mg": 1004.04,
+      "gyro_mean_mdps": [
+        -349.2,
+        -139.7,
+        -195.9
+      ]
+    },
+    {
+      "index": 7,
+      "ok": true,
+      "seq_first": 112556,
+      "seq_last": 113515,
+      "rate_hz": 240.17053861311155,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.57,
+      "accel_mag_min_mg": 998.85,
+      "accel_mag_max_mg": 1005.24,
+      "gyro_mean_mdps": [
+        -350.7,
+        -146.3,
+        -197.2
+      ]
+    },
+    {
+      "index": 8,
+      "ok": true,
+      "seq_first": 127013,
+      "seq_last": 127972,
+      "rate_hz": 240.2390064977261,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.56,
+      "accel_mag_min_mg": 999.32,
+      "accel_mag_max_mg": 1004.15,
+      "gyro_mean_mdps": [
+        -349.2,
+        -143.9,
+        -195.8
+      ]
+    },
+    {
+      "index": 9,
+      "ok": true,
+      "seq_first": 141470,
+      "seq_last": 142429,
+      "rate_hz": 240.21848610252144,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.53,
+      "accel_mag_min_mg": 998.88,
+      "accel_mag_max_mg": 1003.55,
+      "gyro_mean_mdps": [
+        -346.5,
+        -142.1,
+        -197.1
+      ]
+    },
+    {
+      "index": 10,
+      "ok": true,
+      "seq_first": 155928,
+      "seq_last": 156887,
+      "rate_hz": 240.16536600049787,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.53,
+      "accel_mag_min_mg": 999.38,
+      "accel_mag_max_mg": 1004.98,
+      "gyro_mean_mdps": [
+        -348.1,
+        -142.4,
+        -196.4
+      ]
+    },
+    {
+      "index": 11,
+      "ok": true,
+      "seq_first": 170388,
+      "seq_last": 171347,
+      "rate_hz": 240.23641868874003,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.5,
+      "accel_mag_min_mg": 999.14,
+      "accel_mag_max_mg": 1003.42,
+      "gyro_mean_mdps": [
+        -347.6,
+        -147.1,
+        -197.9
+      ]
+    },
+    {
+      "index": 12,
+      "ok": true,
+      "seq_first": 184842,
+      "seq_last": 185801,
+      "rate_hz": 240.2674760766,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.55,
+      "accel_mag_min_mg": 999.0,
+      "accel_mag_max_mg": 1004.67,
+      "gyro_mean_mdps": [
+        -347.8,
+        -148.4,
+        -196.6
+      ]
+    },
+    {
+      "index": 13,
+      "ok": true,
+      "seq_first": 199299,
+      "seq_last": 200258,
+      "rate_hz": 240.22823435754728,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.5,
+      "accel_mag_min_mg": 999.28,
+      "accel_mag_max_mg": 1003.58,
+      "gyro_mean_mdps": [
+        -346.9,
+        -147.8,
+        -197.8
+      ]
+    },
+    {
+      "index": 14,
+      "ok": true,
+      "seq_first": 213756,
+      "seq_last": 214715,
+      "rate_hz": 240.20585065307688,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "v2_ok": true,
+      "flags_ok": true,
+      "meta_ok": true,
+      "accel_mag_avg_mg": 1001.45,
+      "accel_mag_min_mg": 999.47,
+      "accel_mag_max_mg": 1003.54,
+      "gyro_mean_mdps": [
+        -349.7,
+        -147.7,
+        -197.8
+      ]
+    }
+  ]
+}
