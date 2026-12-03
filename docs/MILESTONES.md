@@ -26,4 +26,8 @@ RTOS、Ethernet调试若同时失败很难定位，所以分阶段引入。
 - M4：**完成**（tag `m4`，2026-12-03；IMU660RC/LSM6DSV16XTR，协议 v2 UART/TCP；
   验收 `records/acceptance/2026-12-03_M4_acceptance.md`，
   归档 `records/releases/M4_2026-12-03/`，hex SHA256 `3074A455…E59C`；
-  A1–A8 PASS，A5 FIFO=N/A stretch；30 min 周期帧 15/30 限制已记录；未标定）
+  A1–A8 PASS，A5 FIFO=N/A stretch；未标定）
+- M5：**验收 PASS**（2026-12-04；tag `m5` 待用户确认）：
+  ISSUE-0011 关闭（soak 串口 drain）；30 min 30/30、0 队列丢/0 读错；
+  故障注入矩阵 PASS；synthetic CPU 8%/real 42% 基线；
+  验收 `records/acceptance/2026-12-04_M5_acceptance.md`、`docs/M5_PLAN.md`

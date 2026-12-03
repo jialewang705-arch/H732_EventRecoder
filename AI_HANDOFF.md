@@ -13,19 +13,18 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-12-03：M4 完成并 tag `m4`；下一步 M5/学习）
+## 当前状态（2026-12-04：M5 验收 PASS；tag `m5` 待确认）
 **M0/M1/M2/M3/M4 均已验收归档**；tag：`m0-build-only` → `m0` → `m1` → `m2` → `m3` → **`m4`**。
-M4 固件 **0.9.3-rtos-m4t6**；release `records/releases/M4_2026-12-03/`，
-hex SHA256 `3074A4550B31D59C9C69A2E50DE017024C057BF1ED7F568A0CF0BD051B95E59C`。
-**M4 完成内容**：
-- 主 IMU660RC/LSM6DSV16XTR，I2C1 PB8/PB9（100 kHz），INT1→PE11，240 Hz/±4 g/±500 dps；
-- 自测/失败注入、DRDY 长测、真实样本→M1 ring、协议 v2 UART/TCP；
-- 静置 5/5、30 min 数据路径（31.45 min、453k DRDY、0 队列丢/0 读错）、
-  已知转动 X/Y/Z 轴映射/符号；A5 FIFO=N/A stretch。
-**限制**：30 min 周期帧采集 15/30（主机侧中断，用户确认以数据路径为准）；
-未标定；400 kHz/FIFO/双 IMU 未做。
-**下一步**：M5（故障恢复/长稳/资源）或学习；M6 第二 IMU LSM6DSRTR 需重评。
-**保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧；第二 IMU 型号变更影响 M6。
+M4 固件 **0.9.3-rtos-m4t6**；release `records/releases/M4_2026-12-03/`。
+**M5 验收 PASS**：
+- ISSUE-0011 关闭：旧 soak harness 不读串口，30 min 15/30；新 `m4_soak_v2.py`
+  后台 drain 串口（1.36 MB）+ 写锁 + TCP 重连 → **30/30**，0 丢/0 读错；
+- 故障注入矩阵（TCP 重连/慢读/无客户端/触发风暴/未知 UART）恢复通过；
+- 基线：synthetic CPU 8%、real CPU 42%（100 kHz 轮询 I2C）；heap 两模式相同；
+- 验收 `records/acceptance/2026-12-04_M5_acceptance.md`、`docs/M5_PLAN.md`。
+**未完成**：tag `m5` 待用户确认；T5 FIFO stretch；400 kHz/DMA；M6 第二 IMU。
+**下一步**：确认 tag `m5` → 学习 S2b/S3 或 M6 重评。
+**保留观察**：主机 41 s 停顿；慢消费者未压满；DWT 100%/rt=0 偶发；A5 物理中途断帧。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
 
@@ -98,11 +97,10 @@ M1 交付（tag `m1` 固件 0.6.0，hex SHA256 `2DC2592623A70AD4F75FF645C810A2B5
   → `set_ac6.ps1` → `UV4 -r`。CubeMX 重生成后必须重跑（脚本幂等）。
 - 主机测试：`tests/host/run_tests.cmd`（16 步，MinGW gcc，纯 C 模块）。
 
-## 下一步（M4 已完成 → M5/学习）
-1. **M4 已收口**：A1–A8 验收、release、tag `m4`；证据
-   `records/acceptance/2026-12-03_M4_acceptance.md`、`records/releases/M4_2026-12-03/`。
-2. **可选**：M5 故障恢复/长稳/资源；M6 第二 IMU（LSM6DSRTR）需重评；
-   学习 S2b/S3；T5 FIFO 仍为 stretch。
+## 下一步（M5 验收已 PASS → tag 确认/学习）
+1. **M5 验收 PASS**：`records/acceptance/2026-12-04_M5_acceptance.md`、`docs/M5_PLAN.md`。
+2. **待用户确认**：是否创建 annotated tag `m5`（不移动 `m1`–`m4`）。
+3. 之后：学习 S2b/S3、M6 第二 IMU（LSM6DSRTR）重评，或 400 kHz/DMA 优化。
 
 ## 快速命令
 ```bat

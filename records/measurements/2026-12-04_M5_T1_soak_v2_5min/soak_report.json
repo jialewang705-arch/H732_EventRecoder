@@ -1,0 +1,491 @@
+{
+  "duration_s": 300.0,
+  "interval_s": 10.0,
+  "frames_ok": 30,
+  "failures": [],
+  "reconnects": 0,
+  "serial_bytes_drained": 230631,
+  "drdy_stats": "DRDY seq=71095 q=71095 drop=0 drain=71095 ring=131840/256 qmax=1 pub=71088 rerr=0 dur_ms=295978 rate_x100=24019 min_us=4160 max_us=4167",
+  "frames": [
+    {
+      "index": 0,
+      "t": 0.0,
+      "write_ms": 2077.4,
+      "seq_first": 479103,
+      "seq_last": 480062,
+      "rate_hz": 240.2,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 1,
+      "t": 10.0,
+      "write_ms": 2156.6,
+      "seq_first": 481513,
+      "seq_last": 482472,
+      "rate_hz": 240.2,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 2,
+      "t": 20.0,
+      "write_ms": 2082.2,
+      "seq_first": 483922,
+      "seq_last": 484881,
+      "rate_hz": 240.18,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 3,
+      "t": 30.0,
+      "write_ms": 2156.1,
+      "seq_first": 486331,
+      "seq_last": 487290,
+      "rate_hz": 240.25,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 4,
+      "t": 40.0,
+      "write_ms": 2083.7,
+      "seq_first": 488741,
+      "seq_last": 489700,
+      "rate_hz": 240.24,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 5,
+      "t": 50.0,
+      "write_ms": 2142.3,
+      "seq_first": 491150,
+      "seq_last": 492109,
+      "rate_hz": 240.15,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 6,
+      "t": 60.0,
+      "write_ms": 2088.7,
+      "seq_first": 493560,
+      "seq_last": 494519,
+      "rate_hz": 240.17,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 7,
+      "t": 70.0,
+      "write_ms": 2164.8,
+      "seq_first": 495969,
+      "seq_last": 496928,
+      "rate_hz": 240.17,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 8,
+      "t": 80.0,
+      "write_ms": 2078.5,
+      "seq_first": 498379,
+      "seq_last": 499338,
+      "rate_hz": 240.15,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 9,
+      "t": 90.0,
+      "write_ms": 2152.5,
+      "seq_first": 500788,
+      "seq_last": 501747,
+      "rate_hz": 240.17,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 10,
+      "t": 100.0,
+      "write_ms": 2087.5,
+      "seq_first": 503198,
+      "seq_last": 504157,
+      "rate_hz": 240.19,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 11,
+      "t": 110.0,
+      "write_ms": 2151.3,
+      "seq_first": 505607,
+      "seq_last": 506566,
+      "rate_hz": 240.15,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 12,
+      "t": 120.0,
+      "write_ms": 2085.9,
+      "seq_first": 508017,
+      "seq_last": 508976,
+      "rate_hz": 240.18,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 13,
+      "t": 130.0,
+      "write_ms": 2162.5,
+      "seq_first": 510426,
+      "seq_last": 511385,
+      "rate_hz": 240.2,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 14,
+      "t": 140.0,
+      "write_ms": 2072.0,
+      "seq_first": 512836,
+      "seq_last": 513795,
+      "rate_hz": 240.21,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 15,
+      "t": 150.0,
+      "write_ms": 2153.2,
+      "seq_first": 515245,
+      "seq_last": 516204,
+      "rate_hz": 240.19,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 16,
+      "t": 160.0,
+      "write_ms": 2073.4,
+      "seq_first": 517655,
+      "seq_last": 518614,
+      "rate_hz": 240.17,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 17,
+      "t": 170.0,
+      "write_ms": 2156.3,
+      "seq_first": 520064,
+      "seq_last": 521023,
+      "rate_hz": 240.22,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 18,
+      "t": 180.0,
+      "write_ms": 2073.2,
+      "seq_first": 522474,
+      "seq_last": 523433,
+      "rate_hz": 240.22,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 19,
+      "t": 190.0,
+      "write_ms": 2148.8,
+      "seq_first": 524883,
+      "seq_last": 525842,
+      "rate_hz": 240.19,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 20,
+      "t": 200.0,
+      "write_ms": 2075.0,
+      "seq_first": 527293,
+      "seq_last": 528252,
+      "rate_hz": 240.24,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 21,
+      "t": 210.0,
+      "write_ms": 2152.9,
+      "seq_first": 529702,
+      "seq_last": 530661,
+      "rate_hz": 240.23,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 22,
+      "t": 220.0,
+      "write_ms": 2081.8,
+      "seq_first": 532112,
+      "seq_last": 533071,
+      "rate_hz": 240.23,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 23,
+      "t": 230.0,
+      "write_ms": 2146.8,
+      "seq_first": 534521,
+      "seq_last": 535480,
+      "rate_hz": 240.21,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 24,
+      "t": 240.0,
+      "write_ms": 2075.1,
+      "seq_first": 536931,
+      "seq_last": 537890,
+      "rate_hz": 240.24,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 25,
+      "t": 250.0,
+      "write_ms": 2152.6,
+      "seq_first": 539340,
+      "seq_last": 540299,
+      "rate_hz": 240.23,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 26,
+      "t": 260.0,
+      "write_ms": 2075.8,
+      "seq_first": 541750,
+      "seq_last": 542709,
+      "rate_hz": 240.18,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 27,
+      "t": 270.0,
+      "write_ms": 2155.3,
+      "seq_first": 544159,
+      "seq_last": 545118,
+      "rate_hz": 240.21,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 28,
+      "t": 280.0,
+      "write_ms": 2080.4,
+      "seq_first": 546569,
+      "seq_last": 547528,
+      "rate_hz": 240.2,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    },
+    {
+      "index": 29,
+      "t": 290.0,
+      "write_ms": 2165.2,
+      "seq_first": 548978,
+      "seq_last": 549937,
+      "rate_hz": 240.2,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ]
+    }
+  ]
+}

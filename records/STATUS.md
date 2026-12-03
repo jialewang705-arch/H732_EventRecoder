@@ -1,6 +1,6 @@
 # 当前状态（每次会话结束更新）
-更新：2026-12-03（**M4 完成并 tag `m4`**；release M4_2026-12-03；下一步 M5/学习）
-当前里程碑：**M1 完成**（tag `m1`）；**M2 完成**（tag `m2`）；**M3 完成**（tag `m3`）；**M4 完成**（tag `m4`）。
+更新：2026-12-04（**M5 验收 PASS**；tag `m5` 待确认；下一步收口/学习）
+当前里程碑：**M1/M2/M3/M4 完成**（tag `m1`–`m4`）；**M5 验收 PASS（tag 待确认）**。
 
 ## 一句话状态
 M0/M1/M2 已验收归档；**M3 完成（2026-11-28）**：FreeRTOS + lwIP 2.1.2 + LAN8742A，
@@ -28,7 +28,10 @@ DRDY 453,359、published 453,352、队列丢 0、读错 0、240.21 Hz、dt 4158/
 yaw=Z（重力不变，陀螺 +Z 均值 11.25 dps/峰值约 58 dps）；未标定。
 **T7 收口**：A1–A8 验收 PASS（A5 FIFO N/A/stretch；30 帧采集限制见验收报告）。
 **M4 Release**：`records/releases/M4_2026-12-03/`，hex SHA256 `3074A455…E59C`；tag **`m4`**。
-**下一步**：M5 或学习；第二 IMU M6 需重评。
+**M5 验收 PASS（2026-12-04）**：ISSUE-0011 根因=旧 soak harness 不读串口；新 harness 持续 drain，
+30 min 周期帧 **30/30**、DRDY 420,452、published 420,445、0 丢/0 读错；
+故障注入矩阵 PASS；基线 synthetic CPU 8% / real CPU 42%（100 kHz I2C 代价）。
+**下一步**：确认 tag `m5`（不移动 `m1`–`m4`）；或先学习/复盘；M6 第二 IMU 需重评。
 **遗留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧可选；第二 IMU 型号变更影响 M6。
 
 ## 已完成（有证据）
@@ -370,24 +373,21 @@ yaw=Z（重力不变，陀螺 +Z 均值 11.25 dps/峰值约 58 dps）；未标�
 - pyocd 仅作验证辅助（ADR-0006），构建/烧录主流程仍是 Keil；两者不能同时占用 ST-LINK。
 - 每次打开串口/连接调试器可能引起目标复位（记录见 measurements README），测量复位行为时注意区分。
 
-## 唯一下一步（M4 完成 → M5 或学习）
-1. **M3 已完成并 tag `m3`**；**M4 已完成并 tag `m4`**：
-   release `records/releases/M4_2026-12-03/`、验收 `records/acceptance/2026-12-03_M4_acceptance.md`；
-2. M4 摘要：真实源→ring→协议 v2 UART/TCP；静置/30 min 数据路径/已知转动/资源；
-   A5 FIFO 为 N/A（stretch）；30 帧采集限制已记录；
-3. 下一步可选：
-   - **M5**：故障恢复/慢消费者/长稳/资源优化（按 MILESTONES）；
-   - **M6**：第二 IMU（LSM6DSRTR）需重新评估；
-   - 学习 S2b/S3 等；
-4. 保持 tag `m3`/`m1`/`m2` 不动；T5 FIFO 仍为 stretch。
+## 唯一下一步（M5 收口 → 学习/M6）
+1. **M1–M4 已完成并 tag**；**M5 验收 PASS**（`records/acceptance/2026-12-04_M5_acceptance.md`）；
+2. M5 摘要：ISSUE-0011 关闭（串口 drain），30 min 30/30、0 丢/0 读错；
+   故障注入矩阵 PASS；synthetic CPU 8% vs real 42%；
+3. **tag `m5` 待用户确认**（不移动 `m1`–`m4`）；
+4. 下一步可选：学习 S2b/S3、M6 第二 IMU（LSM6DSRTR，需重评）、400 kHz/DMA 优化；
+5. T5 FIFO 仍为 stretch，未做。
 
 ## 最近记录
+- [M5 验收报告（Q1–Q5 PASS）](acceptance/2026-12-04_M5_acceptance.md)
+- [M5-T1 串口 drain 修复 / ISSUE-0011](measurements/2026-12-04_M5_T1/README.md)
+- [M5-T3 30 min 30/30](measurements/2026-12-04_M5_T3_soak_30min/README.md)
+- [M5-T2 故障注入矩阵](measurements/2026-12-04_M5_T2/README.md)
+- [M5-T4 基线对比](measurements/2026-12-04_M5_T4/README.md)
 - [M4 验收报告（A1–A8）](acceptance/2026-12-03_M4_acceptance.md)
-- [M4 Release + SHA256SUMS](releases/M4_2026-12-03/README.md)
-- [T7 收口（静置/30min/已知转动/资源）](measurements/2026-12-03_M4_T7/README.md)
-- [T7 已知转动轴向/符号](measurements/2026-12-03_M4_T7_rotation/README.md)
-- [T7 静置（5/5）](measurements/2026-12-03_M4_T7_static/README.md)
-- [T7 30 min 复跑（31.45 min、453k DRDY、0 丢）](measurements/2026-12-03_M4_T7_soak_rerun/README.md)
 - [2026-12-03 M4-T6：真实源 + 协议 v2 UART/TCP PASS](sessions/2026-12-03_08_m4_t6_uart.md)
 - [T6 测量/证据（真实源/ v2 UART+TCP / v1 回归 / build）](measurements/2026-12-03_M4_T6/README.md)
 - [ADR-0013：M4 协议 v2](decisions/ADR-0013_m4_protocol_v2.md)

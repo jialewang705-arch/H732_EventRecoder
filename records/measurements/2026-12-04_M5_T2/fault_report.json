@@ -1,0 +1,38 @@
+{
+  "results": {
+    "A_reconnect_midframe": {
+      "ok": true,
+      "raw_bytes": 23088,
+      "seq": 993518
+    },
+    "B_slow_consumer": {
+      "ok": true,
+      "raw_bytes": 23088,
+      "seq": 994037,
+      "note": "6s no-read; server send timeout is 5s"
+    },
+    "B_after_reconnect": {
+      "ok": true,
+      "raw_bytes": 23088,
+      "seq": 995615
+    },
+    "C_no_client_then_reconnect": {
+      "ok": true,
+      "raw_bytes": 23088,
+      "seq": 996980
+    },
+    "D_trigger_storm": {
+      "ok": true,
+      "raw_bytes": 23088,
+      "seq": 997502,
+      "note": "10 quick triggers; window slots may drop"
+    },
+    "E_unknown_uart": {
+      "ok": true,
+      "raw_bytes": 23088,
+      "seq": 997982
+    }
+  },
+  "all_recovery_ok": true,
+  "serial_bytes": 39643
+}
