@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "raw_bytes": 27031,
+  "frames": [
+    {
+      "version": 2,
+      "boot_id": 1694629889,
+      "event_id": 21,
+      "count": 960,
+      "seq_first": 152361,
+      "seq_last": 153320,
+      "rate_hz": 240.12188877524065,
+      "flags": [
+        "trigger_uart",
+        "real_imu"
+      ],
+      "meta": {
+        "sensor_id": 1,
+        "accel_fs_g_x100": 400,
+        "gyro_fs_dps": 500,
+        "odr_hz": 240,
+        "flags2": 0,
+        "fifo_watermark": 0,
+        "reserved": 0
+      },
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "frame_ok": true
+    }
+  ],
+  "parser_errors": []
+}

@@ -40,12 +40,14 @@ M4-T0A 可离线开始；T0B 起等模块到货。M3 已 tag `m3`，本计划不
   均 960 条、CRC/seq/ts/real_imu/meta 通过；v1 合成 UART/TCP 回归 PASS。
   证据：`records/measurements/2026-12-03_M4_T6/`、`records/sessions/2026-12-03_08_m4_t6_uart.md`、
   `records/decisions/ADR-0013_m4_protocol_v2.md`。
-- [~] **M4-T7（2026-12-03，进行中）**：静置 5/5 PASS（|a|≈1001.3 mg）；
-  30 min 数据路径 PASS（31.5 min、453,359 DRDY、published 453,352、0 队列丢/0 读错、
-  240.21 Hz）；周期帧采集 15 帧完整，第 16 帧起主机侧响应中断（未到 30/30）；
-  已知方向/慢转、资源/map、A1–A8 待完成。
-  证据：`records/measurements/2026-12-03_M4_T7/`、`_T7_static/`、`_T7_soak_rerun/`。
-- [ ] T8：验收后归档/tag `m4`。
+- [x] **M4-T7（2026-12-03，PASS，含用户确认取舍）**：静置 5/5；30 min 数据路径
+  （31.45 min、453,359 DRDY、published 453,352、0 队列丢/0 读错、240.21 Hz）；
+  周期帧采集 15/30（主机侧中断，不声称 30/30）；已知转动 X/Y/Z 轴映射/符号可解释；
+  资源 Code 118,862 / ZI 255,392 / heap 7,816 B。
+  证据：`records/measurements/2026-12-03_M4_T7/`、`records/acceptance/2026-12-03_M4_acceptance.md`。
+- [x] **M4-T8（2026-12-03，已完成）**：release `records/releases/M4_2026-12-03/`；
+  tag `m4`；M3 tag 不移动。
+- **M4-T5（FIFO）为 stretch，未实现**；不写入验收通过项。
 
 上游依据：`docs/MILESTONES.md` M4（单传感器：WHO_AM_I、自检、DRDY/FIFO、单位/量程）；
 `references/planning/project_specs.md` L1；`records/purchases/2026-11-29_m4_imu_modules.md`；

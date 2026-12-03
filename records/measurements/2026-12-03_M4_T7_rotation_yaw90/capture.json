@@ -1,0 +1,38 @@
+{
+  "count": 960,
+  "version": 2,
+  "seq_first": 341459,
+  "seq_last": 342418,
+  "rate_hz": 240.166689205772,
+  "crc_ok": true,
+  "seq_ok": true,
+  "ts_monotonic": true,
+  "accel_mean_mg": [
+    -133.0,
+    58.8,
+    995.3
+  ],
+  "gyro_mean_mdps": [
+    -554.9,
+    816.3,
+    11249.2
+  ],
+  "gyro_peak_mdps": [
+    40005.0,
+    11252.5,
+    58030.0
+  ],
+  "flags": [
+    "trigger_uart",
+    "real_imu"
+  ],
+  "meta": {
+    "sensor_id": 1,
+    "accel_fs_g_x100": 400,
+    "gyro_fs_dps": 500,
+    "odr_hz": 240,
+    "flags2": 0,
+    "fifo_watermark": 0,
+    "reserved": 0
+  }
+}

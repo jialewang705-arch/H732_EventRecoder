@@ -1,0 +1,336 @@
+{
+  "duration_s": 62.0,
+  "phases": [
+    [
+      0,
+      5,
+      "still baseline"
+    ],
+    [
+      5,
+      10,
+      "X +90"
+    ],
+    [
+      10,
+      15,
+      "hold"
+    ],
+    [
+      15,
+      20,
+      "X -90 (back)"
+    ],
+    [
+      20,
+      25,
+      "hold"
+    ],
+    [
+      25,
+      30,
+      "Y +90"
+    ],
+    [
+      30,
+      35,
+      "hold"
+    ],
+    [
+      35,
+      40,
+      "Y -90 (back)"
+    ],
+    [
+      40,
+      45,
+      "hold"
+    ],
+    [
+      45,
+      50,
+      "Z +90"
+    ],
+    [
+      50,
+      55,
+      "hold"
+    ],
+    [
+      55,
+      60,
+      "Z -90 (back)"
+    ],
+    [
+      60,
+      65,
+      "still"
+    ]
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "trigger_t": 3.0,
+      "phase": "still baseline",
+      "seq_first": 63209,
+      "seq_last": 64168,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        978.3,
+        -1711.0,
+        -1195.2
+      ],
+      "gyro_max_abs_mdps": 89477.5,
+      "accel_mean_mg": [
+        -104.8,
+        -75.0,
+        998.8
+      ]
+    },
+    {
+      "index": 1,
+      "trigger_t": 8.0,
+      "phase": "X +90",
+      "seq_first": 64413,
+      "seq_last": 65372,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        1075.8,
+        -977.1,
+        -845.8
+      ],
+      "gyro_max_abs_mdps": 62107.5,
+      "accel_mean_mg": [
+        -21.3,
+        9.3,
+        1006.5
+      ]
+    },
+    {
+      "index": 2,
+      "trigger_t": 13.0,
+      "phase": "hold",
+      "seq_first": 65618,
+      "seq_last": 66577,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        324.0,
+        -990.7,
+        -493.8
+      ],
+      "gyro_max_abs_mdps": 22277.5,
+      "accel_mean_mg": [
+        25.1,
+        59.6,
+        1003.8
+      ]
+    },
+    {
+      "index": 3,
+      "trigger_t": 18.0,
+      "phase": "X -90 (back)",
+      "seq_first": 66823,
+      "seq_last": 67782,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        -1262.0,
+        7190.1,
+        6940.6
+      ],
+      "gyro_max_abs_mdps": 320897.5,
+      "accel_mean_mg": [
+        -165.8,
+        11.0,
+        971.9
+      ]
+    },
+    {
+      "index": 4,
+      "trigger_t": 23.0,
+      "phase": "hold",
+      "seq_first": 68027,
+      "seq_last": 68986,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        -683.9,
+        518.9,
+        449.5
+      ],
+      "gyro_max_abs_mdps": 2082.5,
+      "accel_mean_mg": [
+        -511.8,
+        140.2,
+        849.5
+      ]
+    },
+    {
+      "index": 5,
+      "trigger_t": 28.0,
+      "phase": "Y +90",
+      "seq_first": 69232,
+      "seq_last": 70191,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        -502.5,
+        93.1,
+        44.7
+      ],
+      "gyro_max_abs_mdps": 857.5,
+      "accel_mean_mg": [
+        -534.5,
+        149.1,
+        833.9
+      ]
+    },
+    {
+      "index": 6,
+      "trigger_t": 33.0,
+      "phase": "hold",
+      "seq_first": 70436,
+      "seq_last": 71395,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        -446.3,
+        -20.9,
+        -66.2
+      ],
+      "gyro_max_abs_mdps": 857.5,
+      "accel_mean_mg": [
+        -544.9,
+        153.3,
+        826.4
+      ]
+    },
+    {
+      "index": 7,
+      "trigger_t": 38.0,
+      "phase": "Y -90 (back)",
+      "seq_first": 71641,
+      "seq_last": 72600,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        -415.6,
+        -69.1,
+        -114.6
+      ],
+      "gyro_max_abs_mdps": 770.0,
+      "accel_mean_mg": [
+        -551.5,
+        156.1,
+        821.7
+      ]
+    },
+    {
+      "index": 8,
+      "trigger_t": 43.0,
+      "phase": "hold",
+      "seq_first": 72846,
+      "seq_last": 73805,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        -399.9,
+        -100.4,
+        -139.1
+      ],
+      "gyro_max_abs_mdps": 647.5,
+      "accel_mean_mg": [
+        -555.9,
+        158.2,
+        818.5
+      ]
+    },
+    {
+      "index": 9,
+      "trigger_t": 48.0,
+      "phase": "Z +90",
+      "seq_first": 74050,
+      "seq_last": 75009,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        -385.2,
+        -113.7,
+        -156.5
+      ],
+      "gyro_max_abs_mdps": 542.5,
+      "accel_mean_mg": [
+        -559.1,
+        159.8,
+        816.2
+      ]
+    },
+    {
+      "index": 10,
+      "trigger_t": 53.0,
+      "phase": "hold",
+      "seq_first": 75255,
+      "seq_last": 76214,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        -380.6,
+        -127.3,
+        -165.4
+      ],
+      "gyro_max_abs_mdps": 525.0,
+      "accel_mean_mg": [
+        -561.6,
+        161.0,
+        814.1
+      ]
+    },
+    {
+      "index": 11,
+      "trigger_t": 58.0,
+      "phase": "Z -90 (back)",
+      "seq_first": 76460,
+      "seq_last": 77419,
+      "version": 2,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "gyro_mean_mdps": [
+        -373.5,
+        -130.8,
+        -173.6
+      ],
+      "gyro_max_abs_mdps": 647.5,
+      "accel_mean_mg": [
+        -563.7,
+        162.2,
+        812.5
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "axis": "X",
+  "frames": [
+    {
+      "index": 0,
+      "t": 3.0,
+      "seq_first": 124525,
+      "seq_last": 125484,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "gyro_mean_mdps": [
+        -343.5,
+        -155.8,
+        -199.7
+      ],
+      "gyro_peak_mdps": [
+        -612.5,
+        -437.5,
+        -525.0
+      ],
+      "accel_mean_mg": [
+        -578.4,
+        171.4,
+        800.1
+      ]
+    },
+    {
+      "index": 1,
+      "t": 6.0,
+      "seq_first": 125248,
+      "seq_last": 126207,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "gyro_mean_mdps": [
+        -342.5,
+        -152.5,
+        -199.0
+      ],
+      "gyro_peak_mdps": [
+        -525.0,
+        -315.0,
+        -385.0
+      ],
+      "accel_mean_mg": [
+        -578.5,
+        171.5,
+        800.0
+      ]
+    },
+    {
+      "index": 2,
+      "t": 9.0,
+      "seq_first": 125971,
+      "seq_last": 126930,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "gyro_mean_mdps": [
+        -341.5,
+        -150.8,
+        -199.4
+      ],
+      "gyro_peak_mdps": [
+        -542.5,
+        -367.5,
+        -455.0
+      ],
+      "accel_mean_mg": [
+        -578.5,
+        171.5,
+        799.9
+      ]
+    },
+    {
+      "index": 3,
+      "t": 12.0,
+      "seq_first": 126694,
+      "seq_last": 127653,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "gyro_mean_mdps": [
+        -341.3,
+        -151.0,
+        -199.8
+      ],
+      "gyro_peak_mdps": [
+        -525.0,
+        -332.5,
+        -455.0
+      ],
+      "accel_mean_mg": [
+        -578.6,
+        171.6,
+        799.8
+      ]
+    },
+    {
+      "index": 4,
+      "t": 15.0,
+      "seq_first": 127417,
+      "seq_last": 128376,
+      "crc_ok": true,
+      "seq_ok": true,
+      "ts_monotonic": true,
+      "version": 2,
+      "gyro_mean_mdps": [
+        -342.2,
+        -150.1,
+        -201.4
+      ],
+      "gyro_peak_mdps": [
+        -1330.0,
+        -1190.0,
+        -1522.5
+      ],
+      "accel_mean_mg": [
+        -578.7,
+        171.6,
+        799.8
+      ]
+    }
+  ]
+}
