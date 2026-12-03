@@ -14,7 +14,9 @@ M4-T0A 可离线开始；T0B 起等模块到货。M3 已 tag `m3`，本计划不
 - [x] **M4-T0B-RB（2026-12-03，仅 RB 基本探测）**：PB8/PB9 软件 I2C 扫描 + WHO_AM_I；
   RB 仅 0x6A 应答、WHO=0x6B（SA0 接 GND）；未做 CTRL/ODR/数据/DRDY；RC 未接。
   证据：`records/measurements/2026-12-03_M4_T0B_RB/`、`records/sessions/2026-12-03_01_m4_t0b_rb.md`。
-- [ ] **M4-T0B-RC**：主 IMU660RC 到货/接线后，先做同样的总线/WHO 探测；
+- [ ] **M4-T0B-RC（2026-12-03 尝试）**：RC 接线后软件 I2C 扫描 **no ACK**、0x6A/0x6B 读失败；
+  同一套路径 RB 已通过，故优先查 RC 侧 CS/供电/SCL-SDA/上拉；待硬件复核后重试。
+  证据：`records/measurements/2026-12-03_M4_T0B_RC/`、`records/sessions/2026-12-03_02_m4_t0b_rc_fail.md`。
 - [ ] T1 起见下表。
 
 上游依据：`docs/MILESTONES.md` M4（单传感器：WHO_AM_I、自检、DRDY/FIFO、单位/量程）；

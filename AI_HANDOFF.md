@@ -13,17 +13,16 @@ P2未来独立Linux C++录制/回放平台。P3测试工具先作为P1子系统�
 前期完整规格在 `references/planning/project_specs.md`；关键数值是设计目标，未实测。
 只有H723就能开始：LED/按键/串口/任务同步/软件数据源/事件缓存/板载以太网；真实IMU待扩展板。
 
-## 当前状态（2026-12-03：M4-T0B-RB 基本探测通过；RC 未接）
+## 当前状态（2026-12-03：T0B-RB 通过；T0B-RC no ACK，待排查）
 **M0/M1/M2/M3 均已验收归档**；tag：`m0-build-only` → `m0` → `m1` → `m2` → **`m3`**。
-当前板上固件 **0.8.8-rtos-m4t0b**（含临时 RB 探测命令 `'P'`）；M3 固件 0.8.6-rtos-m3t6 归档不变。
+当前板上固件 **0.8.8-rtos-m4t0b**（含临时探测命令 `'P'`）；M3 固件 0.8.6-rtos-m3t6 归档不变。
 **M4-T0A 完成**：`sensor_source` 抽象/协议 v2 草案；构建 0/0、主机 14/14、板上烧录/240 Hz/UART/TCP 通过。
-**M4-T0B-RB（2026-12-03，仅基本探测）**：
-- RB（IMU660RB/LSM6DSRTR）SCL=PB8/CN7-2，SDA=PB9/CN7-4，SA0=GND，3V3=CN8-7；
-- 软件 I2C 扫描：仅 **0x6A ACK**；`WHO_AM_I(0x0F)=0x6B`；
-- **未做**：CTRL/ODR/量程、输出数据、INT/DRDY、自检、FIFO；
-- RC（主 IMU）**未接**；正式驱动未写。
-**下一步**：接 RC 做 T0B-RC → T1；或继续 RB 数据测试；协议 v2 待 ADR-0013。
-**保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧；link 半双工。
+**M4-T0B-RB（2026-12-03，基本探测通过）**：RB 仅 0x6A ACK，WHO=0x6B；SA0=GND；
+未做 CTRL/ODR/数据/DRDY。
+**M4-T0B-RC（2026-12-03 尝试，未通过）**：RC 接同一路径后 **no ACK**；RB 同路径已通过，
+优先查 RC 的 **CS（I2C 必须高）**、VCC/GND、SCL/SDA 是否接反、上拉；未通过前不写 RC 的 WHO/数据结论。
+**下一步**：按上面排查 RC 硬件后重试 `'P'`；协议 v2 待 ADR-0013。
+**保留观察**：DWT 100%/rt=0 偶发；MPU heap shareable 机制；A5 物理中途断帧；第二 IMU 型号变更影响 M6。
 FreeRTOS V10.3.1（ST STM32CubeH7 v1.12.1，167 文件/3,009,492 B，manifest `95BD733A…37A1`）；
 port = `GCC/ARM_CM4F`（AC6 已验证）；SysTick 归 RTOS，HAL 时基 = TIM7（ADR-0010）。
 
